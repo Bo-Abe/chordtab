@@ -1,0 +1,75 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap">
+  <style>
+    body { margin: 0; background: #0b0d12; font-family: 'Manrope', system-ui, sans-serif; }
+    a { color: #f0b567; } a:hover { color: #f7c98a; }
+    .cd-name { font-size: 14.5px; font-weight: 700; }
+  </style>
+</helmet>
+
+<div style="display: inline-flex; flex-direction: column; align-items: center; gap: 0">
+  <svg width="76" height="106" viewBox="0 0 76 106" role="img" aria-label="Diagramme d’accord">
+    <text class="cd-name" x="38" y="13" text-anchor="middle" fill="{{accent}}">{{chordName}}</text>
+
+    <g stroke="#5c6675" stroke-width="1">
+      <line x1="10" y1="32" x2="10" y2="100"></line>
+      <line x1="21.2" y1="32" x2="21.2" y2="100"></line>
+      <line x1="32.4" y1="32" x2="32.4" y2="100"></line>
+      <line x1="43.6" y1="32" x2="43.6" y2="100"></line>
+      <line x1="54.8" y1="32" x2="54.8" y2="100"></line>
+      <line x1="66" y1="32" x2="66" y2="100"></line>
+      <line x1="10" y1="49" x2="66" y2="49"></line>
+      <line x1="10" y1="66" x2="66" y2="66"></line>
+      <line x1="10" y1="83" x2="66" y2="83"></line>
+      <line x1="10" y1="100" x2="66" y2="100"></line>
+    </g>
+    <rect x="10" y="29" width="56" height="3.4" fill="#edf0f5"></rect>
+
+    <sc-for list="{{opens}}" as="o" hint-placeholder-count="2">
+      <circle cx="{{o.cx}}" cy="22" r="4" fill="none" stroke="#edf0f5" stroke-width="1.4"></circle>
+    </sc-for>
+    <sc-for list="{{mutes}}" as="m" hint-placeholder-count="1">
+      <text x="{{m.cx}}" y="26" text-anchor="middle" fill="#66707f" font-size="11" font-family="Manrope, system-ui, sans-serif">×</text>
+    </sc-for>
+    <sc-for list="{{dots}}" as="d" hint-placeholder-count="3">
+      <circle cx="{{d.cx}}" cy="{{d.cy}}" r="5.4" fill="{{accent}}"></circle>
+    </sc-for>
+  </svg>
+</div>
+</x-dc>
+<script data-dc-script data-props='{"chordName":{"editor":"text","default":"Am"},"frets":{"editor":"text","default":"x,0,2,2,1,0"},"accent":{"editor":"color","default":"#f0b567"}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var xs = [10, 21.2, 32.4, 43.6, 54.8, 66];
+    var spec = String(this.props.frets ?? 'x,0,2,2,1,0').split(',');
+    var opens = [];
+    var mutes = [];
+    var dots = [];
+    for (var i = 0; i < 6; i++) {
+      var cx = xs[i];
+      var v = (spec[i] ?? 'x').trim().toLowerCase();
+      if (v === 'x') { mutes.push({ cx: cx }); continue; }
+      var n = parseInt(v, 10);
+      if (!n) { opens.push({ cx: cx }); continue; }
+      dots.push({ cx: cx, cy: 32 + (n - 0.5) * 17 });
+    }
+    return {
+      chordName: this.props.chordName ?? 'Am',
+      accent: this.props.accent ?? '#f0b567',
+      opens: opens,
+      mutes: mutes,
+      dots: dots
+    };
+  }
+}
+</script>
+</body>
+</html>

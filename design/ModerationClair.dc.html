@@ -1,0 +1,167 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <style>
+    :root {
+      --serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+      --sans: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f6f8fb; color: #14181f; font-family: var(--sans); font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+    a { color: #14181f; text-decoration: none; }
+    a:hover { color: #1c5f8c; }
+    .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .11em; text-transform: uppercase; color: #64707f; }
+    .btn { font-family: var(--sans); font-size: 13.5px; font-weight: 500; color: #14181f; background: #ffffff; border: 1px solid #dbe2ea; border-radius: 6px; padding: 8px 14px; cursor: pointer; }
+    .btn:hover { border-color: #64707f; }
+    .btn.primary { background: #1c5f8c; color: #ffffff; border-color: transparent; font-weight: 600; }
+    .btn.sm { font-size: 12.5px; padding: 6px 12px; }
+    .btn.danger { background: transparent; color: #b23b32; }
+    .btn.danger:hover { border-color: #e0b3ae; }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .navlink { font-size: 14px; color: #48525f; }
+    .navlink:hover, .navlink.active { color: #14181f; }
+    .badge { display: inline-block; font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; border: 1px solid #dbe2ea; color: #48525f; }
+    .badge.admin { color: #1c5f8c; border-color: #a9c6da; }
+    .tab { font-size: 14px; font-weight: 500; color: #64707f; padding: 0 0 11px; border-bottom: 2px solid transparent; cursor: pointer; }
+    .tab.on { color: #14181f; border-bottom-color: #1c5f8c; }
+    .input { font-family: var(--sans); font-size: 13.5px; color: #14181f; background: #ffffff; border: 1px solid #dbe2ea; border-radius: 6px; padding: 8px 11px; width: 100%; }
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    .queue { display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 22px; padding: 20px 8px; border-bottom: 1px solid #e8edf3; }
+    .cover { border-radius: 4px; position: relative; overflow: hidden; aspect-ratio: 16 / 10; }
+    .strings { position: absolute; inset: 0; background-image: repeating-linear-gradient(to bottom, rgba(255,255,255,.22) 0 1px, transparent 1px 15%); }
+    .ok { color: #1f7a4d; }
+    .no { color: #b23b32; }
+  </style>
+</helmet>
+
+<div>
+
+  <header style="display: flex; align-items: center; gap: 28px; padding: 14px 56px; border-bottom: 1px solid #dbe2ea; background: #ffffff">
+    <a href="#" style="font-family: var(--serif); font-size: 21px; letter-spacing: -0.01em">Accords &amp; Paroles</a>
+    <nav style="display: flex; gap: 20px; align-items: center">
+      <a class="navlink" href="#">Chansons</a>
+      <a class="navlink" href="#">Ajouter</a>
+      <a class="navlink" href="#">Mon espace</a>
+      <a class="navlink active" href="#">Modération</a>
+    </nav>
+    <span style="flex-grow: 1"></span>
+    <span class="badge admin">admin</span>
+  </header>
+
+  <main style="max-width: 1000px; margin: 0 auto; padding: 48px 0 72px">
+
+    <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 32px">
+      <div>
+        <div class="eyebrow">File d’attente</div>
+        <h1 style="font-family: var(--serif); font-size: 44px; line-height: 1.05; font-weight: 400; margin: 10px 0 0; letter-spacing: -0.012em">Modération</h1>
+      </div>
+      <p style="margin: 0 0 6px; max-width: 300px; font-size: 13px; color: #64707f; text-wrap: pretty">Un refus exige un motif : il est renvoyé à l’auteur tel quel.</p>
+    </div>
+
+    <div style="display: flex; gap: 24px; margin-top: 30px; border-bottom: 1px solid #dbe2ea">
+      <span class="tab on">En attente <span class="mono" style="font-size: 12px; color: #1c5f8c; margin-left: 4px">3</span></span>
+      <span class="tab">Publiées <span class="mono" style="font-size: 12px; color: #64707f; margin-left: 4px">128</span></span>
+      <span class="tab">Refusées <span class="mono" style="font-size: 12px; color: #64707f; margin-left: 4px">11</span></span>
+    </div>
+
+    <div style="margin-top: 12px">
+
+      <div class="queue">
+        <div class="cover" style="background: linear-gradient(140deg, #6d8296, #3b4753)"><div class="strings"></div></div>
+        <div style="display: flex; flex-direction: column; gap: 13px">
+          <div style="display: flex; align-items: flex-start; gap: 16px">
+            <div>
+              <a href="#" style="font-size: 16.5px; font-weight: 600; letter-spacing: -0.005em">Douze rues plus loin</a>
+              <div style="font-size: 13px; color: #48525f; margin-top: 2px">Camille Ferrand &middot; <span class="mono">E</span> &middot; 42 lignes &middot; 5 repères vidéo</div>
+              <div style="display: flex; gap: 14px; align-items: center; margin-top: 7px; font-size: 12.5px; color: #64707f">
+                <span>déposée par <a href="#" style="color: #48525f">camille-f</a></span>
+                <span class="mono">6 sept. 09:14</span>
+                <span class="ok" style="display: inline-flex; align-items: center; gap: 5px">
+                  <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="#1f7a4d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 10.5 8 14l7.5-8.5"></path></svg>
+                  droits déclarés
+                </span>
+              </div>
+            </div>
+            <span style="flex-grow: 1"></span>
+            <button class="btn sm" type="button">Ouvrir</button>
+          </div>
+          <div style="display: flex; gap: 9px; align-items: center">
+            <input class="input" style="max-width: 380px" type="text" placeholder="Motif / note pour l’auteur" readonly="readonly">
+            <button class="btn sm primary" type="button">Publier</button>
+            <button class="btn sm danger" type="button" disabled="disabled" title="Indiquez un motif">Refuser</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="queue">
+        <div class="cover" style="background: linear-gradient(140deg, #94806b, #4e4437)"><div class="strings"></div></div>
+        <div style="display: flex; flex-direction: column; gap: 13px">
+          <div style="display: flex; align-items: flex-start; gap: 16px">
+            <div>
+              <a href="#" style="font-size: 16.5px; font-weight: 600; letter-spacing: -0.005em">Quai numéro quatre</a>
+              <div style="font-size: 13px; color: #48525f; margin-top: 2px">Théo Vasseur &middot; <span class="mono">G</span> &middot; capo <span class="mono">3</span> &middot; 28 lignes</div>
+              <div style="display: flex; gap: 14px; align-items: center; margin-top: 7px; font-size: 12.5px; color: #64707f">
+                <span>déposée par <a href="#" style="color: #48525f">theo-v</a></span>
+                <span class="mono">5 sept. 21:40</span>
+                <span class="no" style="display: inline-flex; align-items: center; gap: 5px">
+                  <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="#b23b32" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><line x1="5.5" y1="5.5" x2="14.5" y2="14.5"></line><line x1="14.5" y1="5.5" x2="5.5" y2="14.5"></line></svg>
+                  droits non déclarés
+                </span>
+              </div>
+            </div>
+            <span style="flex-grow: 1"></span>
+            <button class="btn sm" type="button">Ouvrir</button>
+          </div>
+          <div style="display: flex; gap: 9px; align-items: center">
+            <input class="input" style="max-width: 380px" type="text" value="Cochez la déclaration de droits." readonly="readonly">
+            <button class="btn sm primary" type="button">Publier</button>
+            <button class="btn sm danger" type="button">Refuser</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="queue" style="border-bottom-color: #dbe2ea">
+        <div class="cover" style="background: linear-gradient(140deg, #9b7484, #543a44)"><div class="strings"></div></div>
+        <div style="display: flex; flex-direction: column; gap: 13px">
+          <div style="display: flex; align-items: flex-start; gap: 16px">
+            <div>
+              <a href="#" style="font-size: 16.5px; font-weight: 600; letter-spacing: -0.005em">La halte de nuit</a>
+              <div style="font-size: 13px; color: #48525f; margin-top: 2px">Sœurs Molines &middot; <span class="mono">C</span> &middot; 36 lignes &middot; tablature</div>
+              <div style="display: flex; gap: 14px; align-items: center; margin-top: 7px; font-size: 12.5px; color: #64707f">
+                <span>déposée par <a href="#" style="color: #48525f">molines</a></span>
+                <span class="mono">4 sept. 18:02</span>
+                <span class="ok" style="display: inline-flex; align-items: center; gap: 5px">
+                  <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="#1f7a4d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 10.5 8 14l7.5-8.5"></path></svg>
+                  droits déclarés
+                </span>
+              </div>
+              <div style="display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; padding: 8px 11px; background: #ffffff; border-left: 2px solid #dbe2ea; border-radius: 0 4px 4px 0; max-width: 520px">
+                <span class="eyebrow" style="padding-top: 2px; white-space: nowrap">note actuelle</span>
+                <span style="font-size: 13px; color: #48525f">Deuxième dépôt, corrigé après le refus du 28 août.</span>
+              </div>
+            </div>
+            <span style="flex-grow: 1"></span>
+            <button class="btn sm" type="button">Ouvrir</button>
+          </div>
+          <div style="display: flex; gap: 9px; align-items: center">
+            <input class="input" style="max-width: 380px" type="text" placeholder="Motif / note pour l’auteur" readonly="readonly">
+            <button class="btn sm primary" type="button">Publier</button>
+            <button class="btn sm danger" type="button" disabled="disabled" title="Indiquez un motif">Refuser</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+</x-dc>
+</body>
+</html>

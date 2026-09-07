@@ -1,0 +1,233 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <style>
+    :root {
+      --paper: #0b0d12;
+      --panel: #111419;
+      --panel-2: #171b23;
+      --rule: #222836;
+      --rule-soft: #1a1f29;
+      --ink: #edf0f5;
+      --ink-2: #9aa5b8;
+      --ink-3: #66707f;
+      --amber: #f0b567;
+      --amber-deep: #b6832f;
+      --amber-ink: #1a1204;
+      --green: #6fcf97;
+      --red: #e8736f;
+      --serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+      --sans: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+    a { color: var(--amber); text-decoration: none; }
+    a:hover { color: #f7c98a; }
+    .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .11em; text-transform: uppercase; color: var(--ink-3); }
+    .rule { height: 1px; background: var(--rule); border: 0; }
+    .btn { font-family: var(--sans); font-size: 13.5px; font-weight: 500; color: var(--ink); background: var(--panel-2); border: 1px solid var(--rule); border-radius: 6px; padding: 7px 13px; cursor: pointer; }
+    .btn:hover { border-color: var(--amber-deep); }
+    .btn.primary { background: var(--amber); color: var(--amber-ink); border-color: transparent; font-weight: 600; }
+    .btn.ghost { background: transparent; border-color: var(--rule); color: var(--ink-2); }
+    .btn.danger { background: transparent; border-color: var(--rule); color: var(--red); }
+    .btn.sm { font-size: 12.5px; padding: 5px 10px; }
+    .badge { display: inline-block; font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--rule); color: var(--ink-2); background: transparent; }
+    .badge.pending { color: var(--amber); border-color: var(--amber-deep); }
+    .badge.published { color: var(--green); border-color: #35604a; }
+    .badge.rejected { color: var(--red); border-color: #6b3a38; }
+    .badge.private { color: var(--ink-2); border-color: var(--rule); background: var(--panel-2); }
+    .input { font-family: var(--sans); font-size: 14px; color: var(--ink); background: var(--panel-2); border: 1px solid var(--rule); border-radius: 6px; padding: 9px 12px; width: 100%; }
+    .swatch { border-radius: 6px; height: 56px; border: 1px solid var(--rule-soft); }
+    .u { display: inline-block; vertical-align: bottom; }
+    .u .c { display: block; height: 1.35em; line-height: 1.35em; color: var(--amber); font-weight: 700; font-size: .88em; white-space: nowrap; }
+    .u .l { display: block; white-space: pre; }
+    .cell { display: flex; flex-direction: column; gap: 6px; }
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  </style>
+</helmet>
+
+<div style="padding: 56px 64px 64px; max-width: 1072px">
+
+  <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; padding-bottom: 20px; border-bottom: 1px solid #222836">
+    <div>
+      <div class="eyebrow">Accords &amp; Paroles &middot; système visuel</div>
+      <h1 style="font-family: var(--serif); font-size: 46px; line-height: 1.04; font-weight: 400; margin: 10px 0 0; letter-spacing: -0.01em">Éditorial sombre</h1>
+    </div>
+    <p style="margin: 0; max-width: 320px; font-size: 13.5px; color: #9aa5b8; text-wrap: pretty">Un seul accent ambré. Les sections passent en petites capitales grises : l’ambre est réservé aux accords et au titre du refrain.</p>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; margin-top: 44px">
+
+    <section style="display: flex; flex-direction: column; gap: 18px">
+      <div class="eyebrow">Surfaces</div>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+        <div class="cell"><div class="swatch" style="background: #0b0d12"></div><div style="font-size: 12px; color: #9aa5b8">Fond<br><span class="mono" style="color: #66707f">#0b0d12</span></div></div>
+        <div class="cell"><div class="swatch" style="background: #111419"></div><div style="font-size: 12px; color: #9aa5b8">Panneau<br><span class="mono" style="color: #66707f">#111419</span></div></div>
+        <div class="cell"><div class="swatch" style="background: #171b23"></div><div style="font-size: 12px; color: #9aa5b8">Relief<br><span class="mono" style="color: #66707f">#171b23</span></div></div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+        <div class="cell"><div class="swatch" style="background: #222836"></div><div style="font-size: 12px; color: #9aa5b8">Filet<br><span class="mono" style="color: #66707f">#222836</span></div></div>
+        <div class="cell"><div class="swatch" style="background: #edf0f5"></div><div style="font-size: 12px; color: #9aa5b8">Texte<br><span class="mono" style="color: #66707f">#edf0f5</span></div></div>
+        <div class="cell"><div class="swatch" style="background: #9aa5b8"></div><div style="font-size: 12px; color: #9aa5b8">Texte 2<br><span class="mono" style="color: #66707f">#9aa5b8</span></div></div>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 18px">
+      <div class="eyebrow">Accent — une seule teinte, deux valeurs</div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+        <div class="cell"><div class="swatch" style="background: {{accent}}; height: 76px"></div><div style="font-size: 12px; color: #9aa5b8">Accords, action principale</div></div>
+        <div class="cell"><div class="swatch" style="background: #b6832f; height: 76px"></div><div style="font-size: 12px; color: #9aa5b8">Filets d’accent, survol<br><span class="mono" style="color: #66707f">#b6832f</span></div></div>
+      </div>
+      <div style="display: flex; gap: 10px; align-items: center; padding-top: 4px">
+        <span class="badge">brouillon</span>
+        <span class="badge published">publiée</span>
+        <span class="badge pending">en attente</span>
+        <span class="badge rejected">à corriger</span>
+        <span class="badge private">privée</span>
+      </div>
+      <p style="margin: 0; font-size: 12.5px; color: #66707f; text-wrap: pretty">Vert et rouge restent sémantiques — statut de modération, erreurs — jamais décoratifs.</p>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 20px">
+      <div class="eyebrow">Typographie</div>
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <div>
+          <div style="font-family: var(--serif); font-size: 38px; line-height: 1.06; font-weight: 400">Le train de six heures</div>
+          <div style="font-size: 11.5px; color: #66707f; margin-top: 4px"><span class="mono">Instrument Serif 400</span> &middot; titres, 34–62 px, repli Georgia</div>
+        </div>
+        <div>
+          <div style="font-size: 19px; font-weight: 600; letter-spacing: -0.01em">Dernières publications</div>
+          <div style="font-size: 11.5px; color: #66707f; margin-top: 4px"><span class="mono">Manrope 600</span> &middot; intertitres, 19 px</div>
+        </div>
+        <div>
+          <div style="font-size: 15px; color: #edf0f5; max-width: 380px">Transposition, capo, diagrammes d’accords et vidéo synchronisée avec les sections.</div>
+          <div style="font-size: 11.5px; color: #66707f; margin-top: 4px"><span class="mono">Manrope 400</span> &middot; corps, 15/1.6</div>
+        </div>
+        <div>
+          <div class="mono" style="font-size: 14px; color: #9aa5b8">e|--7--5--3--|&nbsp;&nbsp;2:14&nbsp;&nbsp;+3</div>
+          <div style="font-size: 11.5px; color: #66707f; margin-top: 4px"><span class="mono">JetBrains Mono</span> &middot; tablatures, minutages, chiffres</div>
+        </div>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 20px">
+      <div class="eyebrow">Contrôles</div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center">
+        <button class="btn primary" type="button">Envoyer à validation</button>
+        <button class="btn" type="button">Enregistrer</button>
+        <button class="btn ghost" type="button">Annuler</button>
+        <button class="btn danger sm" type="button">Supprimer</button>
+      </div>
+
+      <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">
+        <div style="display: flex; align-items: center; gap: 2px; background: #171b23; border: 1px solid #222836; border-radius: 6px; padding: 3px 4px">
+          <button class="btn sm" style="background: transparent; border: 0; padding: 3px 8px; color: #9aa5b8" type="button">−</button>
+          <span class="mono" style="min-width: 26px; text-align: center; font-size: 13px; font-weight: 500">+2</span>
+          <button class="btn sm" style="background: transparent; border: 0; padding: 3px 8px; color: #9aa5b8" type="button">+</button>
+          <span class="eyebrow" style="padding: 0 6px 0 4px">ton</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 2px; background: #171b23; border: 1px solid #222836; border-radius: 6px; padding: 3px 4px">
+          <button class="btn sm" style="background: transparent; border: 0; padding: 3px 8px; color: #9aa5b8" type="button">−</button>
+          <span class="mono" style="min-width: 26px; text-align: center; font-size: 13px; font-weight: 500">0</span>
+          <button class="btn sm" style="background: transparent; border: 0; padding: 3px 8px; color: #9aa5b8" type="button">+</button>
+          <span class="eyebrow" style="padding: 0 6px 0 4px">capo</span>
+        </div>
+        <button class="btn sm" style="background: #f0b567; color: #1a1204; border-color: transparent; font-weight: 600" type="button">Do</button>
+        <button class="btn sm" type="button">♭ / ♯</button>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 5px; max-width: 300px">
+        <label class="eyebrow" for="sys-q">Rechercher</label>
+        <input class="input" id="sys-q" type="text" value="Titre, artiste, album" readonly="readonly">
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 18px; grid-column: 1 / -1; border-top: 1px solid #222836; padding-top: 36px">
+      <div class="eyebrow">Partition — l’ambre ne sert plus qu’aux accords</div>
+      <div style="display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 48px; align-items: start">
+        <div style="font-size: 17px">
+          <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px">
+            <span class="eyebrow" style="color: #9aa5b8">Couplet 1</span>
+            <span class="mono" style="font-size: 11px; color: #66707f; border: 1px solid #222836; border-radius: 999px; padding: 1px 8px">0:12</span>
+            <span style="flex-grow: 1; height: 1px; background: #1a1f29"></span>
+          </div>
+          <div style="line-height: 1.15; padding-bottom: .2em">
+            <span class="u"><span class="c">Am</span><span class="l">Le train de six heures em</span></span><span class="u"><span class="c">F</span><span class="l">porte la ville, </span></span>
+          </div>
+          <div style="line-height: 1.15; padding-bottom: .2em">
+            <span class="u"><span class="c">C</span><span class="l">Les toits se re</span></span><span class="u"><span class="c">G</span><span class="l">ferment sur nous. </span></span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 12px; margin: 22px 0 12px">
+            <span class="eyebrow" style="color: #f0b567">Refrain</span>
+            <span style="flex-grow: 1; height: 1px; background: #33291a"></span>
+          </div>
+          <div style="line-height: 1.15; padding-bottom: .2em; background: rgba(240, 181, 103, .07); border-radius: 4px">
+            <span class="u"><span class="c">C</span><span class="l">Reste encore un peu, la </span></span><span class="u"><span class="c">G</span><span class="l">nuit tient debout. </span></span>
+          </div>
+          <p style="margin: 20px 0 0; font-size: 12.5px; color: #66707f; text-wrap: pretty">Le refrain garde un titre ambré, plus un filet et un fond très léger ; les autres sections restent grises. La ligne en cours de lecture reprend le même fond.</p>
+        </div>
+
+        <div style="background: #111419; border: 1px solid #222836; border-radius: 8px; padding: 16px">
+          <div class="eyebrow" style="margin-bottom: 12px">Diagramme</div>
+          <div style="display: flex; gap: 18px; align-items: flex-start">
+            <svg width="86" height="112" viewBox="0 0 86 112" aria-label="Accord Am">
+              <text x="43" y="14" text-anchor="middle" fill="{{accent}}" font-family="Manrope, system-ui, sans-serif" font-size="15" font-weight="700">Am</text>
+              <rect x="14" y="26" width="58" height="4" fill="#edf0f5"></rect>
+              <g stroke="#66707f" stroke-width="1">
+                <line x1="14" y1="30" x2="14" y2="102"></line>
+                <line x1="25.6" y1="30" x2="25.6" y2="102"></line>
+                <line x1="37.2" y1="30" x2="37.2" y2="102"></line>
+                <line x1="48.8" y1="30" x2="48.8" y2="102"></line>
+                <line x1="60.4" y1="30" x2="60.4" y2="102"></line>
+                <line x1="72" y1="30" x2="72" y2="102"></line>
+                <line x1="14" y1="48" x2="72" y2="48"></line>
+                <line x1="14" y1="66" x2="72" y2="66"></line>
+                <line x1="14" y1="84" x2="72" y2="84"></line>
+                <line x1="14" y1="102" x2="72" y2="102"></line>
+              </g>
+              <circle cx="14" cy="22" r="4.5" fill="none" stroke="#edf0f5" stroke-width="1.4"></circle>
+              <circle cx="25.6" cy="22" r="4.5" fill="none" stroke="#edf0f5" stroke-width="1.4"></circle>
+              <circle cx="37.2" cy="57" r="5.5" fill="{{accent}}"></circle>
+              <circle cx="48.8" cy="75" r="5.5" fill="{{accent}}"></circle>
+              <circle cx="60.4" cy="57" r="5.5" fill="{{accent}}"></circle>
+              <circle cx="72" cy="22" r="4.5" fill="none" stroke="#edf0f5" stroke-width="1.4"></circle>
+            </svg>
+            <div style="display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; color: #9aa5b8">
+              <div>Cordes à vide en cercle creux, doigtés en ambre plein, sillet en blanc franc.</div>
+              <div style="color: #66707f">Le nom de l’accord reprend l’ambre de la partition : la couleur ne dit qu’une chose, « accord ».</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 14px; grid-column: 1 / -1; border-top: 1px solid #222836; padding-top: 36px">
+      <div class="eyebrow">Mesures</div>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; font-size: 13px; color: #9aa5b8">
+        <div><div style="color: #edf0f5; font-weight: 600; margin-bottom: 4px">Rayons</div><span class="mono">8 px</span> panneaux &middot; <span class="mono">6 px</span> contrôles &middot; <span class="mono">999 px</span> pastilles</div>
+        <div><div style="color: #edf0f5; font-weight: 600; margin-bottom: 4px">Filets</div><span class="mono">1 px</span> <span class="mono">#222836</span>. Ombre portée réservée aux éléments flottants : vidéo épinglée et palette de défilement</div>
+        <div><div style="color: #edf0f5; font-weight: 600; margin-bottom: 4px">Rythme</div>Pas de <span class="mono">2 px</span>, valeurs usuelles <span class="mono">8 12 14 18 22 30 48</span></div>
+        <div><div style="color: #edf0f5; font-weight: 600; margin-bottom: 4px">Colonnes</div><span class="mono">1072 px</span> pour les listes, <span class="mono">820 px</span> pour les formulaires, <span class="mono">760 px</span> pour la partition</div>
+      </div>
+    </section>
+
+  </div>
+</div>
+</x-dc>
+<script data-dc-script data-props='{"accent":{"editor":"color","default":"#f0b567","options":["#f0b567","#e0a458","#63cfc4","#c9a3ff"],"section":"Couleur"}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { accent: this.props.accent ?? '#f0b567' };
+  }
+}
+</script>
+</body>
+</html>

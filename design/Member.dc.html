@@ -1,0 +1,171 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <style>
+    :root {
+      --serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+      --sans: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #0b0d12; color: #edf0f5; font-family: var(--sans); font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+    a { color: #edf0f5; text-decoration: none; }
+    a:hover { color: #f0b567; }
+    .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .11em; text-transform: uppercase; color: #66707f; }
+    .btn { font-family: var(--sans); font-size: 13.5px; font-weight: 500; color: #edf0f5; background: #171b23; border: 1px solid #222836; border-radius: 6px; padding: 8px 14px; cursor: pointer; }
+    .btn:hover { border-color: #b6832f; }
+    .btn.primary { background: #f0b567; color: #1a1204; border-color: transparent; font-weight: 600; }
+    .btn.sm { font-size: 12.5px; padding: 5px 11px; }
+    .btn.danger { background: transparent; color: #e8736f; }
+    .btn.danger:hover { border-color: #6b3a38; }
+    .navlink { font-size: 14px; color: #9aa5b8; }
+    .navlink:hover, .navlink.active { color: #edf0f5; }
+    .badge { display: inline-block; font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; border: 1px solid #222836; color: #9aa5b8; }
+    .badge.pending { color: #f0b567; border-color: #b6832f; }
+    .badge.published { color: #6fcf97; border-color: #35604a; }
+    .badge.rejected { color: #e8736f; border-color: #6b3a38; }
+    .badge.private { color: #9aa5b8; background: #171b23; }
+    .tab { font-size: 14px; font-weight: 500; color: #66707f; padding: 0 0 11px; border-bottom: 2px solid transparent; cursor: pointer; }
+    .tab.on { color: #edf0f5; border-bottom-color: #f0b567; }
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    .item { display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; gap: 20px; align-items: center; padding: 14px 8px; border-bottom: 1px solid #1a1f29; }
+    .item:hover { background: #101319; }
+    .cover { border-radius: 4px; position: relative; overflow: hidden; aspect-ratio: 16 / 10; }
+    .strings { position: absolute; inset: 0; background-image: repeating-linear-gradient(to bottom, rgba(255,255,255,.16) 0 1px, transparent 1px 15%); }
+  </style>
+</helmet>
+
+<div>
+
+  <header style="display: flex; align-items: center; gap: 28px; padding: 14px 56px; border-bottom: 1px solid #222836; background: #0d1015">
+    <a href="#" style="font-family: var(--serif); font-size: 21px; letter-spacing: -0.01em">Accords &amp; Paroles</a>
+    <nav style="display: flex; gap: 20px; align-items: center">
+      <a class="navlink" href="#">Chansons</a>
+      <a class="navlink" href="#">Ajouter</a>
+      <a class="navlink active" href="#">Mon espace</a>
+    </nav>
+    <span style="flex-grow: 1"></span>
+    <div style="display: flex; align-items: center; gap: 1px; background: #171b23; border: 1px solid #222836; border-radius: 999px; padding: 2px">
+      <span class="mono" style="font-size: 11.5px; font-weight: 500; color: #1a1204; background: #f0b567; border-radius: 999px; padding: 3px 10px">FR</span>
+      <span class="mono" style="font-size: 11.5px; font-weight: 500; color: #66707f; padding: 3px 10px">EN</span>
+    </div>
+  </header>
+
+  <main style="max-width: 1072px; margin: 0 auto; padding: 48px 0 72px">
+
+    <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 32px">
+      <div>
+        <div class="eyebrow">Camille Ferrand &middot; @camille-f</div>
+        <h1 style="font-family: var(--serif); font-size: 44px; line-height: 1.05; font-weight: 400; margin: 10px 0 0; letter-spacing: -0.012em">Mon espace</h1>
+      </div>
+      <div style="display: flex; gap: 10px">
+        <button class="btn" type="button">Mon profil</button>
+        <button class="btn primary" type="button">Ajouter une chanson</button>
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 24px; margin-top: 30px; border-bottom: 1px solid #222836">
+      <span class="tab on">Mes chansons <span class="mono" style="font-size: 12px; color: #66707f; margin-left: 4px">5</span></span>
+      <span class="tab">Favoris <span class="mono" style="font-size: 12px; color: #66707f; margin-left: 4px">23</span></span>
+      <span class="tab">Playlists <span class="mono" style="font-size: 12px; color: #66707f; margin-left: 4px">4</span></span>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 10px; padding: 12px 14px; margin-top: 22px; background: rgba(111, 207, 151, .07); border: 1px solid #35604a; border-radius: 8px">
+      <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="#6fcf97" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.2"></circle><path d="M6.8 10.2 9 12.4l4-4.6"></path></svg>
+      <span style="font-size: 13.5px; color: #a8d9bd">Chanson envoyée à validation. Vous serez notifiée par le modérateur.</span>
+    </div>
+
+    <div style="margin-top: 26px">
+
+      <div class="item">
+        <div class="cover" style="background: linear-gradient(140deg, #3f5a52, #131c22)"><div class="strings"></div></div>
+        <div>
+          <div style="display: flex; align-items: center; gap: 10px">
+            <a href="#" style="font-size: 15.5px; font-weight: 600; letter-spacing: -0.005em">Le train de six heures</a>
+            <span class="badge published">publiée</span>
+          </div>
+          <div style="font-size: 13px; color: #9aa5b8">Camille Ferrand &middot; <span class="mono">Am</span> &middot; capo <span class="mono">2</span> &middot; modifiée le <span class="mono">3 sept.</span></div>
+        </div>
+        <div style="display: flex; gap: 7px">
+          <button class="btn sm" type="button">Modifier</button>
+          <button class="btn sm danger" type="button">Supprimer</button>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="cover" style="background: linear-gradient(140deg, #34506b, #121a22)"><div class="strings"></div></div>
+        <div>
+          <div style="display: flex; align-items: center; gap: 10px">
+            <a href="#" style="font-size: 15.5px; font-weight: 600; letter-spacing: -0.005em">Douze rues plus loin</a>
+            <span class="badge pending">en attente</span>
+          </div>
+          <div style="font-size: 13px; color: #9aa5b8">Camille Ferrand &middot; <span class="mono">E</span> &middot; envoyée le <span class="mono">6 sept.</span></div>
+        </div>
+        <div style="display: flex; gap: 7px">
+          <button class="btn sm" type="button">Modifier</button>
+          <button class="btn sm danger" type="button">Supprimer</button>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="cover" style="background: linear-gradient(140deg, #4f4a35, #1a1810)"><div class="strings"></div></div>
+        <div>
+          <div style="display: flex; align-items: center; gap: 10px">
+            <a href="#" style="font-size: 15.5px; font-weight: 600; letter-spacing: -0.005em">Le dernier bus</a>
+            <span class="badge rejected">à corriger</span>
+          </div>
+          <div style="font-size: 13px; color: #9aa5b8">Camille Ferrand &middot; <span class="mono">G</span> &middot; capo <span class="mono">2</span></div>
+          <div style="display: flex; gap: 8px; align-items: flex-start; margin-top: 7px; padding: 8px 11px; background: #111419; border-left: 2px solid #6b3a38; border-radius: 0 4px 4px 0; max-width: 560px">
+            <span class="eyebrow" style="color: #e8736f; padding-top: 2px; white-space: nowrap">note</span>
+            <span style="font-size: 13px; color: #9aa5b8">Les accords du pont ne tombent pas sur les bonnes syllabes, et la déclaration de droits n’est pas cochée.</span>
+          </div>
+        </div>
+        <div style="display: flex; gap: 7px; align-self: start; padding-top: 2px">
+          <button class="btn sm primary" type="button">Renvoyer</button>
+          <button class="btn sm" type="button">Modifier</button>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="cover" style="background: linear-gradient(140deg, #2c3340, #14171d)"><div class="strings"></div></div>
+        <div>
+          <div style="display: flex; align-items: center; gap: 10px">
+            <a href="#" style="font-size: 15.5px; font-weight: 600; letter-spacing: -0.005em">Esquisse — mesure 12</a>
+            <span class="badge private">privée</span>
+          </div>
+          <div style="font-size: 13px; color: #9aa5b8">Sans artiste &middot; visible seulement par vous et les administrateurs</div>
+        </div>
+        <div style="display: flex; gap: 7px">
+          <button class="btn sm" type="button">Modifier</button>
+          <button class="btn sm danger" type="button">Supprimer</button>
+        </div>
+      </div>
+
+      <div class="item" style="border-bottom-color: #222836">
+        <div class="cover" style="background: linear-gradient(140deg, #3a3f4b, #171a20)"><div class="strings"></div></div>
+        <div>
+          <div style="display: flex; align-items: center; gap: 10px">
+            <a href="#" style="font-size: 15.5px; font-weight: 600; letter-spacing: -0.005em">Le train de six heures — version capo 4</a>
+            <span class="badge">brouillon</span>
+          </div>
+          <div style="font-size: 13px; color: #9aa5b8">Camille Ferrand &middot; jamais envoyée</div>
+        </div>
+        <div style="display: flex; gap: 7px">
+          <button class="btn sm primary" type="button">Envoyer à validation</button>
+          <button class="btn sm" type="button">Modifier</button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+</x-dc>
+</body>
+</html>

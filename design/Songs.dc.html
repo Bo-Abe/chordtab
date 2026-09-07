@@ -1,0 +1,168 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <style>
+    :root {
+      --serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+      --sans: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #0b0d12; color: #edf0f5; font-family: var(--sans); font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+    a { color: #edf0f5; text-decoration: none; }
+    a:hover { color: #f0b567; }
+    .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .11em; text-transform: uppercase; color: #66707f; }
+    .btn { font-family: var(--sans); font-size: 13.5px; font-weight: 500; color: #edf0f5; background: #171b23; border: 1px solid #222836; border-radius: 6px; padding: 8px 14px; cursor: pointer; }
+    .btn:hover { border-color: #b6832f; }
+    .btn.primary { background: #f0b567; color: #1a1204; border-color: transparent; font-weight: 600; }
+    .btn.sm { font-size: 12.5px; padding: 5px 11px; }
+    .navlink { font-size: 14px; color: #9aa5b8; }
+    .navlink:hover, .navlink.active { color: #edf0f5; }
+    .badge { display: inline-block; font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; border: 1px solid #222836; color: #9aa5b8; }
+    .input { font-family: var(--sans); font-size: 14px; color: #edf0f5; background: #171b23; border: 1px solid #222836; border-radius: 6px; padding: 9px 12px 9px 36px; width: 100%; }
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    .chip { font-size: 12.5px; color: #9aa5b8; background: #171b23; border: 1px solid #222836; border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+    .chip.on { color: #1a1204; background: #f0b567; border-color: transparent; font-weight: 600; }
+    .row { display: grid; grid-template-columns: 62px minmax(0, 2.6fr) minmax(0, 1.5fr) 68px 68px 56px minmax(0, 1.2fr); gap: 20px; align-items: center; padding: 13px 8px; border-bottom: 1px solid #1a1f29; }
+    .row:hover { background: #101319; }
+    .cover { border-radius: 4px; position: relative; overflow: hidden; aspect-ratio: 16 / 10; }
+    .strings { position: absolute; inset: 0; background-image: repeating-linear-gradient(to bottom, rgba(255,255,255,.16) 0 1px, transparent 1px 15%); }
+    .cell-t { font-size: 15px; font-weight: 600; letter-spacing: -0.005em; }
+    .cell-d { font-size: 13px; color: #9aa5b8; }
+    .head { display: grid; grid-template-columns: 62px minmax(0, 2.6fr) minmax(0, 1.5fr) 68px 68px 56px minmax(0, 1.2fr); gap: 20px; padding: 0 8px 10px; border-bottom: 1px solid #222836; }
+  </style>
+</helmet>
+
+<div>
+
+  <header style="display: flex; align-items: center; gap: 28px; padding: 14px 56px; border-bottom: 1px solid #222836; background: #0d1015">
+    <a href="#" style="font-family: var(--serif); font-size: 21px; letter-spacing: -0.01em">Accords &amp; Paroles</a>
+    <nav style="display: flex; gap: 20px; align-items: center">
+      <a class="navlink active" href="#">Chansons</a>
+      <a class="navlink" href="#">Ajouter</a>
+      <a class="navlink" href="#">Mon espace</a>
+    </nav>
+    <span style="flex-grow: 1"></span>
+    <div style="display: flex; align-items: center; gap: 1px; background: #171b23; border: 1px solid #222836; border-radius: 999px; padding: 2px">
+      <span class="mono" style="font-size: 11.5px; font-weight: 500; color: #1a1204; background: #f0b567; border-radius: 999px; padding: 3px 10px">FR</span>
+      <span class="mono" style="font-size: 11.5px; font-weight: 500; color: #66707f; padding: 3px 10px">EN</span>
+    </div>
+  </header>
+
+  <main style="max-width: 1072px; margin: 0 auto; padding: 48px 0 72px">
+
+    <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; margin-bottom: 28px">
+      <div>
+        <div class="eyebrow">Catalogue</div>
+        <h1 style="font-family: var(--serif); font-size: 44px; line-height: 1.05; font-weight: 400; margin: 10px 0 0; letter-spacing: -0.012em">Chansons</h1>
+      </div>
+      <button class="btn primary" type="button">Ajouter une chanson</button>
+    </div>
+
+    <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding-bottom: 22px">
+      <div style="position: relative; width: 330px">
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="#66707f" stroke-width="1.6" stroke-linecap="round" style="position: absolute; left: 12px; top: 12px" aria-hidden="true">
+          <circle cx="9" cy="9" r="5.5"></circle>
+          <line x1="13.2" y1="13.2" x2="17" y2="17"></line>
+        </svg>
+        <input class="input" type="text" placeholder="Titre, artiste, album…" readonly="readonly">
+      </div>
+      <span class="chip on">Tout</span>
+      <span class="chip">Avec vidéo</span>
+      <span class="chip">Avec tablature</span>
+      <span class="chip">Domaine public</span>
+      <span style="flex-grow: 1"></span>
+      <span class="mono" style="font-size: 12.5px; color: #66707f">128 résultats</span>
+      <div style="display: flex; gap: 1px; background: #171b23; border: 1px solid #222836; border-radius: 6px; padding: 2px">
+        <button class="btn sm" style="background: #f0b567; border-color: transparent; padding: 4px 8px" type="button" aria-label="Vue liste">
+          <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="#1a1204" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="5.5" x2="17" y2="5.5"></line><line x1="3" y1="10" x2="17" y2="10"></line><line x1="3" y1="14.5" x2="17" y2="14.5"></line></svg>
+        </button>
+        <button class="btn sm" style="background: transparent; border-color: transparent; padding: 4px 8px" type="button" aria-label="Vue grille">
+          <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="#66707f" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1"></rect><rect x="11" y="3" width="6" height="6" rx="1"></rect><rect x="3" y="11" width="6" height="6" rx="1"></rect><rect x="11" y="11" width="6" height="6" rx="1"></rect></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="head">
+      <span class="eyebrow"></span>
+      <span class="eyebrow">Titre</span>
+      <span class="eyebrow">Album</span>
+      <span class="eyebrow">Ton</span>
+      <span class="eyebrow">Capo</span>
+      <span class="eyebrow">Vidéo</span>
+      <span class="eyebrow">Déposée par</span>
+    </div>
+
+    <a class="row" href="#">
+      <div class="cover" style="background: linear-gradient(140deg, #4a4363, #16151f)"><div class="strings"></div></div>
+      <div><div class="cell-t">Pluie sur les toits</div><div class="cell-d">Ondes Brèves</div></div>
+      <div class="cell-d">Basse fréquence</div>
+      <div class="mono cell-d" style="color: #edf0f5">D</div>
+      <div class="mono cell-d">—</div>
+      <div><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="#f0b567" stroke-width="1.6" stroke-linejoin="round" aria-label="Avec vidéo"><rect x="2.5" y="4.5" width="15" height="11" rx="2.5"></rect><path d="M8.5 8.2 L13 10 L8.5 11.8 Z" fill="#f0b567" stroke="none"></path></svg></div>
+      <div class="cell-d">Ondes Brèves</div>
+    </a>
+    <a class="row" href="#">
+      <div class="cover" style="background: linear-gradient(140deg, #5a4a3c, #1d1712)"><div class="strings"></div></div>
+      <div><div class="cell-t">Marée basse</div><div class="cell-d">Théo Vasseur</div></div>
+      <div class="cell-d">—</div>
+      <div class="mono cell-d" style="color: #edf0f5">G</div>
+      <div class="mono cell-d">3</div>
+      <div></div>
+      <div class="cell-d">Théo Vasseur</div>
+    </a>
+    <a class="row" href="#">
+      <div class="cover" style="background: linear-gradient(140deg, #34506b, #121a22)"><div class="strings"></div></div>
+      <div><div class="cell-t">Verglas</div><div class="cell-d">Sœurs Molines</div></div>
+      <div class="cell-d">Trois saisons</div>
+      <div class="mono cell-d" style="color: #edf0f5">F</div>
+      <div class="mono cell-d">—</div>
+      <div></div>
+      <div class="cell-d">Sœurs Molines</div>
+    </a>
+    <a class="row" href="#">
+      <div class="cover" style="background: linear-gradient(140deg, #6b4453, #211318)"><div class="strings"></div></div>
+      <div><div class="cell-t">Le fil du jour</div><div class="cell-d">Sœurs Molines</div></div>
+      <div class="cell-d">Trois saisons</div>
+      <div class="mono cell-d" style="color: #edf0f5">C</div>
+      <div class="mono cell-d">—</div>
+      <div></div>
+      <div class="cell-d">Sœurs Molines</div>
+    </a>
+    <a class="row" href="#">
+      <div class="cover" style="background: linear-gradient(140deg, #3d5f4f, #121b17)"><div class="strings"></div></div>
+      <div><div class="cell-t">Rien que le vent</div><div class="cell-d">Ondes Brèves</div></div>
+      <div class="cell-d">Basse fréquence</div>
+      <div class="mono cell-d" style="color: #edf0f5">Bm</div>
+      <div class="mono cell-d">—</div>
+      <div><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="#f0b567" stroke-width="1.6" stroke-linejoin="round" aria-label="Avec vidéo"><rect x="2.5" y="4.5" width="15" height="11" rx="2.5"></rect><path d="M8.5 8.2 L13 10 L8.5 11.8 Z" fill="#f0b567" stroke="none"></path></svg></div>
+      <div class="cell-d">Ondes Brèves</div>
+    </a>
+    <a class="row" href="#" style="border-bottom-color: #222836">
+      <div class="cover" style="background: linear-gradient(140deg, #4f4a35, #1a1810)"><div class="strings"></div></div>
+      <div><div class="cell-t">Sous la halle</div><div class="cell-d">Théo Vasseur</div></div>
+      <div class="cell-d">—</div>
+      <div class="mono cell-d" style="color: #edf0f5">A</div>
+      <div class="mono cell-d">1</div>
+      <div></div>
+      <div class="cell-d">Théo Vasseur</div>
+    </a>
+
+    <div style="display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 34px">
+      <button class="btn sm" type="button">← Précédent</button>
+      <span class="mono" style="font-size: 12.5px; color: #66707f">Page 1 / 6</span>
+      <button class="btn sm" type="button">Suivant →</button>
+    </div>
+
+  </main>
+</div>
+</x-dc>
+</body>
+</html>

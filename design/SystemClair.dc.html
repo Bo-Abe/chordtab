@@ -1,0 +1,230 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <style>
+    :root {
+      --paper: #f6f8fb;
+      --panel: #ffffff;
+      --panel-2: #eef2f7;
+      --rule: #dbe2ea;
+      --rule-soft: #e8edf3;
+      --ink: #14181f;
+      --ink-2: #48525f;
+      --ink-3: #64707f;
+      --accent: #1c5f8c;
+      --accent-deep: #123f5f;
+      --green: #1f7a4d;
+      --red: #b23b32;
+      --serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+      --sans: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { color: var(--accent-deep); }
+    .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .11em; text-transform: uppercase; color: var(--ink-3); }
+    .btn { font-family: var(--sans); font-size: 13.5px; font-weight: 500; color: var(--ink); background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 7px 13px; cursor: pointer; }
+    .btn:hover { border-color: var(--ink-3); }
+    .btn.primary { background: var(--accent); color: #ffffff; border-color: transparent; font-weight: 600; }
+    .btn.ghost { background: transparent; border-color: var(--rule); color: var(--ink-2); }
+    .btn.danger { background: transparent; border-color: var(--rule); color: var(--red); }
+    .btn.sm { font-size: 12.5px; padding: 5px 10px; }
+    .badge { display: inline-block; font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--rule); color: var(--ink-2); background: transparent; }
+    .badge.pending { color: var(--accent); border-color: #a9c6da; }
+    .badge.published { color: var(--green); border-color: #a8cfba; }
+    .badge.rejected { color: var(--red); border-color: #e0b3ae; }
+    .badge.private { color: var(--ink-2); border-color: var(--rule); background: var(--panel-2); }
+    .input { font-family: var(--sans); font-size: 14px; color: var(--ink); background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 9px 12px; width: 100%; }
+    .swatch { border-radius: 6px; height: 56px; border: 1px solid var(--rule); }
+    .u { display: inline-block; vertical-align: bottom; }
+    .u .c { display: block; height: 1.35em; line-height: 1.35em; color: var(--accent); font-weight: 700; font-size: .88em; white-space: nowrap; }
+    .u .l { display: block; white-space: pre; }
+    .cell { display: flex; flex-direction: column; gap: 6px; }
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  </style>
+</helmet>
+
+<div style="padding: 56px 64px 64px; max-width: 1072px">
+
+  <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; padding-bottom: 20px; border-bottom: 1px solid #dbe2ea">
+    <div>
+      <div class="eyebrow">Accords &amp; Paroles &middot; système visuel &middot; version 2</div>
+      <h1 style="font-family: var(--serif); font-size: 46px; line-height: 1.04; font-weight: 400; margin: 10px 0 0; letter-spacing: -0.01em">Papier clair</h1>
+    </div>
+    <p style="margin: 0; max-width: 340px; font-size: 13.5px; color: #48525f; text-wrap: pretty">Même charpente que la version sombre, même typographie : seuls le fond et l’accent changent. L’ambre devient un bleu pétrole, assez foncé pour rester lisible sur du papier — et à l’impression.</p>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; margin-top: 44px">
+
+    <section style="display: flex; flex-direction: column; gap: 18px">
+      <div class="eyebrow">Surfaces</div>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+        <div class="cell"><div class="swatch" style="background: #f6f8fb"></div><div style="font-size: 12px; color: #48525f">Papier<br><span class="mono" style="color: #64707f">#f6f8fb</span></div></div>
+        <div class="cell"><div class="swatch" style="background: #ffffff"></div><div style="font-size: 12px; color: #48525f">Panneau<br><span class="mono" style="color: #64707f">#ffffff</span></div></div>
+        <div class="cell"><div class="swatch" style="background: #eef2f7"></div><div style="font-size: 12px; color: #48525f">Relief<br><span class="mono" style="color: #64707f">#eef2f7</span></div></div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+        <div class="cell"><div class="swatch" style="background: #dbe2ea"></div><div style="font-size: 12px; color: #48525f">Filet<br><span class="mono" style="color: #64707f">#dbe2ea</span></div></div>
+        <div class="cell"><div class="swatch" style="background: #14181f"></div><div style="font-size: 12px; color: #48525f">Encre<br><span class="mono" style="color: #64707f">#14181f</span></div></div>
+        <div class="cell"><div class="swatch" style="background: #48525f"></div><div style="font-size: 12px; color: #48525f">Encre 2<br><span class="mono" style="color: #64707f">#48525f</span></div></div>
+      </div>
+      <p style="margin: 0; font-size: 12.5px; color: #64707f; text-wrap: pretty">Blanc légèrement bleuté plutôt que blanc pur : les gris de l’interface restent dans la famille de l’accent, et le papier ne trahit pas la maquette.</p>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 18px">
+      <div class="eyebrow">Accent — une seule teinte, deux valeurs</div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+        <div class="cell"><div class="swatch" style="background: {{accent}}; height: 76px"></div><div style="font-size: 12px; color: #48525f">Accords, action principale</div></div>
+        <div class="cell"><div class="swatch" style="background: #123f5f; height: 76px"></div><div style="font-size: 12px; color: #48525f">Survol, filets d’accent<br><span class="mono" style="color: #64707f">#123f5f</span></div></div>
+      </div>
+      <div style="display: flex; gap: 10px; align-items: center; padding-top: 4px">
+        <span class="badge published">publiée</span>
+        <span class="badge pending">en attente</span>
+        <span class="badge rejected">à corriger</span>
+        <span class="badge private">privée</span>
+      </div>
+      <p style="margin: 0; font-size: 12.5px; color: #64707f; text-wrap: pretty">L’ambre <span class="mono">#f0b567</span> de la version sombre tombe à 1,7 : 1 sur du papier clair — illisible. Le bleu pétrole tient 6,4 : 1, donc les noms d’accords passent aussi en petit corps.</p>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 20px">
+      <div class="eyebrow">Typographie — inchangée</div>
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <div>
+          <div style="font-family: var(--serif); font-size: 38px; line-height: 1.06; font-weight: 400">Le train de six heures</div>
+          <div style="font-size: 11.5px; color: #64707f; margin-top: 4px"><span class="mono">Instrument Serif 400</span> &middot; titres, 34–62 px, repli Georgia</div>
+        </div>
+        <div>
+          <div style="font-size: 19px; font-weight: 600; letter-spacing: -0.01em">Dernières publications</div>
+          <div style="font-size: 11.5px; color: #64707f; margin-top: 4px"><span class="mono">Manrope 600</span> &middot; intertitres, 19 px</div>
+        </div>
+        <div>
+          <div style="font-size: 15px; max-width: 380px">Transposition, capo, diagrammes d’accords et vidéo synchronisée avec les sections.</div>
+          <div style="font-size: 11.5px; color: #64707f; margin-top: 4px"><span class="mono">Manrope 400</span> &middot; corps, 15/1.6</div>
+        </div>
+        <div>
+          <div class="mono" style="font-size: 14px; color: #48525f">e|--7--5--3--|&nbsp;&nbsp;2:14&nbsp;&nbsp;+3</div>
+          <div style="font-size: 11.5px; color: #64707f; margin-top: 4px"><span class="mono">JetBrains Mono</span> &middot; tablatures, minutages, chiffres</div>
+        </div>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 20px">
+      <div class="eyebrow">Contrôles</div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center">
+        <button class="btn primary" type="button">Envoyer à validation</button>
+        <button class="btn" type="button">Enregistrer</button>
+        <button class="btn ghost" type="button">Annuler</button>
+        <button class="btn danger sm" type="button">Supprimer</button>
+      </div>
+
+      <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">
+        <div style="display: flex; align-items: center; gap: 2px; background: #ffffff; border: 1px solid #dbe2ea; border-radius: 6px; padding: 3px 4px">
+          <button class="btn sm" style="background: transparent; border: 0; padding: 3px 8px; color: #48525f" type="button">−</button>
+          <span class="mono" style="min-width: 26px; text-align: center; font-size: 13px; font-weight: 500">+2</span>
+          <button class="btn sm" style="background: transparent; border: 0; padding: 3px 8px; color: #48525f" type="button">+</button>
+          <span class="eyebrow" style="padding: 0 6px 0 4px">ton</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 2px; background: #ffffff; border: 1px solid #dbe2ea; border-radius: 6px; padding: 3px 4px">
+          <button class="btn sm" style="background: transparent; border: 0; padding: 3px 8px; color: #48525f" type="button">−</button>
+          <span class="mono" style="min-width: 26px; text-align: center; font-size: 13px; font-weight: 500">0</span>
+          <button class="btn sm" style="background: transparent; border: 0; padding: 3px 8px; color: #48525f" type="button">+</button>
+          <span class="eyebrow" style="padding: 0 6px 0 4px">capo</span>
+        </div>
+        <button class="btn sm" style="background: #1c5f8c; color: #ffffff; border-color: transparent; font-weight: 600" type="button">Do</button>
+        <button class="btn sm" type="button">♭ / ♯</button>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 5px; max-width: 300px">
+        <label class="eyebrow" for="syc-q">Rechercher</label>
+        <input class="input" id="syc-q" type="text" value="Titre, artiste, album" readonly="readonly">
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 18px; grid-column: 1 / -1; border-top: 1px solid #dbe2ea; padding-top: 36px">
+      <div class="eyebrow">Partition</div>
+      <div style="display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 48px; align-items: start">
+        <div style="font-size: 17px">
+          <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px">
+            <span class="eyebrow" style="color: #48525f">Couplet 1</span>
+            <span class="mono" style="font-size: 11px; color: #64707f; border: 1px solid #dbe2ea; border-radius: 999px; padding: 1px 8px">0:12</span>
+            <span style="flex-grow: 1; height: 1px; background: #e8edf3"></span>
+          </div>
+          <div style="line-height: 1.15; padding-bottom: .2em">
+            <span class="u"><span class="c">Am</span><span class="l">Le train de six heures em</span></span><span class="u"><span class="c">F</span><span class="l">porte la ville, </span></span>
+          </div>
+          <div style="line-height: 1.15; padding-bottom: .2em">
+            <span class="u"><span class="c">C</span><span class="l">Les toits se re</span></span><span class="u"><span class="c">G</span><span class="l">ferment sur nous. </span></span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 12px; margin: 22px 0 12px">
+            <span class="eyebrow" style="color: #1c5f8c">Refrain</span>
+            <span style="flex-grow: 1; height: 1px; background: #bcd4e4"></span>
+          </div>
+          <div style="line-height: 1.15; padding-bottom: .2em; background: rgba(28, 95, 140, .07); border-radius: 4px">
+            <span class="u"><span class="c">C</span><span class="l">Reste encore un peu, la </span></span><span class="u"><span class="c">G</span><span class="l">nuit tient debout. </span></span>
+          </div>
+          <p style="margin: 20px 0 0; font-size: 12.5px; color: #64707f; text-wrap: pretty">Sur papier clair, la partition gagne surtout à l’impression : plus de fond sombre à couvrir, les accords sortent à l’encre. Le fond du refrain est à 8 % : assez pour se voir, trop peu pour boire l’encre.</p>
+        </div>
+
+        <div style="background: #ffffff; border: 1px solid #dbe2ea; border-radius: 8px; padding: 16px">
+          <div class="eyebrow" style="margin-bottom: 12px">Diagramme</div>
+          <div style="display: flex; gap: 18px; align-items: flex-start">
+            <svg width="86" height="112" viewBox="0 0 86 112" aria-label="Accord Am">
+              <text x="43" y="14" text-anchor="middle" fill="{{accent}}" font-family="Manrope, system-ui, sans-serif" font-size="15" font-weight="700">Am</text>
+              <rect x="14" y="26" width="58" height="4" fill="#14181f"></rect>
+              <g stroke="#aab6c4" stroke-width="1">
+                <line x1="14" y1="30" x2="14" y2="102"></line>
+                <line x1="25.6" y1="30" x2="25.6" y2="102"></line>
+                <line x1="37.2" y1="30" x2="37.2" y2="102"></line>
+                <line x1="48.8" y1="30" x2="48.8" y2="102"></line>
+                <line x1="60.4" y1="30" x2="60.4" y2="102"></line>
+                <line x1="72" y1="30" x2="72" y2="102"></line>
+                <line x1="14" y1="48" x2="72" y2="48"></line>
+                <line x1="14" y1="66" x2="72" y2="66"></line>
+                <line x1="14" y1="84" x2="72" y2="84"></line>
+                <line x1="14" y1="102" x2="72" y2="102"></line>
+              </g>
+              <circle cx="14" cy="22" r="4.5" fill="none" stroke="#14181f" stroke-width="1.4"></circle>
+              <circle cx="25.6" cy="22" r="4.5" fill="none" stroke="#14181f" stroke-width="1.4"></circle>
+              <circle cx="37.2" cy="57" r="5.5" fill="{{accent}}"></circle>
+              <circle cx="48.8" cy="75" r="5.5" fill="{{accent}}"></circle>
+              <circle cx="60.4" cy="57" r="5.5" fill="{{accent}}"></circle>
+              <circle cx="72" cy="22" r="4.5" fill="none" stroke="#14181f" stroke-width="1.4"></circle>
+            </svg>
+            <div style="display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; color: #48525f">
+              <div>Sillet et cordes à vide à l’encre, doigtés en bleu pétrole, manche en gris bleuté.</div>
+              <div style="color: #64707f">Le manche passe en gris moyen : à l’encre pleine il ferait une grille plus lourde que les doigtés.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 14px; grid-column: 1 / -1; border-top: 1px solid #dbe2ea; padding-top: 36px">
+      <div class="eyebrow">Ce qui change par rapport à la version sombre</div>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; font-size: 13px; color: #48525f">
+        <div><div style="color: #14181f; font-weight: 600; margin-bottom: 4px">Deux thèmes à tenir</div>Le sombre ne disparaît pas : il devient une option. Chaque couleur doit être définie deux fois, et les diagrammes SVG ont besoin de deux jeux de traits.</div>
+        <div><div style="color: #14181f; font-weight: 600; margin-bottom: 4px">Élévation</div>Plus de surfaces empilées : un seul filet <span class="mono">1 px</span>, et une ombre très douce réservée à la vidéo flottante. Sur clair, une ombre marquée fait tout de suite bon marché.</div>
+        <div><div style="color: #14181f; font-weight: 600; margin-bottom: 4px">Impression</div>C’est le vrai gain : la page imprimée n’a plus besoin d’une feuille de style séparée pour inverser le fond.</div>
+      </div>
+    </section>
+
+  </div>
+</div>
+</x-dc>
+<script data-dc-script data-props='{"accent":{"editor":"color","default":"#1c5f8c","options":["#1c5f8c","#1d4e6b","#2a6f4f","#8a4a1c"],"section":"Couleur"}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { accent: this.props.accent ?? '#1c5f8c' };
+  }
+}
+</script>
+</body>
+</html>

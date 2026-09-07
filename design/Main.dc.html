@@ -1,0 +1,217 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <style>
+    :root {
+      --serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+      --sans: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #0b0d12; color: #edf0f5; font-family: var(--sans); font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+    a { color: #edf0f5; text-decoration: none; }
+    a:hover { color: #f0b567; }
+    .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .11em; text-transform: uppercase; color: #66707f; }
+    .btn { font-family: var(--sans); font-size: 13.5px; font-weight: 500; color: #edf0f5; background: #171b23; border: 1px solid #222836; border-radius: 6px; padding: 8px 14px; cursor: pointer; }
+    .btn:hover { border-color: #b6832f; }
+    .btn.primary { background: #f0b567; color: #1a1204; border-color: transparent; font-weight: 600; }
+    .btn.primary:hover { background: #f7c98a; }
+    .badge { display: inline-block; font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; border: 1px solid #222836; color: #9aa5b8; }
+    .navlink { font-size: 14px; color: #9aa5b8; }
+    .navlink:hover, .navlink.active { color: #edf0f5; }
+    .card-title { font-size: 15.5px; font-weight: 600; letter-spacing: -0.005em; }
+    .card-artist { font-size: 13px; color: #9aa5b8; }
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    .cover { border-radius: 6px; position: relative; overflow: hidden; }
+    .strings { position: absolute; inset: 0; background-image: repeating-linear-gradient(to bottom, rgba(255,255,255,.16) 0 1px, transparent 1px 14%); opacity: .8; }
+  </style>
+</helmet>
+
+<div>
+
+  <header style="display: flex; align-items: center; gap: 28px; padding: 14px 56px; border-bottom: 1px solid #222836; background: #0d1015">
+    <a href="#" style="font-family: var(--serif); font-size: 21px; letter-spacing: -0.01em">Accords &amp; Paroles</a>
+    <nav style="display: flex; gap: 20px; align-items: center">
+      <a class="navlink active" href="#">Chansons</a>
+      <a class="navlink" href="#">Ajouter</a>
+      <a class="navlink" href="#">Mon espace</a>
+    </nav>
+    <span style="flex-grow: 1"></span>
+    <div style="display: flex; align-items: center; gap: 14px">
+      <div style="display: flex; align-items: center; gap: 1px; background: #171b23; border: 1px solid #222836; border-radius: 999px; padding: 2px">
+        <span class="mono" style="font-size: 11.5px; font-weight: 500; color: #1a1204; background: #f0b567; border-radius: 999px; padding: 3px 10px">FR</span>
+        <span class="mono" style="font-size: 11.5px; font-weight: 500; color: #66707f; padding: 3px 10px">EN</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 9px">
+        <svg width="30" height="30" viewBox="0 0 100 100" aria-label="Avatar de Camille">
+          <defs><clipPath id="mv"><rect width="100" height="100" rx="14"></rect></clipPath></defs>
+          <g clip-path="url(#mv)">
+            <rect width="100" height="100" fill="#2f4a63"></rect>
+            <circle cx="24" cy="20" r="27" fill="#ffffff" fill-opacity=".12"></circle>
+            <circle cx="83" cy="88" r="30" fill="#000000" fill-opacity=".13"></circle>
+            <text x="50" y="50" text-anchor="middle" dominant-baseline="central" font-family="Manrope, system-ui, sans-serif" font-size="40" font-weight="700" fill="#ffffff" fill-opacity=".94">CF</text>
+          </g>
+        </svg>
+        <span style="font-size: 13.5px; color: #9aa5b8">Camille</span>
+      </div>
+    </div>
+  </header>
+
+  <main style="max-width: 1072px; margin: 0 auto; padding: 64px 0 72px">
+
+    <section style="display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 64px; align-items: end; padding-bottom: 40px; border-bottom: 1px solid #222836">
+      <div>
+        <div class="eyebrow">Paroles, accords et tablatures</div>
+        <h1 style="font-family: var(--serif); font-size: 62px; line-height: 1.02; font-weight: 400; margin: 14px 0 0; letter-spacing: -0.015em; text-wrap: balance">Jouez en lisant,<br>lisez en écoutant.</h1>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 22px; padding-bottom: 6px">
+        <p style="margin: 0; font-size: 15.5px; color: #9aa5b8; text-wrap: pretty">Transposition, capo, diagrammes d’accords et défilement automatique — avec la vidéo YouTube calée sur les sections de la chanson.</p>
+        <div style="display: flex; gap: 10px">
+          <button class="btn primary" type="button">Parcourir les chansons</button>
+          <button class="btn" type="button">Ajouter une chanson</button>
+        </div>
+      </div>
+    </section>
+
+    <section style="display: grid; grid-template-columns: minmax(0, 1fr) 296px; gap: 56px; margin-top: 48px; align-items: start">
+
+      <div>
+        <div style="display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 22px">
+          <h2 style="font-size: 19px; font-weight: 600; margin: 0; letter-spacing: -0.01em">À la une</h2>
+          <a class="navlink" href="#" style="font-size: 13px">Tout voir →</a>
+        </div>
+
+        <a href="#" style="display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 26px; align-items: center; background: #111419; border: 1px solid #222836; border-radius: 8px; padding: 20px">
+          <div class="cover" style="aspect-ratio: 16 / 10; background: linear-gradient(140deg, #3f5a52, #131c22)">
+            <div class="strings"></div>
+            <div style="position: absolute; left: 14px; bottom: 12px; font-family: var(--serif); font-size: 21px; line-height: 1.1; color: #ffffff; opacity: .95">Le train de<br>six heures</div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 12px">
+            <div>
+              <div style="font-family: var(--serif); font-size: 30px; line-height: 1.1; letter-spacing: -0.01em">Le train de six heures</div>
+              <div style="font-size: 14px; color: #9aa5b8; margin-top: 3px">Camille Ferrand</div>
+            </div>
+            <p style="margin: 0; font-size: 13.5px; color: #9aa5b8; text-wrap: pretty">Quatre accords, un capo en 2, et quatre repères vidéo posés sur les sections. Bonne première lecture pour se faire la main sur le défilement.</p>
+            <div style="display: flex; gap: 7px; flex-wrap: wrap; align-items: center">
+              <span class="badge">Ton Am</span>
+              <span class="badge">Capo 2</span>
+              <span class="badge" style="color: #f0b567; border-color: #b6832f">Vidéo</span>
+              <span style="font-size: 12.5px; color: #66707f">par Camille Ferrand</span>
+            </div>
+          </div>
+        </a>
+
+        <div style="display: flex; align-items: baseline; justify-content: space-between; margin: 44px 0 22px">
+          <h2 style="font-size: 19px; font-weight: 600; margin: 0; letter-spacing: -0.01em">Dernières publications</h2>
+          <span class="mono" style="font-size: 12px; color: #66707f">128 chansons</span>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px">
+
+          <a href="#" style="display: flex; flex-direction: column; gap: 9px">
+            <div class="cover" style="aspect-ratio: 16 / 10; background: linear-gradient(140deg, #4a4363, #16151f)"><div class="strings"></div></div>
+            <div class="card-title">Pluie sur les toits</div>
+            <div class="card-artist">Ondes Brèves</div>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap"><span class="badge">Ton D</span><span class="badge" style="color: #f0b567; border-color: #b6832f">Vidéo</span></div>
+          </a>
+
+          <a href="#" style="display: flex; flex-direction: column; gap: 9px">
+            <div class="cover" style="aspect-ratio: 16 / 10; background: linear-gradient(140deg, #5a4a3c, #1d1712)"><div class="strings"></div></div>
+            <div class="card-title">Marée basse</div>
+            <div class="card-artist">Théo Vasseur</div>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap"><span class="badge">Ton G</span><span class="badge">Capo 3</span></div>
+          </a>
+
+          <a href="#" style="display: flex; flex-direction: column; gap: 9px">
+            <div class="cover" style="aspect-ratio: 16 / 10; background: linear-gradient(140deg, #34506b, #121a22)"><div class="strings"></div></div>
+            <div class="card-title">Verglas</div>
+            <div class="card-artist">Sœurs Molines</div>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap"><span class="badge">Ton F</span></div>
+          </a>
+
+          <a href="#" style="display: flex; flex-direction: column; gap: 9px">
+            <div class="cover" style="aspect-ratio: 16 / 10; background: linear-gradient(140deg, #6b4453, #211318)"><div class="strings"></div></div>
+            <div class="card-title">Le fil du jour</div>
+            <div class="card-artist">Sœurs Molines</div>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap"><span class="badge">Ton C</span></div>
+          </a>
+
+          <a href="#" style="display: flex; flex-direction: column; gap: 9px">
+            <div class="cover" style="aspect-ratio: 16 / 10; background: linear-gradient(140deg, #3d5f4f, #121b17)"><div class="strings"></div></div>
+            <div class="card-title">Rien que le vent</div>
+            <div class="card-artist">Ondes Brèves</div>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap"><span class="badge">Ton Bm</span><span class="badge" style="color: #f0b567; border-color: #b6832f">Vidéo</span></div>
+          </a>
+
+          <a href="#" style="display: flex; flex-direction: column; gap: 9px">
+            <div class="cover" style="aspect-ratio: 16 / 10; background: linear-gradient(140deg, #4f4a35, #1a1810)"><div class="strings"></div></div>
+            <div class="card-title">Sous la halle</div>
+            <div class="card-artist">Théo Vasseur</div>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap"><span class="badge">Ton A</span><span class="badge">Capo 1</span></div>
+          </a>
+
+        </div>
+      </div>
+
+      <aside style="display: flex; flex-direction: column; gap: 32px; padding-left: 32px; border-left: 1px solid #222836">
+
+        <div style="display: flex; flex-direction: column; gap: 14px">
+          <div class="eyebrow">Comment ça marche</div>
+          <div style="display: flex; flex-direction: column; gap: 16px">
+            <div style="display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 12px; align-items: start">
+              <span class="mono" style="font-size: 12px; color: #b6832f; padding-top: 2px">01</span>
+              <div style="font-size: 13.5px; color: #9aa5b8">Vous déposez paroles et accords, au format ChordPro ou collés tels quels.</div>
+            </div>
+            <div style="display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 12px; align-items: start">
+              <span class="mono" style="font-size: 12px; color: #b6832f; padding-top: 2px">02</span>
+              <div style="font-size: 13.5px; color: #9aa5b8">Un modérateur valide avant publication, ou vous dit quoi corriger.</div>
+            </div>
+            <div style="display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 12px; align-items: start">
+              <span class="mono" style="font-size: 12px; color: #b6832f; padding-top: 2px">03</span>
+              <div style="font-size: 13.5px; color: #9aa5b8">Playlists, favoris, et lecture enchaînée avec la vidéo.</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="height: 1px; background: #222836"></div>
+
+        <div style="display: flex; flex-direction: column; gap: 12px">
+          <div class="eyebrow">Tonalités les plus jouées</div>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap">
+            <span class="badge">G</span><span class="badge">C</span><span class="badge">Am</span><span class="badge">D</span><span class="badge">Em</span><span class="badge">A</span>
+          </div>
+        </div>
+
+        <div style="height: 1px; background: #222836"></div>
+
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <div class="eyebrow">Droits d’auteur</div>
+          <p style="margin: 0; font-size: 13px; color: #9aa5b8; text-wrap: pretty">Créations personnelles, domaine public, ou autorisation écrite de l’ayant droit. Chaque dépôt passe par une déclaration de droits.</p>
+          <a href="#" style="font-size: 13px; color: #f0b567">Mentions légales →</a>
+        </div>
+
+      </aside>
+
+    </section>
+  </main>
+
+  <footer style="border-top: 1px solid #222836; padding: 26px 56px; display: flex; align-items: center; gap: 24px">
+    <span style="font-family: var(--serif); font-size: 15px; color: #9aa5b8">Accords &amp; Paroles</span>
+    <span style="flex-grow: 1"></span>
+    <div style="display: flex; gap: 20px">
+      <a class="navlink" href="#" style="font-size: 13px">Mentions légales</a>
+      <a class="navlink" href="#" style="font-size: 13px">Signaler un contenu</a>
+    </div>
+  </footer>
+
+</div>
+</x-dc>
+</body>
+</html>

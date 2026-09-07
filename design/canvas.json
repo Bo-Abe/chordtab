@@ -1,0 +1,68 @@
+{
+  "pages": [
+    { "id": "page-1", "name": "1 — Éditorial sombre" },
+    { "id": "page-2", "name": "2 — Papier clair" }
+  ],
+  "artboards": [
+    { "file": "System.dc.html", "title": "Système visuel", "page": "page-1", "x": 0, "y": 0, "w": 1200, "h": 1620 },
+    { "file": "Chord.dc.html", "title": "Diagramme d’accord (composant)", "page": "page-1", "x": 1320, "y": 0, "w": 240, "h": 200 },
+    { "file": "Main.dc.html", "title": "Accueil", "page": "page-1", "x": 1680, "y": 0, "w": 1440, "h": 1560 },
+    { "file": "Song.dc.html", "title": "Page de lecture", "page": "page-1", "x": 0, "y": 1780, "w": 1440, "h": 1700 },
+    { "file": "Songs.dc.html", "title": "Catalogue", "page": "page-1", "x": 1560, "y": 1780, "w": 1440, "h": 1160 },
+    { "file": "Member.dc.html", "title": "Mon espace", "page": "page-1", "x": 0, "y": 3620, "w": 1440, "h": 1220 },
+    { "file": "Profile.dc.html", "title": "Mon profil", "page": "page-1", "x": 1560, "y": 3620, "w": 1440, "h": 1180 },
+    { "file": "Moderation.dc.html", "title": "Modération", "page": "page-1", "x": 3120, "y": 3620, "w": 1440, "h": 1120 },
+
+    { "file": "SystemClair.dc.html", "title": "Système visuel — clair", "page": "page-2", "x": 0, "y": 0, "w": 1200, "h": 1620 },
+    { "file": "ChordClair.dc.html", "title": "Diagramme d’accord — clair", "page": "page-2", "x": 1320, "y": 0, "w": 240, "h": 200 },
+    { "file": "MainClair.dc.html", "title": "Accueil — clair", "page": "page-2", "x": 1680, "y": 0, "w": 1440, "h": 1560 },
+    { "file": "SongClair.dc.html", "title": "Page de lecture — clair", "page": "page-2", "x": 0, "y": 1780, "w": 1440, "h": 1700 },
+    { "file": "SongsClair.dc.html", "title": "Catalogue — clair", "page": "page-2", "x": 1560, "y": 1780, "w": 1440, "h": 1160 },
+    { "file": "MemberClair.dc.html", "title": "Mon espace — clair", "page": "page-2", "x": 0, "y": 3620, "w": 1440, "h": 1220 },
+    { "file": "ProfileClair.dc.html", "title": "Mon profil — clair", "page": "page-2", "x": 1560, "y": 3620, "w": 1440, "h": 1180 },
+    { "file": "ModerationClair.dc.html", "title": "Modération — clair", "page": "page-2", "x": 3120, "y": 3620, "w": 1440, "h": 1120 }
+  ],
+  "annotations": [
+    {
+      "id": "note-direction",
+      "page": "page-1",
+      "x": 0,
+      "y": -200,
+      "w": 540,
+      "text": "Version 1 — éditorial sombre.\n\nUn seul accent : l’ambre est réservé aux accords et au titre du refrain. Les autres sections passent en petites capitales grises prolongées d’un filet.\n\nDans l’application actuelle : sections en turquoise #4fd1c5, refrain et accords en ambre #ffb545, et doigtés des diagrammes en turquoise — deux teintes réparties sur quatre rôles, sans logique lisible."
+    },
+    {
+      "id": "note-type",
+      "page": "page-1",
+      "x": 1680,
+      "y": -200,
+      "w": 460,
+      "text": "Typographie, commune aux deux versions : Instrument Serif pour les titres, Manrope pour l’interface, JetBrains Mono pour tablatures, minutages et chiffres.\n\nL’export PNG/PDF ne peut pas embarquer les polices Google : il retombe sur Georgia / system-ui / Consolas, choisies pour des métriques proches."
+    },
+    {
+      "id": "note-song",
+      "page": "page-1",
+      "x": 3120,
+      "y": 1780,
+      "w": 470,
+      "text": "Page de lecture — l’écran qui porte l’application.\n\nCe qui change : métadonnées en ligne plutôt qu’en pastilles empilées, barre d’outils regroupée par fonction, colonne de partition limitée à 760 px.\n\nLa vidéo flottante existe déjà dans l’app (globals.css, position: fixed, boucle A/B) : ici elle est recomposée en carte — barre de progression, contrôles groupés — au lieu d’un cadre suivi d’une rangée de boutons.\n\nLes accords affichés sont les formes à jouer derrière le capo 2 ; le ton réel sonne en Bm. Les paroles sont de mon invention, pas une œuvre existante."
+    },
+    {
+      "id": "note-clair",
+      "page": "page-2",
+      "x": 0,
+      "y": -200,
+      "w": 540,
+      "text": "Version 2 — papier clair.\n\nMême charpente, même typographie, mêmes composants : seuls le fond et l’accent changent, pour que la comparaison porte sur le thème et pas sur la mise en page.\n\nL’ambre #f0b567 tombe à 1,7 : 1 sur du papier clair — illisible. L’accent devient un bleu pétrole #1c5f8c, qui tient 6,4 : 1, donc les noms d’accords restent lisibles en petit corps.\n\nLes neutres sont refroidis avec lui : papier #f6f8fb, encre #14181f, filets #dbe2ea. Un papier chaud sous un accent bleu se contredirait."
+    },
+    {
+      "id": "note-clair-scope",
+      "page": "page-2",
+      "x": 1680,
+      "y": -200,
+      "w": 460,
+      "text": "Les huit artboards de la version sombre ont leur équivalent clair : la comparaison se fait écran par écran, au même endroit sur les deux pages.\n\nCe que le clair gagne : la page imprimée n’a plus besoin d’une feuille de style pour inverser le fond, et les diagrammes sortent à l’encre.\n\nCe qu’il coûte : deux thèmes à tenir, chaque couleur définie deux fois, et deux jeux de traits pour les diagrammes SVG. Le sombre ne disparaît pas, il devient une option."
+    }
+  ],
+  "launch": { "view": "canvas", "page": "page-2" }
+}

@@ -1,0 +1,250 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <style>
+    :root {
+      --serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+      --sans: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #0b0d12; color: #edf0f5; font-family: var(--sans); font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+    a { color: #edf0f5; text-decoration: none; }
+    a:hover { color: #f0b567; }
+    .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .11em; text-transform: uppercase; color: #66707f; }
+    .btn { font-family: var(--sans); font-size: 13.5px; font-weight: 500; color: #edf0f5; background: #171b23; border: 1px solid #222836; border-radius: 6px; padding: 7px 12px; cursor: pointer; }
+    .btn:hover { border-color: #b6832f; }
+    .btn.primary { background: #f0b567; color: #1a1204; border-color: transparent; font-weight: 600; }
+    .btn.sm { font-size: 12.5px; padding: 5px 10px; }
+    .btn.icon { padding: 6px 9px; }
+    .navlink { font-size: 14px; color: #9aa5b8; }
+    .navlink:hover, .navlink.active { color: #edf0f5; }
+    .badge { display: inline-block; font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; border: 1px solid #222836; color: #9aa5b8; }
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    .grp { display: flex; align-items: center; gap: 2px; background: #171b23; border: 1px solid #222836; border-radius: 6px; padding: 3px 4px; }
+    .grp .step { background: transparent; border: 0; color: #9aa5b8; font-family: var(--sans); font-size: 14px; padding: 3px 8px; cursor: pointer; }
+    .grp .step:hover { color: #edf0f5; }
+    .grp .val { min-width: 26px; text-align: center; font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 13px; font-weight: 500; }
+    .u { display: inline-block; vertical-align: bottom; }
+    .u .c { display: block; height: 1.35em; line-height: 1.35em; color: #f0b567; font-weight: 700; font-size: .88em; white-space: nowrap; }
+    .u .l { display: block; white-space: pre; }
+    .line { line-height: 1.15; padding-bottom: .22em; }
+    .sec { display: flex; align-items: center; gap: 12px; margin: 26px 0 13px; }
+    .sec .lab { font-size: 11px; font-weight: 600; letter-spacing: .11em; text-transform: uppercase; color: #9aa5b8; }
+    .sec .ts { font-family: var(--mono); font-size: 11px; color: #66707f; border: 1px solid #222836; border-radius: 999px; padding: 1px 8px; cursor: pointer; }
+    .sec .ts:hover { color: #f0b567; border-color: #b6832f; }
+    .sec .hr { flex-grow: 1; height: 1px; background: #1a1f29; }
+  </style>
+</helmet>
+
+<div style="position: relative; min-height: 1700px">
+
+  <header style="display: flex; align-items: center; gap: 28px; padding: 14px 56px; border-bottom: 1px solid #222836; background: #0d1015">
+    <a href="#" style="font-family: var(--serif); font-size: 21px; letter-spacing: -0.01em">Accords &amp; Paroles</a>
+    <nav style="display: flex; gap: 20px; align-items: center">
+      <a class="navlink active" href="#">Chansons</a>
+      <a class="navlink" href="#">Ajouter</a>
+      <a class="navlink" href="#">Mon espace</a>
+    </nav>
+    <span style="flex-grow: 1"></span>
+    <div style="display: flex; align-items: center; gap: 1px; background: #171b23; border: 1px solid #222836; border-radius: 999px; padding: 2px">
+      <span class="mono" style="font-size: 11.5px; font-weight: 500; color: #1a1204; background: #f0b567; border-radius: 999px; padding: 3px 10px">FR</span>
+      <span class="mono" style="font-size: 11.5px; font-weight: 500; color: #66707f; padding: 3px 10px">EN</span>
+    </div>
+  </header>
+
+  <div style="max-width: 1072px; margin: 0 auto; padding: 40px 0 0">
+
+    <section style="display: grid; grid-template-columns: 216px minmax(0, 1fr); gap: 30px; align-items: center; padding-bottom: 30px">
+      <div style="border-radius: 8px; position: relative; overflow: hidden; aspect-ratio: 16 / 10; background: linear-gradient(140deg, #3f5a52, #131c22)">
+        <div style="position: absolute; inset: 0; background-image: repeating-linear-gradient(to bottom, rgba(255,255,255,.15) 0 1px, transparent 1px 14%)"></div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <div>
+          <div class="eyebrow">Camille Ferrand &middot; Quais &amp; passages &middot; 2024</div>
+          <h1 style="font-family: var(--serif); font-size: 52px; line-height: 1.02; font-weight: 400; margin: 8px 0 0; letter-spacing: -0.015em">Le train de six heures</h1>
+        </div>
+        <div style="display: flex; gap: 20px; align-items: center; flex-wrap: wrap; font-size: 13.5px; color: #9aa5b8">
+          <span><span class="eyebrow" style="margin-right: 7px">ton</span><span class="mono" style="color: #edf0f5; font-size: 14px">Am</span></span>
+          <span style="width: 1px; height: 15px; background: #222836"></span>
+          <span><span class="eyebrow" style="margin-right: 7px">capo</span><span class="mono" style="color: #edf0f5; font-size: 14px">2</span></span>
+          <span style="width: 1px; height: 15px; background: #222836"></span>
+          <span><span class="eyebrow" style="margin-right: 7px">tempo</span><span class="mono" style="color: #edf0f5; font-size: 14px">96</span></span>
+          <span style="width: 1px; height: 15px; background: #222836"></span>
+          <a href="#" style="display: inline-flex; align-items: center; gap: 8px">
+            <svg width="22" height="22" viewBox="0 0 100 100" aria-hidden="true">
+              <defs><clipPath id="sa"><rect width="100" height="100" rx="14"></rect></clipPath></defs>
+              <g clip-path="url(#sa)"><rect width="100" height="100" fill="#2f4a63"></rect><circle cx="24" cy="20" r="27" fill="#ffffff" fill-opacity=".12"></circle><text x="50" y="50" text-anchor="middle" dominant-baseline="central" font-family="Manrope, system-ui, sans-serif" font-size="40" font-weight="700" fill="#ffffff" fill-opacity=".94">CF</text></g>
+            </svg>
+            <span style="color: #9aa5b8">déposée par Camille Ferrand</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 12px 0; border-top: 1px solid #222836; border-bottom: 1px solid #222836">
+      <div class="grp">
+        <button class="step" type="button">−</button>
+        <span class="val">0</span>
+        <button class="step" type="button">+</button>
+        <span class="eyebrow" style="padding: 0 6px 0 3px">ton</span>
+      </div>
+      <div class="grp">
+        <button class="step" type="button">−</button>
+        <span class="val">2</span>
+        <button class="step" type="button">+</button>
+        <span class="eyebrow" style="padding: 0 6px 0 3px">capo</span>
+      </div>
+      <div class="grp">
+        <button class="step" type="button" style="font-size: 12px">A−</button>
+        <button class="step" type="button" style="font-size: 16px">A+</button>
+      </div>
+      <button class="btn sm" type="button">♭ / ♯</button>
+      <button class="btn sm" type="button">Do</button>
+      <button class="btn sm icon" type="button" aria-label="Deux colonnes">
+        <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="#9aa5b8" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3.5" width="6" height="13" rx="1"></rect><rect x="11" y="3.5" width="6" height="13" rx="1"></rect></svg>
+      </button>
+      <button class="btn sm icon" type="button" aria-label="Masquer les accords">
+        <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="#9aa5b8" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2.5 10s3-5 7.5-5 7.5 5 7.5 5-3 5-7.5 5S2.5 10 2.5 10Z"></path><line x1="4" y1="16" x2="16" y2="4"></line></svg>
+      </button>
+      <button class="btn sm icon" type="button" aria-label="Imprimer">
+        <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="#9aa5b8" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M6 7V3h8v4"></path><rect x="3" y="7" width="14" height="6" rx="1.5"></rect><path d="M6 13h8v4H6z"></path></svg>
+      </button>
+      <button class="btn sm" style="background: #f0b567; color: #1a1204; border-color: transparent; font-weight: 600" type="button">Vidéo</button>
+
+      <span style="flex-grow: 1"></span>
+
+      <button class="btn sm" style="color: #f0b567; border-color: #b6832f" type="button">★ Favori</button>
+      <button class="btn sm" type="button">＋ Playlist</button>
+      <button class="btn sm" type="button">Modifier</button>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 12px; padding: 11px 14px; margin-top: 14px; background: #111419; border: 1px solid #222836; border-radius: 8px">
+      <span class="eyebrow">file de lecture</span>
+      <a href="#" style="font-size: 13.5px">Playlist « Répétition jeudi »</a>
+      <span class="mono" style="font-size: 12.5px; color: #66707f">3 / 9</span>
+      <span style="flex-grow: 1"></span>
+      <label style="display: flex; align-items: center; gap: 7px; font-size: 13px; color: #9aa5b8">
+        <span style="width: 30px; height: 17px; border-radius: 999px; background: #f0b567; position: relative; display: inline-block">
+          <span style="position: absolute; top: 2.5px; right: 2.5px; width: 12px; height: 12px; border-radius: 999px; background: #1a1204"></span>
+        </span>
+        Enchaîner
+      </label>
+      <button class="btn sm" type="button">‹ Précédent</button>
+      <button class="btn sm" type="button">Suivant ›</button>
+    </div>
+
+    <div style="display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; padding: 22px 18px; margin-top: 18px; background: #111419; border: 1px solid #222836; border-radius: 8px">
+      <dc-import name="Chord" chord-name="Am" frets="x,0,2,2,1,0" hint-size="76px,106px"></dc-import>
+      <dc-import name="Chord" chord-name="F" frets="1,3,3,2,1,1" hint-size="76px,106px"></dc-import>
+      <dc-import name="Chord" chord-name="C" frets="x,3,2,0,1,0" hint-size="76px,106px"></dc-import>
+      <dc-import name="Chord" chord-name="G" frets="3,2,0,0,0,3" hint-size="76px,106px"></dc-import>
+      <span style="flex-grow: 1"></span>
+      <p style="margin: 0; max-width: 250px; font-size: 12.5px; color: #66707f; text-wrap: pretty">Formes à jouer derrière le capo 2 : le ton réel sonne un ton plus haut, en Bm. Cliquez un accord dans la partition pour le rappeler.</p>
+    </div>
+
+    <section style="padding: 30px 0 0; font-size: 17px; max-width: 760px">
+
+      <div class="sec"><span class="lab">Intro</span><span class="hr"></span></div>
+      <div class="line">
+        <span class="u"><span class="c">Am</span><span class="l">  </span></span><span class="u"><span class="c">F</span><span class="l">  </span></span><span class="u"><span class="c">C</span><span class="l">  </span></span><span class="u"><span class="c">G</span><span class="l">  </span></span>
+      </div>
+
+      <div class="sec"><span class="lab">Couplet 1</span><span class="ts">0:12</span><span class="hr"></span></div>
+      <div class="line">
+        <span class="u"><span class="c">Am</span><span class="l">Le train de six heures em</span></span><span class="u"><span class="c">F</span><span class="l">porte la ville, </span></span>
+      </div>
+      <div class="line">
+        <span class="u"><span class="c">C</span><span class="l">Les toits se re</span></span><span class="u"><span class="c">G</span><span class="l">ferment sur </span></span><span class="u"><span class="c">Am</span><span class="l">nous. </span></span>
+      </div>
+      <div class="line">
+        <span class="u"><span class="c">F</span><span class="l">On compte les quais, on ou</span></span><span class="u"><span class="c">C</span><span class="l">blie les noms, </span></span>
+      </div>
+      <div class="line">
+        <span class="u"><span class="c">G</span><span class="l">Le jour n’a pas encore de </span></span><span class="u"><span class="c">Am</span><span class="l">goût. </span></span>
+      </div>
+
+      <div class="sec" style="margin-top: 30px"><span class="lab" style="color: #f0b567">Refrain</span><span class="ts">0:48</span><span class="hr" style="background: #3a2e1b"></span></div>
+      <div class="line" style="background: rgba(240, 181, 103, .09); border-radius: 4px; box-shadow: inset 2px 0 0 #f0b567">
+        <span class="u"><span class="c">C</span><span class="l">  Reste encore un peu, la </span></span><span class="u"><span class="c">G</span><span class="l">nuit tient de</span></span><span class="u"><span class="c">Am</span><span class="l">bout, </span></span>
+      </div>
+      <div class="line">
+        <span class="u"><span class="c">F</span><span class="l">Le café refroidit, le </span></span><span class="u"><span class="c">C</span><span class="l">monde nous atten</span></span><span class="u"><span class="c">G</span><span class="l">dra. </span></span>
+      </div>
+
+      <div class="sec" style="margin-top: 30px"><span class="lab">Pont — tablature</span><span class="ts">1:24</span><span class="hr"></span></div>
+      <pre class="mono" style="font-size: 13.5px; line-height: 1.55; background: #111419; border: 1px solid #222836; border-radius: 6px; padding: 12px 16px; margin: 0; overflow-x: auto; color: #9aa5b8">e|-----------------7--5--|
+B|-----7--5--------------|
+G|--7--------------------|
+D|-----------------------|</pre>
+
+      <div class="sec" style="margin-top: 30px"><span class="lab">Couplet 2</span><span class="ts">1:52</span><span class="hr"></span></div>
+      <div class="line">
+        <span class="u"><span class="c">Am</span><span class="l">Douze rues plus loin le si</span></span><span class="u"><span class="c">F</span><span class="l">lence se dépose, </span></span>
+      </div>
+      <div class="line">
+        <span class="u"><span class="c">C</span><span class="l">Un volet bat, la </span></span><span class="u"><span class="c">G</span><span class="l">rue se souvient. </span></span>
+      </div>
+
+      <p style="margin: 40px 0 0; font-size: 12.5px; color: #66707f; text-wrap: pretty; border-top: 1px solid #1a1f29; padding-top: 16px; max-width: 620px">Paroles et musique déposées par leur auteure. Les repères <span class="mono" style="color: #9aa5b8">0:12</span> renvoient à la vidéo et surlignent la section pendant la lecture.</p>
+
+    </section>
+  </div>
+
+  <div style="position: absolute; right: 40px; bottom: 108px; width: 348px; background: #111419; border: 1px solid #222836; border-radius: 8px; box-shadow: 0 22px 48px -20px rgba(0, 0, 0, .82); overflow: hidden">
+    <div style="aspect-ratio: 16 / 9; background: #05070a; position: relative">
+      <div style="position: absolute; inset: 0; background: linear-gradient(150deg, #1c2b33, #07090d)"></div>
+      <div style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 46px; height: 46px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.5); display: flex; align-items: center; justify-content: center">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2.5" width="3.4" height="11" rx="1" fill="#ffffff" fill-opacity=".85"></rect><rect x="9.6" y="2.5" width="3.4" height="11" rx="1" fill="#ffffff" fill-opacity=".85"></rect></svg>
+      </div>
+      <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255,255,255,.14)">
+        <div style="width: 27%; height: 100%; background: #f0b567"></div>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 9px; padding: 11px 12px 12px">
+      <div style="display: flex; align-items: center; gap: 6px">
+        <button class="btn sm icon" type="button" aria-label="Reculer de 5 secondes"><svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="#9aa5b8" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M16 10a6 6 0 1 1-6-6h3"></path><path d="M12 1.5 14.5 4 12 6.5"></path></svg></button>
+        <button class="btn sm icon" style="background: #f0b567; border-color: transparent" type="button" aria-label="Pause"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.2" y="2.6" width="3.2" height="10.8" rx="1" fill="#1a1204"></rect><rect x="9.6" y="2.6" width="3.2" height="10.8" rx="1" fill="#1a1204"></rect></svg></button>
+        <button class="btn sm icon" type="button" aria-label="Avancer de 5 secondes"><svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="#9aa5b8" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 10a6 6 0 1 0 6-6H7"></path><path d="M8 1.5 5.5 4 8 6.5"></path></svg></button>
+        <span class="mono" style="font-size: 12.5px; color: #9aa5b8; min-width: 74px; text-align: center">0:52 / 3:14</span>
+        <span style="flex-grow: 1"></span>
+        <span class="mono" style="font-size: 12px; color: #66707f">1×</span>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 6px">
+        <span class="eyebrow" style="margin-right: 2px">boucle</span>
+        <button class="btn sm mono" style="color: #f0b567; border-color: #b6832f; padding: 4px 9px" type="button">A 0:48</button>
+        <button class="btn sm mono" style="color: #f0b567; border-color: #b6832f; padding: 4px 9px" type="button">B 1:22</button>
+        <button class="btn sm icon" style="background: #f0b567; border-color: transparent" type="button" aria-label="Boucle active"><svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="#1a1204" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M5 7h10a3 3 0 0 1 0 6H5a3 3 0 0 1 0-6Z"></path><path d="M7 5 5 7l2 2"></path></svg></button>
+        <span style="flex-grow: 1"></span>
+        <button class="btn sm icon" style="background: #f0b567; border-color: transparent" type="button" aria-label="Détacher la vidéo"><svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="#1a1204" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M10 12v5"></path><path d="M6 8.5h8l-1.5-5h-5Z"></path><path d="M10 8.5V12"></path></svg></button>
+        <button class="btn sm icon" type="button" aria-label="Réduire"><svg width="13" height="13" viewBox="0 0 20 20" stroke="#9aa5b8" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="10" x2="15" y2="10"></line></svg></button>
+        <button class="btn sm icon" type="button" aria-label="Minimiser"><svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="#9aa5b8" stroke-width="1.7" aria-hidden="true"><rect x="4" y="12" width="12" height="4" rx="1"></rect></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <div style="position: absolute; left: 50%; transform: translateX(-50%); bottom: 26px; display: flex; align-items: center; gap: 12px; background: rgba(17, 20, 25, .96); border: 1px solid #222836; border-radius: 999px; padding: 8px 10px 8px 14px; box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .8)">
+    <button class="btn sm primary" type="button" style="border-radius: 999px; padding: 5px 14px">⏸ Pause</button>
+    <span class="eyebrow">vitesse</span>
+    <span style="width: 128px; height: 3px; border-radius: 999px; background: #222836; position: relative; display: inline-block">
+      <span style="position: absolute; left: 0; top: 0; height: 3px; width: 42%; border-radius: 999px; background: #f0b567"></span>
+      <span style="position: absolute; left: 42%; top: -4.5px; width: 12px; height: 12px; border-radius: 999px; background: #f0b567; margin-left: -6px"></span>
+    </span>
+    <span class="mono" style="font-size: 12.5px; color: #9aa5b8; min-width: 24px; text-align: right">34</span>
+    <span style="width: 1px; height: 18px; background: #222836"></span>
+    <button class="btn sm icon" type="button" aria-label="Haut de page" style="border-radius: 999px"><svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="#9aa5b8" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M10 16V5"></path><path d="M5.5 9.5 10 5l4.5 4.5"></path></svg></button>
+  </div>
+
+</div>
+</x-dc>
+</body>
+</html>
