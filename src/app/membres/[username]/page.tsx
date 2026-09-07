@@ -9,7 +9,11 @@ interface Params { params: Promise<{ username: string }> }
 
 export async function generateMetadata({ params }: Params) {
   const { username } = await params;
-  return { title: `@${username}` };
+  const handle = username.toLowerCase();
+  return {
+    title: `@${handle}`,
+    alternates: { canonical: `/membres/${handle}` }
+  };
 }
 
 export default async function MemberPage({ params }: Params) {

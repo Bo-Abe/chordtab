@@ -2,8 +2,12 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { createClient, getSessionUser } from '@/lib/supabase/server';
 import { getT } from '@/lib/i18n-server';
+import { getViewMode } from '@/lib/view-server';
 import { intlLocale, type MessageKey } from '@/lib/i18n';
 import ModerationRow from '@/components/ModerationRow';
+import SongCard from '@/components/SongCard';
+import SongCover from '@/components/SongCover';
+import ViewToggle from '@/components/ViewToggle';
 import type { SongStatus, SongWithAuthor } from '@/lib/types';
 
 export async function generateMetadata() {
@@ -24,9 +28,11 @@ export default async function AdminPage({
 }) {
   const { statut: statutParam } = await searchParams;
   const { locale, t } = await getT();
+  const view = await getViewMode();
   const statut: SongStatus = TABS.some((tab) => tab.key === statutParam)
     ? (statutParam as SongStatus)
     : 'pending';
+
   const session = await getSessionUser();
   if (!session) redirect('/connexion?next=/admin');
   if (session.profile?.role !== 'admin') {
@@ -50,44 +56,81 @@ export default async function AdminPage({
 
   return (
     <main className="container">
-      <h1>{t('admin.title')}</h1>
+      <div className="page-head">
+        <div>
+          <div className="eyebrow">{t('admin.queue')}</div>
+          <h1>{t('admin.title')}</h1>
+        </div>
+        <p className="muted" style={{ margin: 0, maxWidth: 300, fontSize: 13 }}>{t('admin.reasonHint')}</p>
+      </div>
 
-      <div className="tabs">
-        {TABS.map((tab) => (
-          <Link
-            key={tab.key}
-            href={`/admin?statut=${tab.key}`}
-            className={statut === tab.key ? 'active' : ''}
-          >
-            {t(tab.label)}
-          </Link>
-        ))}
+      <div className="row" style={{ justifyContent: 'space-between', alignItems: 'flex-end' }}>
+        <div className="tabs" style={{ marginBottom: 0, flex: 1 }}>
+          {TABS.map((tab) => (
+            <Link
+              key={tab.key}
+              href={`/admin?statut=${tab.key}`}
+              className={statut === tab.key ? 'active' : ''}
+            >
+              {t(tab.label)}
+            </Link>
+          ))}
+        </div>
+        <div style={{ paddingBottom: 8 }}>
+          <ViewToggle mode={view} />
+        </div>
       </div>
 
       {songs.length === 0 ? (
-        <p className="muted">{t('admin.empty')}</p>
-      ) : (
-        <ul className="list">
+        <p className="muted" style={{ marginTop: 22 }}>{t('admin.empty')}</p>
+      ) : view === 'cards' ? (
+        <div className="grid" style={{ marginTop: 22 }}>
           {songs.map((s) => (
-            <li key={s.id} style={{ alignItems: 'flex-start', flexDirection: 'column', gap: 8 }}>
-              <div>
-                <Link href={`/chansons/${s.slug}`}><strong>{s.title}</strong></Link>
-                {s.artist && <span className="muted"> — {s.artist}</span>}
-                <div className="muted">
-                  {t('admin.submittedBy', {
-                    author: s.author?.display_name || s.author?.username || '—'
-                  })}{' '}
-                  · {new Date(s.updated_at).toLocaleString(intlLocale(locale))} ·{' '}
+            <div key={s.id} className="stack" style={{ gap: 10 }}>
+              <SongCard song={s} showStatus />
+              <div className="d muted" style={{ fontSize: 12.5 }}>
+                {t('admin.submittedBy', { author: s.author?.display_name || s.author?.username || '—' })}
+                {' · '}
+                <span className={s.rights_ack ? 'success' : 'error'}>
                   {s.rights_ack ? t('admin.rightsOk') : t('admin.rightsMissing')}
-                </div>
-                {s.review_note && (
-                  <div className="muted">{t('admin.currentNote')} : {s.review_note}</div>
-                )}
+                </span>
               </div>
               <ModerationRow id={s.id} status={s.status} slug={s.slug} />
-            </li>
+            </div>
           ))}
-        </ul>
+        </div>
+      ) : (
+        <div className="stack-rows" style={{ marginTop: 22 }}>
+          {songs.map((s) => (
+            <div key={s.id} className="stack-row top" style={{ gridTemplateColumns: '60px minmax(0, 1fr)' }}>
+              <SongCover song={s} size="thumb" />
+              <div className="stack" style={{ gap: 12 }}>
+                <div>
+                  <div className="row" style={{ gap: 10 }}>
+                    <Link className="t" href={`/chansons/${s.slug}`}>{s.title}</Link>
+                    {s.artist && <span className="d">{s.artist}</span>}
+                  </div>
+                  <div className="d" style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginTop: 4 }}>
+                    <span>
+                      {t('admin.submittedBy', { author: s.author?.display_name || s.author?.username || '—' })}
+                    </span>
+                    <span className="mono">{new Date(s.updated_at).toLocaleString(intlLocale(locale))}</span>
+                    <span className={s.rights_ack ? 'success' : 'error'}>
+                      {s.rights_ack ? t('admin.rightsOk') : t('admin.rightsMissing')}
+                    </span>
+                  </div>
+                  {s.review_note && (
+                    <div className="note-box">
+                      <span className="eyebrow k">{t('admin.currentNote')}</span>
+                      <span className="v">{s.review_note}</span>
+                    </div>
+                  )}
+                </div>
+                <ModerationRow id={s.id} status={s.status} slug={s.slug} />
+              </div>
+            </div>
+          ))}
+        </div>
       )}
     </main>
   );

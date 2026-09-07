@@ -1,0 +1,74 @@
+import Link from 'next/link';
+import SongCover from './SongCover';
+import { getT } from '@/lib/i18n-server';
+import type { MessageKey } from '@/lib/i18n';
+import type { SongWithAuthor } from '@/lib/types';
+
+const STATUS_KEY: Record<string, MessageKey> = {
+  draft: 'status.draft',
+  pending: 'status.pending',
+  published: 'status.published',
+  rejected: 'status.rejected'
+};
+
+/** En-tête de colonnes du mode rangées. */
+export async function SongRowsHead() {
+  const { t } = await getT();
+  return (
+    <div className="rows-head">
+      <span />
+      <span className="eyebrow">{t('rows.title')}</span>
+      <span className="eyebrow">{t('rows.album')}</span>
+      <span className="eyebrow">{t('rows.key')}</span>
+      <span className="eyebrow">{t('rows.capo')}</span>
+      <span className="eyebrow">{t('rows.video')}</span>
+      <span className="eyebrow">{t('rows.by')}</span>
+    </div>
+  );
+}
+
+/**
+ * Une chanson en rangée tabulaire : titre, album, ton, capo, vidéo, déposant.
+ * Pendant du mode cartes (`SongCard`), pour le catalogue et les favoris.
+ */
+export default async function SongRow({
+  song,
+  showStatus = false
+}: {
+  song: SongWithAuthor;
+  showStatus?: boolean;
+}) {
+  const { t } = await getT();
+
+  return (
+    <Link className="row-item" href={`/chansons/${song.slug}`}>
+      <SongCover song={song} size="thumb" />
+      <span>
+        <span className="t">{song.title}</span>
+        <span className="a" style={{ display: 'block' }}>
+          {song.artist || '—'}
+          {song.visibility === 'private' && (
+            <span className="badge private" style={{ marginLeft: 8 }}>{t('badge.private')}</span>
+          )}
+          {showStatus && song.visibility !== 'private' && (
+            <span className={`badge ${song.status}`} style={{ marginLeft: 8 }}>
+              {t(STATUS_KEY[song.status])}
+            </span>
+          )}
+        </span>
+      </span>
+      <span className="c">{song.album || '—'}</span>
+      <span className="c mono" style={{ color: 'var(--fg)' }}>{song.song_key || '—'}</span>
+      <span className="c mono">{song.capo > 0 ? song.capo : '—'}</span>
+      <span>
+        {song.video_url && (
+          <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="var(--accent)" strokeWidth="1.6" strokeLinejoin="round" aria-label={t('badge.video')}>
+            <rect x="2.5" y="4.5" width="15" height="11" rx="2.5" />
+            <path d="M8.5 8.2 L13 10 L8.5 11.8 Z" fill="var(--accent)" stroke="none" />
+          </svg>
+        )}
+      </span>
+      <span className="c">{song.author?.display_name || song.author?.username || '—'}</span>
+    </Link>
+  );
+}

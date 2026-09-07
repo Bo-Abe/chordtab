@@ -2,11 +2,16 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { createClient, getSessionUser } from '@/lib/supabase/server';
 import { getT } from '@/lib/i18n-server';
+import { getViewMode } from '@/lib/view-server';
 import SongCard from '@/components/SongCard';
+import SongRow, { SongRowsHead } from '@/components/SongRow';
+import SongCover from '@/components/SongCover';
 import SongRowActions from '@/components/SongRowActions';
 import PlaylistManager from '@/components/PlaylistManager';
+import ViewToggle from '@/components/ViewToggle';
 import { songHref } from '@/lib/queue';
 import type { MessageKey, Translate } from '@/lib/i18n';
+import type { ViewMode } from '@/lib/view';
 import type { Playlist, Song, SongWithAuthor } from '@/lib/types';
 
 export async function generateMetadata() {
@@ -37,76 +42,123 @@ export default async function MePage({
   if (!session) redirect('/connexion?next=/me');
 
   const { t } = await getT();
+  const view = await getViewMode();
   const supabase = await createClient();
 
   return (
     <main className="container">
-      <div className="row" style={{ justifyContent: 'space-between' }}>
-        <h1>{t('me.title')}</h1>
-        <Link className="btn" href="/me/profil">{t('me.profileLink')}</Link>
-      </div>
-      {envoye && <p className="success">{t('me.submitted')}</p>}
-
-      <div className="tabs">
-        {VIEWS.map((v) => (
-          <Link key={v.key} href={`/me?vue=${v.key}`} className={vue === v.key ? 'active' : ''}>
-            {t(v.label)}
-          </Link>
-        ))}
-      </div>
-
-      {vue === 'chansons' && (
-        <>
-          <div className="row" style={{ marginBottom: 12 }}>
-            <Link className="btn primary" href="/nouveau">{t('me.addSong')}</Link>
+      <div className="page-head">
+        <div>
+          <div className="eyebrow">
+            {session.profile?.display_name || session.user.email}
+            {session.profile?.username && ` · @${session.profile.username}`}
           </div>
-          {await MySongs(supabase, session.user.id, t)}
-        </>
+          <h1>{t('me.title')}</h1>
+        </div>
+        <div className="row">
+          <Link className="btn" href="/me/profil">{t('me.profileLink')}</Link>
+          <Link className="btn primary" href="/nouveau">{t('me.addSong')}</Link>
+        </div>
+      </div>
+
+      {envoye && (
+        <div className="state-bar" style={{ borderColor: 'var(--ok-rule)' }}>
+          <span className="success">{t('me.submitted')}</span>
+        </div>
       )}
 
-      {vue === 'favoris' && (await MyFavorites(supabase, session.user.id, t))}
-      {vue === 'playlists' && (await MyPlaylists(supabase, session.user.id))}
+      <div className="row" style={{ justifyContent: 'space-between', alignItems: 'flex-end' }}>
+        <div className="tabs" style={{ marginBottom: 0, flex: 1 }}>
+          {VIEWS.map((v) => (
+            <Link key={v.key} href={`/me?vue=${v.key}`} className={vue === v.key ? 'active' : ''}>
+              {t(v.label)}
+            </Link>
+          ))}
+        </div>
+        {vue !== 'playlists' && (
+          <div style={{ paddingBottom: 8 }}>
+            <ViewToggle mode={view} />
+          </div>
+        )}
+      </div>
+
+      <div style={{ marginTop: 22 }}>
+        {vue === 'chansons' && (await MySongs(supabase, session.user.id, t, view))}
+        {vue === 'favoris' && (await MyFavorites(supabase, session.user.id, t, view))}
+        {vue === 'playlists' && (await MyPlaylists(supabase, session.user.id))}
+      </div>
     </main>
   );
 }
 
 type SupabaseClient = Awaited<ReturnType<typeof createClient>>;
 
-async function MySongs(supabase: SupabaseClient, userId: string, t: Translate) {
+async function MySongs(supabase: SupabaseClient, userId: string, t: Translate, view: ViewMode) {
   const { data } = await supabase
     .from('songs')
-    .select('*')
+    .select('*, author:profiles!songs_author_id_fkey(id, username, display_name)')
     .eq('author_id', userId)
     .order('updated_at', { ascending: false });
 
-  const songs = (data ?? []) as Song[];
+  const songs = (data ?? []) as SongWithAuthor[];
   if (!songs.length) return <p className="muted">{t('me.noSongs')}</p>;
 
+  // en cartes, le statut passe dans la carte et les actions sous la grille
+  if (view === 'cards') {
+    return (
+      <div className="grid">
+        {songs.map((s) => (
+          <div key={s.id} className="stack" style={{ gap: 8 }}>
+            <SongCard song={s} showStatus />
+            <div className="row" style={{ gap: 7 }}>
+              <Link className="btn sm" href={`/chansons/${s.slug}/modifier`}>{t('common.edit')}</Link>
+              <SongRowActions id={s.id} status={s.status} visibility={s.visibility} />
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
   return (
-    <ul className="list">
+    <div className="stack-rows">
       {songs.map((s) => (
-        <li key={s.id}>
-          <span>
-            <Link href={`/chansons/${s.slug}`}><strong>{s.title}</strong></Link>
-            {s.artist && <span className="muted"> — {s.artist}</span>}{' '}
-            {s.visibility === 'private' ? (
-              <span className="badge private">{t('badge.private')}</span>
-            ) : (
-              <span className={`badge ${s.status}`}>{t(STATUS_KEY[s.status])}</span>
+        <div key={s.id} className={`stack-row${s.review_note ? ' top' : ''}`}>
+          <SongCover song={s} size="thumb" />
+          <div>
+            <div className="row" style={{ gap: 10 }}>
+              <Link className="t" href={`/chansons/${s.slug}`}>{s.title}</Link>
+              {s.visibility === 'private' ? (
+                <span className="badge private">{t('badge.private')}</span>
+              ) : (
+                <span className={`badge ${s.status}`}>{t(STATUS_KEY[s.status])}</span>
+              )}
+            </div>
+            <div className="d">
+              {s.artist || '—'}
+              {s.song_key && <> · <span className="mono">{s.song_key}</span></>}
+              {s.capo > 0 && <> · {t('rows.capo').toLowerCase()} <span className="mono">{s.capo}</span></>}
+            </div>
+            {s.review_note && (
+              <div className={`note-box${s.status === 'rejected' ? ' bad' : ''}`}>
+                <span className="eyebrow k" style={s.status === 'rejected' ? { color: 'var(--danger)' } : undefined}>
+                  {t('common.note')}
+                </span>
+                <span className="v">{s.review_note}</span>
+              </div>
             )}
-            {s.review_note && <div className="muted">{t('common.note')} : {s.review_note}</div>}
-          </span>
-          <span className="row">
+          </div>
+          <div className="acts">
             <Link className="btn sm" href={`/chansons/${s.slug}/modifier`}>{t('common.edit')}</Link>
             <SongRowActions id={s.id} status={s.status} visibility={s.visibility} />
-          </span>
-        </li>
+          </div>
+        </div>
       ))}
-    </ul>
+    </div>
   );
 }
 
-async function MyFavorites(supabase: SupabaseClient, userId: string, t: Translate) {
+async function MyFavorites(supabase: SupabaseClient, userId: string, t: Translate, view: ViewMode) {
   const { data } = await supabase
     .from('favorites')
     .select('song:songs(*, author:profiles!songs_author_id_fkey(id, username, display_name))')
@@ -118,18 +170,28 @@ async function MyFavorites(supabase: SupabaseClient, userId: string, t: Translat
     .filter((s): s is SongWithAuthor => Boolean(s));
 
   if (!songs.length) return <p className="muted">{t('me.noFavorites')}</p>;
+
   return (
     <>
-      <div className="row" style={{ marginBottom: 12 }}>
+      <div className="row" style={{ marginBottom: 16 }}>
         <Link className="btn primary" href={songHref(songs[0].slug, 'favoris')}>
           {t('me.playFavorites')}
         </Link>
       </div>
-      <div className="grid">
-        {songs.map((s) => (
-          <SongCard key={s.id} song={s} />
-        ))}
-      </div>
+      {view === 'list' ? (
+        <div className="rows">
+          <SongRowsHead />
+          {songs.map((s) => (
+            <SongRow key={s.id} song={s} />
+          ))}
+        </div>
+      ) : (
+        <div className="grid">
+          {songs.map((s) => (
+            <SongCard key={s.id} song={s} />
+          ))}
+        </div>
+      )}
     </>
   );
 }

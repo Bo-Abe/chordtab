@@ -2,7 +2,7 @@ import { getT } from '@/lib/i18n-server';
 
 export async function generateMetadata() {
   const { t } = await getT();
-  return { title: t('legal.metaTitle') };
+  return { title: t('legal.metaTitle'), alternates: { canonical: '/mentions-legales' } };
 }
 
 export default async function LegalPage() {

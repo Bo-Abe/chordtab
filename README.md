@@ -1,7 +1,10 @@
-# 🎸 Accords & Paroles — application communautaire
+# 🎸 Chord & GuiTab — application communautaire
 
 Next.js 15 (App Router) + Supabase (auth, Postgres, RLS), déployable sur Vercel.
 
+- Deux **thèmes** : éditorial sombre (accent ambré) et papier clair (accent bleu),
+  ou suivi du réglage système
+- Affichage des listes en **rangées ou en cartes**, au choix, partout
 - Interface **français / anglais**, sélecteur dans la barre de navigation
 - Comptes membres (lien magique e-mail ou Google), pseudo et avatar généré
 - Dépôt de chansons **soumis à validation** d'un administrateur
@@ -95,6 +98,108 @@ Garde-fous appliqués **dans la base** (pas seulement dans l'UI) :
 - le pseudo doit respecter `^[a-z0-9][a-z0-9_-]{2,23}$` (contrainte SQL) et reste unique ;
 - dans Storage, chacun n'écrit que sous `<son id>/…` — la lecture, elle, est publique.
 
+## SEO
+
+- **Canoniques par page** : accueil, catalogue, chanson, membre, mentions
+  légales. Une recherche (`?q=`) est canonicalisée vers `/chansons` et passe en
+  `noindex, follow` — sans quoi chaque requête créerait une URL indexable.
+- **Données structurées JSON-LD** : `WebSite` + `SearchAction` sur l'accueil,
+  `MusicComposition` + `BreadcrumbList` sur une chanson publiée et publique. Les
+  chevrons et les séparateurs de ligne sont échappés avant injection.
+- **`robots.txt`** généré : espaces privés et routes d'authentification exclus,
+  sitemap déclaré. Les chansons non publiées ne sont **pas** listées en `Disallow` —
+  leur `noindex` suffit, et les bloquer nommément révélerait leur existence.
+- **`sitemap.xml`** : accueil, catalogue, mentions légales, chansons publiées et
+  publiques, pages membres.
+- **Open Graph et Twitter Card** partout, avec l'image de la chanson en 1200×630.
+- `lang` suit la langue choisie, un seul `h1` par page, lien d'évitement clavier.
+
+**Limite assumée** : la langue vit dans un cookie, pas dans l'URL. Un moteur ne voit
+donc qu'une seule version de chaque page et il n'y a pas de `hreflang` à déclarer.
+Pour indexer les deux langues il faudrait des préfixes d'URL (`/fr/`, `/en/`), ce qui
+redonnerait aussi des pages statiques par langue. C'est un chantier à part.
+
+## Mesure d'audience
+
+Google Analytics 4 est **facultatif**. Sans `NEXT_PUBLIC_GA_ID`, aucun script n'est
+chargé et aucune requête ne part vers Google. L'identifiant est validé
+(`^G-[A-Z0-9]{4,20}$`) avant d'être interpolé dans la page, et `anonymize_ip` est
+activé.
+
+> **Conformité** : en France, un cookie de mesure d'audience non exempté exige le
+> consentement préalable du visiteur (CNIL). Renseigner cette variable sans bandeau
+> de consentement n'est pas conforme — le bandeau n'est pas fourni ici.
+
+## Thèmes
+
+Deux thèmes complets, plus le suivi du réglage système. Le choix vit dans le cookie
+`ap.theme` (`system` | `dark` | `light`), lu côté serveur : `data-theme` est posé
+pendant le rendu, donc pas de clignotement au chargement. Le sélecteur applique le
+changement immédiatement sur `<html data-theme>` — la bascule est purement CSS, sans
+aller-retour serveur.
+
+Les deux palettes sont déclarées **une seule fois** dans `globals.css`, sous les
+préfixes `--d-*` (sombre) et `--l-*` (clair), puis mappées sur les tokens actifs
+(`--bg`, `--fg`, `--accent`…). Ajouter une couleur = deux lignes de palette et une
+ligne de mapping par bloc de thème.
+
+| | Sombre | Clair |
+|---|---|---|
+| Fond | `#0b0d12` | `#eaeef4` |
+| Panneau | `#111419` | `#f7f9fc` |
+| Encre | `#edf0f5` | `#131720` |
+| Accent | `#f0b567` ambre | `#1c5f8c` bleu pétrole |
+| Texte sur accent | `#1a1204` | `#ffffff` |
+
+Trois règles de cascade, dans cet ordre : `:root` porte le thème clair,
+`@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) }` bascule en
+sombre pour le mode système, et `:root[data-theme='dark']` force le sombre. Le mode
+`system` n'écrit **aucun** attribut, ce qui laisse la requête média décider.
+
+**Un seul accent par thème** : il ne signale que les accords et le titre du refrain.
+Les autres titres de section sont gris, prolongés d'un filet en `::after`. Les doigtés
+des diagrammes reprennent l'accent — avant, ils étaient turquoise pendant que les
+noms d'accords étaient ambre.
+
+En clair, le fond porte une vraie teinte et les **panneaux sont plus clairs que la
+page** : l'élévation se lit sans ombre portée.
+
+Contrastes mesurés au calcul WCAG, pas à l'œil, et revérifiés dans la page servie :
+accent `5,9 : 1` sur clair et `10,7 : 1` sur sombre, gris secondaire `7,0 : 1` et
+`7,8 : 1`, gris tertiaire `4,9 : 1` et `4,7 : 1` — c'est ce dernier qui a fixé
+`--l-ink-3` et `--d-ink-3`, les valeurs plus claires tombant sous le seuil AA pour du
+petit texte.
+
+À l'impression, les tokens repassent en noir sur blanc quel que soit le thème actif :
+inutile de couvrir un fond sombre.
+
+## Affichage des listes
+
+Deux modes, **rangées** ou **cartes**, sur le catalogue, l'accueil, mon espace
+(mes chansons et favoris) et la file de modération. Une seule préférence pour tout
+le site, dans le cookie `ap.view` (`list` | `cards`), lue côté serveur : le bon mode
+est rendu dès la première réponse, pas après coup.
+
+Contrairement au thème, la bascule n'est pas purement CSS — les deux modes ne
+partagent pas le même balisage — donc elle écrit le cookie puis appelle
+`router.refresh()`.
+
+- **Rangées** : grille tabulaire titre / album / ton / capo / vidéo / déposant,
+  avec en-tête de colonnes. Sous 820 px elle se replie en pile lisible plutôt que de
+  déborder.
+- **Cartes** : grille de pochettes 16/10, `minmax(240px, 1fr)`.
+
+Dans mon espace et en modération, les actions (modifier, supprimer, publier, refuser)
+suivent le mode : en ligne dans la rangée, sous la carte en mode cartes.
+
+## Typographie
+
+Trois familles, chargées par `next/font/google` (auto-hébergées, aucune requête
+externe, aucun décalage de mise en page) : **Instrument Serif** pour les titres,
+**Manrope** pour l'interface, **JetBrains Mono** pour les tablatures, les minutages et
+les chiffres. Elles arrivent dans le CSS via `--font-serif`, `--font-sans`,
+`--font-mono`, avec un repli déclaré pour chacune.
+
 ## Langues
 
 Deux langues : français (par défaut) et anglais. Le français est la source de vérité dans
@@ -170,6 +275,8 @@ collage « accords au-dessus des paroles » et le convertit (bouton **⇄ Conver
 ```
 src/lib/chords.ts        théorie musicale, transposition, formes d'accords
 src/lib/chordpro.ts      analyse ChordPro, conversion, repères temporels
+src/lib/theme.ts         thème : cookie ap.theme, attribut data-theme
+src/lib/view.ts          mode d'affichage : cookie ap.view (rangées / cartes)
 src/lib/i18n.ts          dictionnaires fr/en (le français est la source de vérité)
 src/lib/i18n-server.ts   langue courante côté serveur (cookie ap.lang)
 src/lib/avatar.ts        avatar SVG déterministe dérivé du pseudo
@@ -182,6 +289,15 @@ src/app/admin/           file de modération
 src/components/          Sheet, SongViewer, YouTubePlayer, éditeur, diagrammes
 src/components/I18nProvider.tsx  contexte de langue pour les composants clients
 src/components/LangSwitcher.tsx  sélecteur FR / EN
+src/components/ThemeSwitcher.tsx sélecteur sombre / clair / système
+src/components/ViewToggle.tsx    bascule rangées / cartes
+src/components/SongRow.tsx       une chanson en rangée tabulaire
+src/components/NavLinks.tsx      liens de navigation avec état actif
+src/components/BrandMark.tsx     marque : manche dessiné + nom
+src/components/SiteFooter.tsx    pied de page
+src/components/Analytics.tsx     GA4 facultatif (NEXT_PUBLIC_GA_ID)
+src/lib/seo.ts           URL absolues et données structurées JSON-LD
+src/app/robots.ts        robots.txt généré
 supabase/migrations/     schéma SQL + RLS
 ```
 

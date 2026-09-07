@@ -24,7 +24,7 @@ export default function LangSwitcher() {
 
   return (
     <select
-      className="lang-switch"
+      className="chrome-select"
       aria-label={t('nav.language')}
       title={t('nav.language')}
       value={locale}

@@ -9,6 +9,7 @@ import FavoriteButton from '@/components/FavoriteButton';
 import AddToPlaylist from '@/components/AddToPlaylist';
 import SongCover from '@/components/SongCover';
 import { resolveCover } from '@/lib/cover';
+import { absolute, breadcrumbLd, jsonLd, songLd } from '@/lib/seo';
 import type { QueueNav } from '@/components/QueueBar';
 import { loadQueue, parseQueueParam, songHref } from '@/lib/queue';
 import type { Song, SongWithAuthor } from '@/lib/types';
@@ -29,7 +30,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   const { t } = await getT();
   const song = await fetchSong(slug);
-  if (!song) return { title: t('song.notFound') };
+  if (!song) return { title: t('song.notFound'), robots: { index: false, follow: false } };
   const title = song.artist ? `${song.title} — ${song.artist}` : song.title;
   const cover = resolveCover(song);
   const indexable = song.status === 'published' && song.visibility === 'public';
@@ -39,8 +40,15 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       title: song.title,
       artist: song.artist ? t('meta.songArtistSuffix', { artist: song.artist }) : ''
     }),
+    alternates: { canonical: `/chansons/${song.slug}` },
     robots: indexable ? undefined : { index: false, follow: false },
-    openGraph: { title, type: 'article', images: [{ url: cover.src }] }
+    openGraph: {
+      title,
+      type: 'article',
+      url: absolute(`/chansons/${song.slug}`),
+      images: [{ url: cover.src, width: 1200, height: 630, alt: song.title }]
+    },
+    twitter: { card: 'summary_large_image', title, images: [cover.src] }
   };
 }
 
@@ -57,7 +65,7 @@ export default async function SongPage({
 }: Params & { searchParams: Promise<{ file?: string; auto?: string }> }) {
   const { slug } = await params;
   const { file, auto } = await searchParams;
-  const { t } = await getT();
+  const { locale, t } = await getT();
   const song = await fetchSong(slug);
   if (!song) notFound();
 
@@ -102,34 +110,94 @@ export default async function SongPage({
 
   return (
     <main className="container">
+      {song.status === 'published' && song.visibility === 'public' && (
+        <>
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: jsonLd(
+                songLd({
+                  title: song.title,
+                  artist: song.artist,
+                  album: song.album,
+                  year: song.year,
+                  slug: song.slug,
+                  coverUrl: absolute(resolveCover(song).src),
+                  updatedAt: song.updated_at,
+                  author: song.author
+                    ? {
+                        username: song.author.username,
+                        display_name: song.author.display_name
+                      }
+                    : null,
+                  locale
+                })
+              )
+            }}
+          />
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: jsonLd(
+                breadcrumbLd([
+                  { name: t('nav.brand'), path: '/' },
+                  { name: t('songs.title'), path: '/chansons' },
+                  { name: song.title, path: `/chansons/${song.slug}` }
+                ])
+              )
+            }}
+          />
+        </>
+      )}
       <div className="song-head song-hero">
         <SongCover song={song} size="thumb" className="hero-cover" />
         <div>
+          <div className="eyebrow">
+            {[song.artist, song.album, song.year].filter(Boolean).join(' · ')}
+          </div>
           <h1>{song.title}</h1>
-          {song.artist && <div className="sub">{song.artist}</div>}
-          <div className="tags">
-            {song.visibility === 'private' && <span className="badge private">{t('badge.private')}</span>}
-            {song.album && <span className="badge">{song.album}</span>}
-            {song.year && <span className="badge">{song.year}</span>}
-            {song.song_key && <span className="badge">{t('badge.key', { value: song.song_key })}</span>}
-            {song.capo > 0 && <span className="badge">{t('badge.capo', { value: song.capo })}</span>}
+          <div className="song-meta">
+            {song.song_key && (
+              <span className="pair">
+                <span className="eyebrow">{t('viewer.key')}</span>
+                <span className="v">{song.song_key}</span>
+              </span>
+            )}
+            {song.song_key && song.capo > 0 && <span className="sep" />}
+            {song.capo > 0 && (
+              <span className="pair">
+                <span className="eyebrow">{t('viewer.capo')}</span>
+                <span className="v">{song.capo}</span>
+              </span>
+            )}
+            {song.visibility === 'private' && (
+              <>
+                <span className="sep" />
+                <span className="badge private">{t('badge.private')}</span>
+              </>
+            )}
             {song.author && (
-              <Link className="badge" href={`/membres/${song.author.username}`}>
-                {t('common.by')} {song.author.display_name || song.author.username}
-              </Link>
+              <>
+                <span className="sep" />
+                <Link className="who" href={`/membres/${song.author.username}`}>
+                  <span className="muted">
+                    {t('common.by')} {song.author.display_name || song.author.username}
+                  </span>
+                </Link>
+              </>
             )}
           </div>
         </div>
       </div>
 
       {song.status !== 'published' && song.visibility !== 'private' && (
-        <div className="card" style={{ margin: '14px 0' }}>
-          <span className={`badge ${song.status}`}>{song.status}</span>{' '}
-          {stateKey && t(stateKey)}
+        <div className="state-bar">
+          <span className={`badge ${song.status}`}>{song.status}</span>
+          {stateKey && <span>{t(stateKey)}</span>}
           {song.review_note && (
-            <p className="muted" style={{ marginBottom: 0 }}>
+            <span className="muted" style={{ width: '100%' }}>
               {t('song.moderatorNote')} : {song.review_note}
-            </p>
+            </span>
           )}
         </div>
       )}

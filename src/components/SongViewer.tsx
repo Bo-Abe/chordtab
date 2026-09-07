@@ -213,8 +213,8 @@ export default function SongViewer({ song, queue = null, autoplay = false, child
       <div className="end-pad" />
 
       <div className="scrollbar-ui">
-        <button className={`btn primary${scrolling ? t('viewer.pause') : t('viewer.scroll')}`} onClick={() => setScrolling((s) => !s)}>
-          {scrolling ? '⏸ Pause' : '▶ Défilement'}
+        <button className={`btn primary${scrolling ? ' on' : ''}`} onClick={() => setScrolling((s) => !s)}>
+          {scrolling ? t('viewer.pause') : t('viewer.scroll')}
         </button>
         <input type="range" min={5} max={120} value={speed} onChange={(e) => setSpeed(+e.target.value)} />
         <span className="readout">{speed}</span>

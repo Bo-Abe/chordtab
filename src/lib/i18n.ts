@@ -40,14 +40,49 @@ export function localeFromAcceptLanguage(header: string | null | undefined): Loc
 
 const fr = {
   /* ---- navigation ---- */
-  'nav.brand': 'Accords & Paroles',
+  'nav.brand': 'Chord & GuiTab',
   'nav.songs': 'Chansons',
-  'nav.add': 'Ajouter',
+  'nav.add': 'Nouveau',
   'nav.mySpace': 'Mon espace',
   'nav.moderation': 'Modération',
   'nav.signIn': 'Se connecter',
   'nav.signOut': 'Se déconnecter',
   'nav.language': 'Langue',
+  'nav.skip': 'Aller au contenu',
+  'footer.tagline':
+    'Paroles, accords et tablatures de guitare, déposés par leurs membres et validés avant publication.',
+  'footer.explore': 'Explorer',
+  'footer.community': 'Communauté',
+  'footer.about': 'À propos',
+  'footer.sitemap': 'Plan du site',
+  'footer.report': 'Signaler un contenu',
+  'footer.rights': 'Tous droits des œuvres réservés à leurs auteurs.',
+  'theme.label': 'Thème',
+  'theme.system': 'Système',
+  'theme.dark': 'Sombre',
+  'theme.light': 'Clair',
+  'view.label': 'Affichage',
+  'view.list': 'Affichage en liste',
+  'view.cards': 'Affichage en cartes',
+  'rows.title': 'Titre',
+  'rows.album': 'Album',
+  'rows.key': 'Ton',
+  'rows.capo': 'Capo',
+  'rows.video': 'Vidéo',
+  'rows.by': 'Déposée par',
+  'home.featured': 'À la une',
+  'home.viewAll': 'Tout voir',
+  'home.songCount': '{count} chansons',
+  'home.howItWorks': 'Comment ça marche',
+  'home.step1': 'Vous déposez paroles et accords, au format ChordPro ou collés tels quels.',
+  'home.step2': 'Un modérateur valide avant publication, ou vous dit quoi corriger.',
+  'home.step3': 'Playlists, favoris, et lecture enchaînée avec la vidéo.',
+  'home.topKeys': 'Tonalités les plus jouées',
+  'home.rights': 'Droits d’auteur',
+  'home.rightsText':
+    'Créations personnelles, domaine public, ou autorisation écrite de l’ayant droit. Chaque dépôt passe par une déclaration de droits.',
+  'home.legalLink': 'Mentions légales',
+  'songs.count': '{count} résultats',
 
   /* ---- vocabulaire commun ---- */
   'common.save': 'Enregistrer',
@@ -90,6 +125,7 @@ const fr = {
   'meta.songDescription':
     'Accords et paroles de « {title} »{artist} : diagrammes, transposition, capo et défilement automatique.',
   'meta.songArtistSuffix': ' de {artist}',
+  'meta.tagline': 'Paroles, accords et tablatures',
 
   /* ---- accueil ---- */
   'home.title': 'Paroles, accords et tablatures',
@@ -102,6 +138,7 @@ const fr = {
 
   /* ---- liste des chansons ---- */
   'songs.title': 'Chansons',
+  'songs.catalogue': 'Catalogue',
   'songs.searchPlaceholder': 'Titre, artiste, album…',
 
   /* ---- page chanson ---- */
@@ -224,6 +261,8 @@ const fr = {
 
   /* ---- modération ---- */
   'admin.title': 'Modération',
+  'admin.queue': 'File d’attente',
+  'admin.reasonHint': 'Un refus exige un motif : il est renvoyé à l’auteur tel quel.',
   'admin.forbidden': 'Accès réservé aux administrateurs.',
   'admin.tab.pending': 'En attente',
   'admin.tab.published': 'Publiées',
@@ -341,14 +380,49 @@ export type MessageKey = keyof typeof fr;
 
 const en: Record<MessageKey, string> = {
   /* ---- navigation ---- */
-  'nav.brand': 'Chords & Lyrics',
+  'nav.brand': 'Chord & GuiTab',
   'nav.songs': 'Songs',
-  'nav.add': 'Add',
+  'nav.add': 'New',
   'nav.mySpace': 'My space',
   'nav.moderation': 'Moderation',
   'nav.signIn': 'Sign in',
   'nav.signOut': 'Sign out',
   'nav.language': 'Language',
+  'nav.skip': 'Skip to content',
+  'footer.tagline':
+    'Guitar lyrics, chords and tabs, submitted by members and reviewed before publication.',
+  'footer.explore': 'Explore',
+  'footer.community': 'Community',
+  'footer.about': 'About',
+  'footer.sitemap': 'Sitemap',
+  'footer.report': 'Report content',
+  'footer.rights': 'All rights in the works remain with their authors.',
+  'theme.label': 'Theme',
+  'theme.system': 'System',
+  'theme.dark': 'Dark',
+  'theme.light': 'Light',
+  'view.label': 'Display',
+  'view.list': 'List view',
+  'view.cards': 'Card view',
+  'rows.title': 'Title',
+  'rows.album': 'Album',
+  'rows.key': 'Key',
+  'rows.capo': 'Capo',
+  'rows.video': 'Video',
+  'rows.by': 'Submitted by',
+  'home.featured': 'Featured',
+  'home.viewAll': 'See all',
+  'home.songCount': '{count} songs',
+  'home.howItWorks': 'How it works',
+  'home.step1': 'You submit lyrics and chords, in ChordPro or pasted as they are.',
+  'home.step2': 'A moderator approves before publication, or tells you what to fix.',
+  'home.step3': 'Playlists, favourites, and back-to-back playback with the video.',
+  'home.topKeys': 'Most played keys',
+  'home.rights': 'Copyright',
+  'home.rightsText':
+    'Your own creations, public-domain works, or written authorisation from the rights holder. Every submission carries a rights declaration.',
+  'home.legalLink': 'Legal notice',
+  'songs.count': '{count} results',
 
   /* ---- common ---- */
   'common.save': 'Save',
@@ -391,6 +465,7 @@ const en: Record<MessageKey, string> = {
   'meta.songDescription':
     'Chords and lyrics for “{title}”{artist}: diagrams, transposition, capo and auto-scroll.',
   'meta.songArtistSuffix': ' by {artist}',
+  'meta.tagline': 'Lyrics, chords and tabs',
 
   /* ---- home ---- */
   'home.title': 'Lyrics, chords and tabs',
@@ -403,6 +478,7 @@ const en: Record<MessageKey, string> = {
 
   /* ---- song list ---- */
   'songs.title': 'Songs',
+  'songs.catalogue': 'Catalogue',
   'songs.searchPlaceholder': 'Title, artist, album…',
 
   /* ---- song page ---- */
@@ -524,6 +600,8 @@ const en: Record<MessageKey, string> = {
 
   /* ---- moderation ---- */
   'admin.title': 'Moderation',
+  'admin.queue': 'Queue',
+  'admin.reasonHint': 'A rejection needs a reason: it is sent to the author as written.',
   'admin.forbidden': 'Administrators only.',
   'admin.tab.pending': 'Pending',
   'admin.tab.published': 'Published',
