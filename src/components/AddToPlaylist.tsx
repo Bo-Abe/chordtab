@@ -56,7 +56,11 @@ export default function AddToPlaylist({ songId, playlists }: Props) {
             </button>
           ))}
           <div className="row">
+            <label className="visually-hidden" htmlFor="pl-quick">
+              {t('playlist.newPlaceholder')}
+            </label>
             <input
+              id="pl-quick"
               className="input"
               placeholder={t('playlist.newPlaceholder')}
               value={newName}
@@ -66,7 +70,7 @@ export default function AddToPlaylist({ songId, playlists }: Props) {
               {t('common.create')}
             </button>
           </div>
-          {error && <span className="error">{error}</span>}
+          {error && <span className="error" role="alert">{error}</span>}
         </div>
       )}
     </span>

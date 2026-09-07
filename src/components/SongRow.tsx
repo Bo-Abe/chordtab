@@ -15,7 +15,7 @@ const STATUS_KEY: Record<string, MessageKey> = {
 export async function SongRowsHead() {
   const { t } = await getT();
   return (
-    <div className="rows-head">
+    <div className="rows-head" aria-hidden="true">
       <span />
       <span className="eyebrow">{t('rows.title')}</span>
       <span className="eyebrow">{t('rows.album')}</span>

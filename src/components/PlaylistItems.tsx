@@ -36,7 +36,7 @@ export default function PlaylistItems({
 
   return (
     <>
-      {error && <p className="error">{error}</p>}
+      {error && <p className="error" role="alert">{error}</p>}
       <ol className="list">
         {items.map((it, i) => (
           <li key={it.id}>

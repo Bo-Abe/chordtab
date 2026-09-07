@@ -43,7 +43,7 @@ export default function SongRowActions({
       >
         {t('common.delete')}
       </button>
-      {error && <span className="error">{error}</span>}
+      {error && <span className="error" role="alert">{error}</span>}
     </span>
   );
 }

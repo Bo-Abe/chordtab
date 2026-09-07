@@ -130,7 +130,7 @@ export default function ImageUploader({
             if (f) void pick(f);
           }}
         />
-        {error && <span className="error">{error}</span>}
+        {error && <span className="error" role="alert">{error}</span>}
       </div>
     </div>
   );

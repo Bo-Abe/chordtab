@@ -100,8 +100,8 @@ export default function SongViewer({ song, queue = null, autoplay = false, child
       const el = e.target as HTMLElement;
       if (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return;
       if (e.key === ' ') { e.preventDefault(); setScrolling((s) => !s); }
-      else if (e.key === '+' || e.key === '=') setTranspose((t) => Math.min(11, t + 1));
-      else if (e.key === '-') setTranspose((t) => Math.max(-11, t - 1));
+      else if (e.key === '+' || e.key === '=') setTranspose((v) => Math.min(11, v + 1));
+      else if (e.key === '-') setTranspose((v) => Math.max(-11, v - 1));
       else if (e.key === 'k') playerRef.current?.toggle();
       else if (e.key === 'ArrowLeft') playerRef.current?.seek(Math.max(0, playerRef.current.time() - 5));
       else if (e.key === 'ArrowRight') playerRef.current?.seek(playerRef.current.time() + 5);
@@ -121,10 +121,10 @@ export default function SongViewer({ song, queue = null, autoplay = false, child
     [parsed]
   );
 
-  const handleTime = (t: number) => {
+  const handleTime = (sec: number) => {
     if (!timedItems.length) return;
     let idx: number | null = null;
-    for (const x of timedItems) if (x.time <= t + 0.15) idx = x.i;
+    for (const x of timedItems) if (x.time <= sec + 0.15) idx = x.i;
     setActiveIndex(idx);
   };
 
@@ -141,35 +141,35 @@ export default function SongViewer({ song, queue = null, autoplay = false, child
   return (
     <div style={{ ['--sheet-size' as string]: `${fontSize}px` }}>
       <div className="song-toolbar">
-        <div className="tool-group" title={t('viewer.transpose')}>
-          <button className="btn" onClick={() => setTranspose((t) => Math.max(-11, t - 1))}>−</button>
-          <button className="readout" onClick={() => setTranspose(0)} title={t('viewer.reset')}>
+        <div className="tool-group" role="group" aria-label={t('viewer.transpose')}>
+          <button className="btn" aria-label={t('a11y.transposeDown')} onClick={() => setTranspose((v) => Math.max(-11, v - 1))}>−</button>
+          <button className="readout" onClick={() => setTranspose(0)} aria-label={t('a11y.transposeReset')}>
             {transpose > 0 ? `+${transpose}` : transpose}
           </button>
-          <button className="btn" onClick={() => setTranspose((t) => Math.min(11, t + 1))}>+</button>
-          <span className="lbl">{t('viewer.key')}</span>
+          <button className="btn" aria-label={t('a11y.transposeUp')} onClick={() => setTranspose((v) => Math.min(11, v + 1))}>+</button>
+          <span className="lbl" aria-hidden="true">{t('viewer.key')}</span>
         </div>
 
-        <div className="tool-group" title={t('viewer.capo')}>
-          <button className="btn" onClick={() => setCapo((c) => Math.max(0, c - 1))}>−</button>
-          <button className="readout" onClick={() => setCapo(song.capo || 0)}>{capo}</button>
-          <button className="btn" onClick={() => setCapo((c) => Math.min(11, c + 1))}>+</button>
-          <span className="lbl">{t('viewer.capo')}</span>
+        <div className="tool-group" role="group" aria-label={t('viewer.capo')}>
+          <button className="btn" aria-label={t('a11y.capoDown')} onClick={() => setCapo((c) => Math.max(0, c - 1))}>−</button>
+          <button className="readout" onClick={() => setCapo(song.capo || 0)} aria-label={t('a11y.capoReset')}>{capo}</button>
+          <button className="btn" aria-label={t('a11y.capoUp')} onClick={() => setCapo((c) => Math.min(11, c + 1))}>+</button>
+          <span className="lbl" aria-hidden="true">{t('viewer.capo')}</span>
         </div>
 
-        <div className="tool-group" title={t('viewer.textSize')}>
-          <button className="btn" onClick={() => setFontSize((f) => Math.max(11, f - 1))}>A−</button>
-          <button className="btn" onClick={() => setFontSize((f) => Math.min(34, f + 1))}>A+</button>
+        <div className="tool-group" role="group" aria-label={t('viewer.textSize')}>
+          <button className="btn" aria-label={t('a11y.fontSmaller')} onClick={() => setFontSize((f) => Math.max(11, f - 1))}>A−</button>
+          <button className="btn" aria-label={t('a11y.fontLarger')} onClick={() => setFontSize((f) => Math.min(34, f + 1))}>A+</button>
         </div>
 
-        <button className={`btn${flat ? ' on' : ''}`} onClick={() => setFlat((v) => !v)} title={t('viewer.flatSharp')}>♭/♯</button>
-        <button className={`btn${french ? ' on' : ''}`} onClick={() => setFrench((v) => !v)} title={t('viewer.frenchNotation')}>Do</button>
-        <button className={`btn${columns ? ' on' : ''}`} onClick={() => setColumns((v) => !v)} title={t('viewer.twoColumns')}>▥</button>
-        <button className={`btn${hideChords ? ' on' : ''}`} onClick={() => setHideChords((v) => !v)} title={t('viewer.hideChords')}>Aa</button>
+        <button className={`btn${flat ? ' on' : ''}`} onClick={() => setFlat((v) => !v)} title={t('viewer.flatSharp')} aria-label={t('viewer.flatSharp')} aria-pressed={flat}>♭/♯</button>
+        <button className={`btn${french ? ' on' : ''}`} onClick={() => setFrench((v) => !v)} title={t('viewer.frenchNotation')} aria-label={t('viewer.frenchNotation')} aria-pressed={french}>Do</button>
+        <button className={`btn${columns ? ' on' : ''}`} onClick={() => setColumns((v) => !v)} title={t('viewer.twoColumns')} aria-label={t('viewer.twoColumns')} aria-pressed={columns}>▥</button>
+        <button className={`btn${hideChords ? ' on' : ''}`} onClick={() => setHideChords((v) => !v)} title={t('viewer.hideChords')} aria-label={t('viewer.hideChords')} aria-pressed={hideChords}>Aa</button>
         {videoId && (
-          <button className={`btn${showVideo ? ' on' : ''}`} onClick={() => setShowVideo((v) => !v)}>{t('viewer.video')}</button>
+          <button className={`btn${showVideo ? ' on' : ''}`} onClick={() => setShowVideo((v) => !v)} aria-pressed={showVideo}>{t('viewer.video')}</button>
         )}
-        <button className="btn" onClick={() => window.print()} title={t('viewer.print')}>⎙</button>
+        <button className="btn" onClick={() => window.print()} title={t('viewer.print')} aria-label={t('viewer.print')}>⎙</button>
 
         <span className="spacer" />
         {children}
@@ -213,10 +213,21 @@ export default function SongViewer({ song, queue = null, autoplay = false, child
       <div className="end-pad" />
 
       <div className="scrollbar-ui">
-        <button className={`btn primary${scrolling ? ' on' : ''}`} onClick={() => setScrolling((s) => !s)}>
+        <button
+          className={`btn primary${scrolling ? ' on' : ''}`}
+          aria-pressed={scrolling}
+          onClick={() => setScrolling((s) => !s)}
+        >
           {scrolling ? t('viewer.pause') : t('viewer.scroll')}
         </button>
-        <input type="range" min={5} max={120} value={speed} onChange={(e) => setSpeed(+e.target.value)} />
+        <input
+          type="range"
+          min={5}
+          max={120}
+          value={speed}
+          aria-label={t('a11y.speed')}
+          onChange={(e) => setSpeed(+e.target.value)}
+        />
         <span className="readout">{speed}</span>
         <button className="btn" title={t('viewer.top')} onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>↑</button>
       </div>

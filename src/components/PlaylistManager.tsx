@@ -29,7 +29,11 @@ export default function PlaylistManager({ playlists }: { playlists: (Playlist & 
   return (
     <div className="stack">
       <div className="row">
+        <label className="visually-hidden" htmlFor="pl-new">
+          {t('playlist.namePlaceholder')}
+        </label>
         <input
+          id="pl-new"
           className="input"
           style={{ maxWidth: 280 }}
           placeholder={t('playlist.namePlaceholder')}
@@ -39,7 +43,7 @@ export default function PlaylistManager({ playlists }: { playlists: (Playlist & 
         <button className="btn primary" disabled={pending || !name.trim()} onClick={add}>
           {t('common.create')}
         </button>
-        {error && <span className="error">{error}</span>}
+        {error && <span className="error" role="alert">{error}</span>}
       </div>
 
       {playlists.length === 0 ? (

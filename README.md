@@ -5,6 +5,8 @@ Next.js 15 (App Router) + Supabase (auth, Postgres, RLS), déployable sur Vercel
 - Deux **thèmes** : éditorial sombre (accent ambré) et papier clair (accent bleu),
   ou suivi du réglage système
 - Affichage des listes en **rangées ou en cartes**, au choix, partout
+- Travaillé pour le **RGAA 4.1** : focus visible, noms accessibles, étiquettes,
+  régions de statut, mouvement réductible
 - Interface **français / anglais**, sélecteur dans la barre de navigation
 - Comptes membres (lien magique e-mail ou Google), pseudo et avatar généré
 - Dépôt de chansons **soumis à validation** d'un administrateur
@@ -98,6 +100,46 @@ Garde-fous appliqués **dans la base** (pas seulement dans l'UI) :
 - le pseudo doit respecter `^[a-z0-9][a-z0-9_-]{2,23}$` (contrainte SQL) et reste unique ;
 - dans Storage, chacun n'écrit que sous `<son id>/…` — la lecture, elle, est publique.
 
+## Accessibilité (RGAA 4.1)
+
+Ce qui est en place :
+
+- **Focus visible** (crit. 10.7) : anneau de 2 px à la couleur d'accent sur tout
+  élément focalisable. Les champs avaient `outline: none`, ce qui supprimait
+  purement et simplement l'indicateur — corrigé. Le sélecteur porte une
+  spécificité réelle, pas un `:where()` à spécificité nulle qu'une règle
+  ultérieure écraserait sans bruit.
+- **Lien d'évitement** (12.7) : premier élément tabulable du document, vers
+  `#contenu` rendu focalisable par `tabindex="-1"`.
+- **Noms accessibles** (10.1, 11.1) : plus aucun champ sans étiquette associée ni
+  aucun bouton sans nom. Les trois champs qui ne portaient qu'un `placeholder`
+  (note de modération, nom de playlist) ont une étiquette masquée visuellement.
+  Les boutons à pictogramme de la barre d'outils reçoivent `aria-label` et
+  `aria-pressed`, les groupes `− / valeur / +` un `role="group"` nommé.
+- **Régions de statut** (7.x) : erreurs en `role="alert"`, confirmations en
+  `role="status"`.
+- **Structure** : un seul `h1` par page, les surtitres de la colonne latérale sont
+  de vrais `h2`, régions `nav` / `main` / `footer` nommées.
+- **Mouvement** (13.8) : `prefers-reduced-motion` neutralise transitions et
+  défilement doux. Le défilement automatique était déjà déclenché et
+  interruptible par l'utilisateur.
+- **Contrastes** (3.2) : chaque couleur de texte vient d'un ratio calculé, pas
+  d'une appréciation à l'œil. Voir la section Thèmes.
+- **Couleur seule** (3.1) : les statuts associent couleur et libellé, la ligne en
+  cours de lecture associe fond et filet latéral.
+- **Aucun `tabindex` positif**, qui casserait l'ordre naturel.
+
+Ce qui reste à faire pour une déclaration de conformité :
+
+- Un **audit sur les 106 critères** avec technologies d'assistance réelles (NVDA,
+  VoiceOver). Ce qui précède a été vérifié par inspection du DOM servi et au
+  clavier, pas au lecteur d'écran.
+- La **langue des passages** (crit. 8.7) : un titre de chanson en thaiï ou en
+  anglais dans une page française devrait porter son propre `lang`. La langue
+  d'une chanson n'est pas stockée — il faudrait une colonne.
+- La **déclaration d'accessibilité** elle-même, obligatoire pour un service
+  public, avec taux de conformité et dérogations.
+
 ## SEO
 
 - **Canoniques par page** : accueil, catalogue, chanson, membre, mentions
@@ -150,6 +192,10 @@ ligne de mapping par bloc de thème.
 | Encre | `#edf0f5` | `#131720` |
 | Accent | `#f0b567` ambre | `#1c5f8c` bleu pétrole |
 | Texte sur accent | `#1a1204` | `#ffffff` |
+
+Le sélecteur indique vers quoi « système » résout (« Système · clair »), et suit
+un changement de réglage du navigateur sans rechargement : sans ça, rien ne
+distingue « système » de « clair » quand le navigateur est en clair.
 
 Trois règles de cascade, dans cet ordre : `:root` porte le thème clair,
 `@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) }` bascule en

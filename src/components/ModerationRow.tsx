@@ -59,14 +59,18 @@ export default function ModerationRow({
         </button>
       )}
 
+      <label className="visually-hidden" htmlFor={`note-${id}`}>
+        {t('admin.notePlaceholder')}
+      </label>
       <input
+        id={`note-${id}`}
         className="input"
         style={{ maxWidth: 320 }}
         placeholder={t('admin.notePlaceholder')}
         value={note}
         onChange={(e) => setNote(e.target.value)}
       />
-      {error && <span className="error">{error}</span>}
+      {error && <span className="error" role="alert">{error}</span>}
     </div>
   );
 }

@@ -72,7 +72,7 @@ async function Nav({ theme }: { theme: Theme }) {
   ];
 
   return (
-    <nav className="nav">
+    <nav className="nav" aria-label={t('nav.main')}>
       <Link href="/" className="brand" aria-label={t('nav.brand')}>
         <BrandMark label={t('nav.brand')} />
       </Link>
@@ -121,7 +121,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <I18nProvider locale={locale}>
           <a className="skip-link" href="#contenu">{t('nav.skip')}</a>
           <Nav theme={theme} />
-          <div id="contenu">{children}</div>
+          <div id="contenu" tabIndex={-1}>{children}</div>
           <SiteFooter />
         </I18nProvider>
         <Analytics />

@@ -242,9 +242,9 @@ h2 { font-size: 19px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01e
 
 .input, textarea.input {
   background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius-sm);
-  padding: 9px 12px; width: 100%; outline: none;
+  padding: 9px 12px; width: 100%;
 }
-.input:focus { border-color: var(--accent); }
+.input:focus-visible { border-color: var(--accent); }
 .input.sm { width: auto; padding: 4px 7px; }
 
 .tool-group {
@@ -412,10 +412,10 @@ h2 { font-size: 19px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01e
 .editor-grid textarea {
   min-height: 60vh; resize: vertical;
   background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius);
-  padding: 14px; outline: none; width: 100%;
+  padding: 14px; width: 100%;
   font-family: var(--mono); font-size: 13.5px; line-height: 1.6;
 }
-.editor-grid textarea:focus { border-color: var(--accent); }
+.editor-grid textarea:focus-visible { border-color: var(--accent); }
 .preview-pane {
   background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius);
   padding: 16px; overflow: auto; max-height: 60vh;
@@ -556,6 +556,7 @@ h2 { font-size: 19px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01e
   font-size: 11px; font-weight: 600; letter-spacing: .11em;
   text-transform: uppercase; color: var(--fg-mute);
 }
+h2.eyebrow, h3.eyebrow { margin-top: 0; }
 .hairline { height: 1px; background: var(--line); border: 0; margin: 0; }
 .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 
@@ -726,6 +727,45 @@ h2 { font-size: 19px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01e
 
 @media print {
   .seg, .filter-bar, .home-aside, .pager { display: none !important; }
+}
+
+/* ===================================================================== *
+   Accessibilité (RGAA 4.1)
+ * ===================================================================== */
+
+/* 10.7 — la prise de focus doit rester visible partout, y compris sur les
+   éléments dont on a redessiné la bordure */
+a:focus-visible,
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+/* le lien d'évitement porte deja sa propre couleur de fond */
+.skip-link:focus-visible { outline-offset: -2px; }
+/* la cible du lien d'évitement reçoit le focus sans l'encadrer */
+#contenu:focus { outline: none; }
+#contenu:focus-visible { outline: none; }
+
+/* texte reserve aux technologies d'assistance */
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px;
+  padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+/* 13.8 — respecter le refus des animations */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* ------------------------------ pied de page ----------------------------- */

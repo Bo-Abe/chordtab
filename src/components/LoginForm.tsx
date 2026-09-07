@@ -79,7 +79,7 @@ export default function LoginForm({ next }: { next: string }) {
 
       <button className="btn" onClick={signInWithGoogle}>{t('login.google')}</button>
 
-      {error && <p className="error">{error}</p>}
+      {error && <p className="error" role="alert">{error}</p>}
     </div>
   );
 }

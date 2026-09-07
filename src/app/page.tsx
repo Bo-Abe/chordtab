@@ -124,7 +124,7 @@ export default async function HomePage() {
 
           <aside className="home-aside">
             <div>
-              <div className="eyebrow" style={{ marginBottom: 14 }}>{t('home.howItWorks')}</div>
+              <h2 className="eyebrow" style={{ marginBottom: 14 }}>{t('home.howItWorks')}</h2>
               <ol className="steps">
                 <li><span className="n">01</span><span className="d">{t('home.step1')}</span></li>
                 <li><span className="n">02</span><span className="d">{t('home.step2')}</span></li>
@@ -135,7 +135,7 @@ export default async function HomePage() {
             <hr className="hairline" />
 
             <div>
-              <div className="eyebrow" style={{ marginBottom: 12 }}>{t('home.topKeys')}</div>
+              <h2 className="eyebrow" style={{ marginBottom: 12 }}>{t('home.topKeys')}</h2>
               <div className="row" style={{ gap: 6 }}>
                 {['G', 'C', 'Am', 'D', 'Em', 'A'].map((k) => (
                   <Link key={k} className="badge" href={`/chansons?q=${encodeURIComponent(k)}`}>{k}</Link>
@@ -146,7 +146,7 @@ export default async function HomePage() {
             <hr className="hairline" />
 
             <div>
-              <div className="eyebrow" style={{ marginBottom: 10 }}>{t('home.rights')}</div>
+              <h2 className="eyebrow" style={{ marginBottom: 10 }}>{t('home.rights')}</h2>
               <p className="muted" style={{ margin: '0 0 10px', fontSize: 13 }}>{t('home.rightsText')}</p>
               <Link href="/mentions-legales" style={{ fontSize: 13, color: 'var(--accent)' }}>
                 {t('home.legalLink')} →

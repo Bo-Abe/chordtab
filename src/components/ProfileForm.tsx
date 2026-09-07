@@ -94,8 +94,8 @@ export default function ProfileForm({ profile }: { profile: Profile }) {
         />
       </div>
 
-      {error && <p className="error">{error}</p>}
-      {notice && <p className="success">{notice}</p>}
+      {error && <p className="error" role="alert">{error}</p>}
+      {notice && <p className="success" role="status">{notice}</p>}
 
       <div className="row">
         <button className="btn primary" disabled={pending} onClick={save}>

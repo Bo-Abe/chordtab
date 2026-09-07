@@ -214,8 +214,8 @@ export default function SongEditor({ song }: { song?: Song }) {
         <span>{t('editor.rights')}</span>
       </label>
 
-      {error && <p className="error">{error}</p>}
-      {notice && <p className="success">{notice}</p>}
+      {error && <p className="error" role="alert">{error}</p>}
+      {notice && <p className="success" role="status">{notice}</p>}
 
       <div className="row">
         <button
