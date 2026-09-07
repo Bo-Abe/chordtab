@@ -1,19 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { createClient } from '@/lib/supabase/server';
-import { getT } from '@/lib/i18n-server';
-
-async function requireAdmin() {
-  const { t } = await getT();
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { supabase, t, error: t('err.signInRequired') };
-
-  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single();
-  if (profile?.role !== 'admin') return { supabase, t, error: t('err.adminOnly') };
-  return { supabase, t, error: null };
-}
+import { requireAdmin } from '@/lib/guard';
 
 export interface ModerationResult {
   ok: boolean;

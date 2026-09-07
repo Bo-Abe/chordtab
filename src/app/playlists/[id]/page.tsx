@@ -5,6 +5,7 @@ import { getT } from '@/lib/i18n-server';
 import { plural } from '@/lib/i18n';
 import PlaylistItems from '@/components/PlaylistItems';
 import { songHref } from '@/lib/queue';
+import { youtubeQueueUrl } from '@/lib/youtube';
 import type { Playlist, Song } from '@/lib/types';
 
 interface Params { params: Promise<{ id: string }> }
@@ -37,6 +38,8 @@ export default async function PlaylistPage({ params }: Params) {
     .filter((r): r is { position: number; song: Song } => Boolean(r.song));
 
   const isOwner = session?.user.id === playlist.owner_id;
+  // playlist YouTube anonyme : aucune API, aucun compte requis
+  const ytQueue = youtubeQueueUrl(items.map(({ song }) => song.video_url));
 
   return (
     <main className="container">
@@ -47,12 +50,28 @@ export default async function PlaylistPage({ params }: Params) {
             {plural(t, items.length, 'playlist.track', 'playlist.tracks')}
             {playlist.is_public ? t('playlist.publicSuffix') : t('playlist.privateSuffix')}
           </p>
+          {ytQueue && ytQueue.count < ytQueue.total && (
+            <p className="muted" style={{ margin: '4px 0 0', fontSize: 12.5 }}>
+              {t('playlist.youtubeTruncated', { count: ytQueue.count, total: ytQueue.total })}
+            </p>
+          )}
         </div>
         <div className="row">
           {items.length > 0 && (
             <Link className="btn primary" href={songHref(items[0].song.slug, `playlist:${playlist.id}`)}>
               {t('playlist.play')}
             </Link>
+          )}
+          {ytQueue && (
+            <a
+              className="btn"
+              href={ytQueue.url}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {t('playlist.youtube')}
+              <span className="visually-hidden"> {t('common.newWindow')}</span>
+            </a>
           )}
           <Link className="btn" href="/me?vue=playlists">{t('playlist.mine')}</Link>
         </div>

@@ -61,7 +61,10 @@ export default async function AdminPage({
           <div className="eyebrow">{t('admin.queue')}</div>
           <h1>{t('admin.title')}</h1>
         </div>
-        <p className="muted" style={{ margin: 0, maxWidth: 300, fontSize: 13 }}>{t('admin.reasonHint')}</p>
+        <div className="stack" style={{ gap: 10, alignItems: 'flex-end' }}>
+          <Link className="btn" href="/admin/import">{t('import.cta')}</Link>
+          <p className="muted" style={{ margin: 0, maxWidth: 300, fontSize: 13 }}>{t('admin.reasonHint')}</p>
+        </div>
       </div>
 
       <div className="row" style={{ justifyContent: 'space-between', alignItems: 'flex-end' }}>

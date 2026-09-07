@@ -172,6 +172,67 @@ activé.
 > consentement préalable du visiteur (CNIL). Renseigner cette variable sans bandeau
 > de consentement n'est pas conforme — le bandeau n'est pas fourni ici.
 
+## Playlists et YouTube
+
+### Écouter toute une playlist sur YouTube
+
+La page d'une playlist propose « ▶ Tout écouter sur YouTube ». Le lien est construit
+côté serveur à partir des `video_url` des morceaux :
+
+```
+https://www.youtube.com/watch_videos?video_ids=<id>,<id>,…
+```
+
+C'est une playlist YouTube **anonyme et temporaire** : aucune clé d'API, aucun compte,
+aucun quota. Les identifiants dédoublonnés sont plafonnés à 50 (`YT_QUEUE_MAX` dans
+`src/lib/youtube.ts`) — au-delà YouTube tronque la liste, et la page l'annonce.
+
+> Cet endpoint n'est pas documenté par Google. S'il disparaît, le repli documenté est
+> un embed `https://www.youtube.com/embed/<id>?playlist=<id>,<id>`.
+
+Cela reste complémentaire de la file de lecture interne (`?file=playlist:<uuid>`), qui
+enchaîne les morceaux **avec la grille d'accords** ; le lien YouTube ne donne que le son.
+
+### Importer une playlist YouTube (administrateurs)
+
+`/admin/import` crée des chansons en lot depuis une playlist YouTube publique.
+Réservé au rôle `admin` — la garde est dans la Server Action elle-même
+(`src/lib/guard.ts`), pas seulement dans la page.
+
+Fonctionnement :
+
+1. **Analyse** — `playlists.list` pour le nom, puis `playlistItems.list` paginé
+   (50 par page, 4 pages, soit 200 vidéos au plus). Coût : 1 unité de quota par appel.
+   Les vidéos supprimées ou devenues privées sont écartées.
+2. **Découpage** — `splitTitle()` devine artiste et titre : les mentions de bruit
+   (`(Official Video)`, `[HD]`, `- Remastered`, `4K`…) sont retirées, `Artiste - Titre`
+   est supposé, et la chaîne propriétaire sert d'artiste de secours (`Artiste - Topic`
+   → `Artiste`). `Live`, `Acoustic` et `Demo` sont **conservés** : ce sont des versions
+   différentes. L'heuristique se trompe, donc rien n'est écrit sans relecture.
+3. **Relecture** — chaque ligne est cochable et éditable. Les vidéos déjà présentes en
+   base sont détectées par identifiant (peu importe la forme de l'URL stockée),
+   affichées « déjà en base » et non importables.
+4. **Création** — les chansons sont créées en **brouillon privé** (`status = 'draft'`,
+   `visibility = 'private'`), donc hors catalogue et hors file de modération. Une
+   chanson sans accords ne vaut rien : elle ne doit pas polluer la recherche. Une
+   playlist privée du même nom peut être créée pour regrouper l'import.
+
+Le client ne choisit ni l'auteur, ni le statut, ni la visibilité : la Server Action
+revalide chaque identifiant vidéo, borne les longueurs et le nombre de lignes.
+
+Configuration — sans `YOUTUBE_API_KEY`, la page s'affiche désactivée :
+
+```bash
+YOUTUBE_API_KEY=AIza...   # Google Cloud → API YouTube Data v3
+```
+
+> **Serveur uniquement.** Ne jamais préfixer cette clé `NEXT_PUBLIC_` : elle serait
+> inlinée dans le bundle du navigateur et n'importe qui consommerait le quota. Elle
+> n'est lue que dans `src/lib/youtube-api.ts`, importé exclusivement côté serveur.
+
+Seules des métadonnées sont importées — titre, artiste, lien vidéo. Ni accords, ni
+paroles : voir « Droits d'auteur » plus bas.
+
 ## Thèmes
 
 Deux thèmes complets, plus le suivi du réglage système. Le choix vit dans le cookie
@@ -326,12 +387,16 @@ src/lib/view.ts          mode d'affichage : cookie ap.view (rangées / cartes)
 src/lib/i18n.ts          dictionnaires fr/en (le français est la source de vérité)
 src/lib/i18n-server.ts   langue courante côté serveur (cookie ap.lang)
 src/lib/avatar.ts        avatar SVG déterministe dérivé du pseudo
+src/lib/youtube.ts       identifiants vidéo / playlist, lien « tout écouter »
+src/lib/youtube-api.ts   API YouTube Data v3 + nettoyage des titres (serveur seul)
+src/lib/guard.ts         requireAdmin() partagé par les Server Actions
 src/lib/supabase/        clients serveur / navigateur (@supabase/ssr)
 src/middleware.ts        rafraîchissement de session + pages protégées
 src/app/actions/         Server Actions : chansons, favoris, playlists, modération
 src/app/chansons/        liste, page de lecture, édition
 src/app/me/              mes chansons, favoris, playlists
 src/app/admin/           file de modération
+src/app/admin/import/    import en lot d'une playlist YouTube (admin)
 src/components/          Sheet, SongViewer, YouTubePlayer, éditeur, diagrammes
 src/components/I18nProvider.tsx  contexte de langue pour les composants clients
 src/components/LangSwitcher.tsx  sélecteur FR / EN
@@ -342,6 +407,7 @@ src/components/NavLinks.tsx      liens de navigation avec état actif
 src/components/BrandMark.tsx     marque : manche dessiné + nom
 src/components/SiteFooter.tsx    pied de page
 src/components/Analytics.tsx     GA4 facultatif (NEXT_PUBLIC_GA_ID)
+src/components/YouTubeImport.tsx analyse, relecture et import d'une playlist
 src/lib/seo.ts           URL absolues et données structurées JSON-LD
 src/app/robots.ts        robots.txt généré
 supabase/migrations/     schéma SQL + RLS

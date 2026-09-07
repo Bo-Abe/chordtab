@@ -117,6 +117,7 @@ const fr = {
   'common.note': 'Note',
   'common.help': 'Aide',
   'common.noResult': 'Aucun résultat.',
+  'common.newWindow': '(nouvelle fenêtre)',
 
   /* ---- statuts et badges ---- */
   'status.draft': 'Brouillon',
@@ -217,6 +218,45 @@ const fr = {
   'playlist.confirmDelete': 'Supprimer la playlist « {name} » ?',
   'playlist.publicSuffix': ' · playlist publique',
   'playlist.privateSuffix': ' · privée',
+
+  // ------------------------------------------------ import YouTube (admin)
+  'import.title': 'Importer une playlist YouTube',
+  'import.cta': 'Importer depuis YouTube',
+  'import.backToQueue': '← File de modération',
+  'import.intro':
+    'Collez l’adresse d’une playlist YouTube publique pour créer les chansons en lot. Seules les métadonnées sont reprises : titre, artiste et lien vidéo. Les accords restent à saisir.',
+  'import.notConfiguredTitle': 'Import désactivé',
+  'import.notConfigured':
+    'Renseignez YOUTUBE_API_KEY côté serveur (API YouTube Data v3) puis redémarrez pour activer l’import.',
+  'import.urlLabel': 'Adresse de la playlist YouTube',
+  'import.urlPlaceholder': 'https://www.youtube.com/playlist?list=…',
+  'import.analyse': 'Analyser',
+  'import.analysing': 'Analyse…',
+  'import.found': '{count} vidéos trouvées dans « {name} ».',
+  'import.truncated':
+    'Playlist tronquée : seules les 200 premières vidéos sont proposées.',
+  'import.empty': 'Aucune vidéo exploitable dans cette playlist.',
+  'import.selectAll': 'Tout cocher',
+  'import.selectNone': 'Tout décocher',
+  'import.selectedOne': '{count} sélectionnée',
+  'import.selectedMany': '{count} sélectionnées',
+  'import.colTitle': 'Titre',
+  'import.colArtist': 'Artiste',
+  'import.keepRow': 'Importer « {title} »',
+  'import.rowTitle': 'Titre de « {title} »',
+  'import.rowArtist': 'Artiste de « {title} »',
+  'import.existing': 'déjà en base',
+  'import.createPlaylist': 'Créer aussi la playlist « {name} » (privée)',
+  'import.draftNotice':
+    'Les chansons sont créées en brouillon privé : hors catalogue et hors file de modération jusqu’à ce que vous saisissiez les accords et les rendiez publiques.',
+  'import.runOne': 'Importer {count} chanson',
+  'import.runMany': 'Importer {count} chansons',
+  'import.running': 'Import…',
+  'import.done': '{created} chansons créées, {skipped} ignorées.',
+  'import.openResult': 'Voir le résultat',
+  'playlist.youtube': '▶ Tout écouter sur YouTube',
+  'playlist.youtubeTruncated':
+    'Le lien YouTube est limité à {count} vidéos sur {total} : YouTube n’accepte pas plus dans une liste temporaire.',
 
   /* ---- espace membre ---- */
   'me.title': 'Mon espace',
@@ -384,7 +424,17 @@ const fr = {
   'err.privateBeforeSubmit': 'Chanson privée : rendez-la publique avant de la soumettre.',
   'err.nameRequired': 'Nom obligatoire.',
   'err.rejectReason': 'Indiquez un motif de refus.',
-  'err.unpublishedNote': 'Dépubliée par la modération.'
+  'err.unpublishedNote': 'Dépubliée par la modération.',
+  'err.badPlaylist':
+    'Lien de playlist YouTube non reconnu. Les favoris, « à regarder plus tard » et les radios automatiques ne sont pas lisibles.',
+  'err.ytNotConfigured': 'Import indisponible : la clé d’API YouTube n’est pas configurée.',
+  'err.ytNotFound': 'Playlist introuvable. Elle est peut-être privée.',
+  'err.ytQuota': 'Quota YouTube épuisé pour aujourd’hui. Réessayez demain.',
+  'err.ytForbidden': 'YouTube refuse l’accès : vérifiez que l’API Data v3 est activée et la clé autorisée.',
+  'err.ytApi': 'YouTube n’a pas répondu correctement.',
+  'err.nothingSelected': 'Aucune chanson sélectionnée.',
+  'err.nothingToImport': 'Rien à importer : tout est déjà en base ou invalide.',
+  'err.tooManyItems': 'Trop de chansons d’un coup ({max} maximum).'
 } as const;
 
 export type MessageKey = keyof typeof fr;
@@ -468,6 +518,7 @@ const en: Record<MessageKey, string> = {
   'common.note': 'Note',
   'common.help': 'Help',
   'common.noResult': 'No results.',
+  'common.newWindow': '(new window)',
 
   /* ---- statuses and badges ---- */
   'status.draft': 'Draft',
@@ -568,6 +619,44 @@ const en: Record<MessageKey, string> = {
   'playlist.confirmDelete': 'Delete the playlist “{name}”?',
   'playlist.publicSuffix': ' · public playlist',
   'playlist.privateSuffix': ' · private',
+
+  // ------------------------------------------------ YouTube import (admin)
+  'import.title': 'Import a YouTube playlist',
+  'import.cta': 'Import from YouTube',
+  'import.backToQueue': '← Moderation queue',
+  'import.intro':
+    'Paste the address of a public YouTube playlist to create songs in bulk. Only metadata is taken: title, artist and video link. Chords still have to be typed.',
+  'import.notConfiguredTitle': 'Import disabled',
+  'import.notConfigured':
+    'Set YOUTUBE_API_KEY on the server (YouTube Data API v3), then restart to enable the import.',
+  'import.urlLabel': 'YouTube playlist address',
+  'import.urlPlaceholder': 'https://www.youtube.com/playlist?list=…',
+  'import.analyse': 'Analyse',
+  'import.analysing': 'Analysing…',
+  'import.found': '{count} videos found in “{name}”.',
+  'import.truncated': 'Playlist truncated: only the first 200 videos are offered.',
+  'import.empty': 'No usable video in this playlist.',
+  'import.selectAll': 'Select all',
+  'import.selectNone': 'Select none',
+  'import.selectedOne': '{count} selected',
+  'import.selectedMany': '{count} selected',
+  'import.colTitle': 'Title',
+  'import.colArtist': 'Artist',
+  'import.keepRow': 'Import “{title}”',
+  'import.rowTitle': 'Title of “{title}”',
+  'import.rowArtist': 'Artist of “{title}”',
+  'import.existing': 'already stored',
+  'import.createPlaylist': 'Also create the playlist “{name}” (private)',
+  'import.draftNotice':
+    'Songs are created as private drafts: out of the catalogue and out of the moderation queue until you type the chords and make them public.',
+  'import.runOne': 'Import {count} song',
+  'import.runMany': 'Import {count} songs',
+  'import.running': 'Importing…',
+  'import.done': '{created} songs created, {skipped} skipped.',
+  'import.openResult': 'See the result',
+  'playlist.youtube': '▶ Play all on YouTube',
+  'playlist.youtubeTruncated':
+    'The YouTube link covers {count} of {total} videos: YouTube accepts no more in a temporary list.',
 
   /* ---- member space ---- */
   'me.title': 'My space',
@@ -733,7 +822,17 @@ const en: Record<MessageKey, string> = {
   'err.privateBeforeSubmit': 'Private song: make it public before submitting it.',
   'err.nameRequired': 'A name is required.',
   'err.rejectReason': 'Give a reason for the rejection.',
-  'err.unpublishedNote': 'Unpublished by moderation.'
+  'err.unpublishedNote': 'Unpublished by moderation.',
+  'err.badPlaylist':
+    'YouTube playlist link not recognised. Liked videos, watch later and auto-generated radios cannot be read.',
+  'err.ytNotConfigured': 'Import unavailable: the YouTube API key is not configured.',
+  'err.ytNotFound': 'Playlist not found. It may be private.',
+  'err.ytQuota': 'YouTube quota exhausted for today. Try again tomorrow.',
+  'err.ytForbidden': 'YouTube denied access: check that Data API v3 is enabled and the key allowed.',
+  'err.ytApi': 'YouTube did not answer properly.',
+  'err.nothingSelected': 'No song selected.',
+  'err.nothingToImport': 'Nothing to import: everything is already stored or invalid.',
+  'err.tooManyItems': 'Too many songs at once ({max} maximum).'
 };
 
 const DICTS: Record<Locale, Record<MessageKey, string>> = { fr, en };
