@@ -1,0 +1,225 @@
+'use client';
+
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { parse, normalize, uniqueChords } from '@/lib/chordpro';
+import { parseYouTubeId } from '@/lib/youtube';
+import type { Song } from '@/lib/types';
+import Sheet from './Sheet';
+import ChordDiagram from './ChordDiagram';
+import QueueBar, { type QueueNav } from './QueueBar';
+import YouTubePlayer, { type PlayerHandle } from './YouTubePlayer';
+import { useT } from './I18nProvider';
+
+interface Props {
+  song: Song;
+  /** file de lecture (playlist ou favoris), si la page en fournit une */
+  queue?: QueueNav | null;
+  /** lancer la vidéo dès qu'elle est prête (arrivée depuis « Suivant ») */
+  autoplay?: boolean;
+  children?: React.ReactNode; // actions (favori, playlist…) injectées par la page
+}
+
+const LS_AUTONEXT = 'ap.queue.autonext';
+
+/** Page de lecture : barre d'outils, partition, vidéo, défilement auto. */
+export default function SongViewer({ song, queue = null, autoplay = false, children }: Props) {
+  const router = useRouter();
+  const t = useT();
+  const parsed = useMemo(() => parse(normalize(song.content || '')), [song.content]);
+
+  const [transpose, setTranspose] = useState(0);
+  const [capo, setCapo] = useState(song.capo || 0);
+  const [fontSize, setFontSize] = useState(17);
+  const [flat, setFlat] = useState(false);
+  const [french, setFrench] = useState(false);
+  const [columns, setColumns] = useState(false);
+  const [hideChords, setHideChords] = useState(false);
+  const [showVideo, setShowVideo] = useState(Boolean(parseYouTubeId(song.video_url)));
+  const [speed, setSpeed] = useState(30);
+  const [scrolling, setScrolling] = useState(false);
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [autoNext, setAutoNext] = useState(true);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(LS_AUTONEXT);
+      if (raw != null) setAutoNext(raw === '1');
+    } catch {
+      /* stockage indisponible : on garde la valeur par défaut */
+    }
+  }, []);
+
+  const changeAutoNext = (v: boolean) => {
+    setAutoNext(v);
+    try {
+      localStorage.setItem(LS_AUTONEXT, v ? '1' : '0');
+    } catch {
+      /* ignoré */
+    }
+  };
+
+  const playerRef = useRef<PlayerHandle | null>(null);
+  const rafRef = useRef<number | null>(null);
+  const videoId = parseYouTubeId(song.video_url);
+
+  const chords = useMemo(
+    () => uniqueChords(parsed, { transpose, capo, flat }),
+    [parsed, transpose, capo, flat]
+  );
+
+  /* défilement automatique */
+  useEffect(() => {
+    if (!scrolling) return;
+    let last = 0;
+    let acc = 0;
+    const step = (ts: number) => {
+      if (!last) last = ts;
+      acc += (speed * (ts - last)) / 1000;
+      last = ts;
+      const px = Math.floor(acc);
+      if (px >= 1) {
+        window.scrollBy(0, px);
+        acc -= px;
+      }
+      if (window.scrollY + window.innerHeight >= document.body.scrollHeight - 2) {
+        setScrolling(false);
+        return;
+      }
+      rafRef.current = requestAnimationFrame(step);
+    };
+    rafRef.current = requestAnimationFrame(step);
+    return () => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
+  }, [scrolling, speed]);
+
+  /* raccourcis clavier */
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement;
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return;
+      if (e.key === ' ') { e.preventDefault(); setScrolling((s) => !s); }
+      else if (e.key === '+' || e.key === '=') setTranspose((t) => Math.min(11, t + 1));
+      else if (e.key === '-') setTranspose((t) => Math.max(-11, t - 1));
+      else if (e.key === 'k') playerRef.current?.toggle();
+      else if (e.key === 'ArrowLeft') playerRef.current?.seek(Math.max(0, playerRef.current.time() - 5));
+      else if (e.key === 'ArrowRight') playerRef.current?.seek(playerRef.current.time() + 5);
+      else if (e.key === 'n' && queue?.nextHref) router.push(queue.nextHref);
+      else if (e.key === 'p' && queue?.prevHref) router.push(queue.prevHref);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [queue, router]);
+
+  /* suivi de la vidéo : surligne la section en cours */
+  const timedItems = useMemo(
+    () =>
+      parsed.items
+        .map((it, i) => ({ i, time: 'time' in it ? it.time : null }))
+        .filter((x): x is { i: number; time: number } => x.time != null),
+    [parsed]
+  );
+
+  const handleTime = (t: number) => {
+    if (!timedItems.length) return;
+    let idx: number | null = null;
+    for (const x of timedItems) if (x.time <= t + 0.15) idx = x.i;
+    setActiveIndex(idx);
+  };
+
+  useEffect(() => {
+    if (activeIndex == null || scrolling) return;
+    const el = document.querySelector('.sheet .now');
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    if (r.top < 90 || r.bottom > window.innerHeight - 120) {
+      window.scrollTo({ top: window.scrollY + r.top - window.innerHeight * 0.35, behavior: 'smooth' });
+    }
+  }, [activeIndex, scrolling]);
+
+  return (
+    <div style={{ ['--sheet-size' as string]: `${fontSize}px` }}>
+      <div className="song-toolbar">
+        <div className="tool-group" title={t('viewer.transpose')}>
+          <button className="btn" onClick={() => setTranspose((t) => Math.max(-11, t - 1))}>−</button>
+          <button className="readout" onClick={() => setTranspose(0)} title={t('viewer.reset')}>
+            {transpose > 0 ? `+${transpose}` : transpose}
+          </button>
+          <button className="btn" onClick={() => setTranspose((t) => Math.min(11, t + 1))}>+</button>
+          <span className="lbl">{t('viewer.key')}</span>
+        </div>
+
+        <div className="tool-group" title={t('viewer.capo')}>
+          <button className="btn" onClick={() => setCapo((c) => Math.max(0, c - 1))}>−</button>
+          <button className="readout" onClick={() => setCapo(song.capo || 0)}>{capo}</button>
+          <button className="btn" onClick={() => setCapo((c) => Math.min(11, c + 1))}>+</button>
+          <span className="lbl">{t('viewer.capo')}</span>
+        </div>
+
+        <div className="tool-group" title={t('viewer.textSize')}>
+          <button className="btn" onClick={() => setFontSize((f) => Math.max(11, f - 1))}>A−</button>
+          <button className="btn" onClick={() => setFontSize((f) => Math.min(34, f + 1))}>A+</button>
+        </div>
+
+        <button className={`btn${flat ? ' on' : ''}`} onClick={() => setFlat((v) => !v)} title={t('viewer.flatSharp')}>♭/♯</button>
+        <button className={`btn${french ? ' on' : ''}`} onClick={() => setFrench((v) => !v)} title={t('viewer.frenchNotation')}>Do</button>
+        <button className={`btn${columns ? ' on' : ''}`} onClick={() => setColumns((v) => !v)} title={t('viewer.twoColumns')}>▥</button>
+        <button className={`btn${hideChords ? ' on' : ''}`} onClick={() => setHideChords((v) => !v)} title={t('viewer.hideChords')}>Aa</button>
+        {videoId && (
+          <button className={`btn${showVideo ? ' on' : ''}`} onClick={() => setShowVideo((v) => !v)}>{t('viewer.video')}</button>
+        )}
+        <button className="btn" onClick={() => window.print()} title={t('viewer.print')}>⎙</button>
+
+        <span className="spacer" />
+        {children}
+      </div>
+
+      {queue && queue.total > 0 && (
+        <QueueBar queue={queue} autoNext={autoNext} onAutoNextChange={changeAutoNext} />
+      )}
+
+      {showVideo && videoId && (
+        <YouTubePlayer
+          videoId={videoId}
+          onTime={handleTime}
+          handleRef={playerRef}
+          autoplay={autoplay}
+          onEnded={() => {
+            if (autoNext && queue?.nextHref) router.push(queue.nextHref);
+          }}
+        />
+      )}
+
+      {chords.length > 0 && (
+        <div className="chord-strip">
+          {chords.map((c) => (
+            <ChordDiagram key={c} chord={c} width={96} />
+          ))}
+        </div>
+      )}
+
+      <Sheet
+        song={parsed}
+        options={{ transpose, capo, flat, french, columns, hideChords }}
+        activeIndex={activeIndex}
+        onSeek={(sec) => {
+          setShowVideo(true);
+          playerRef.current?.seek(sec);
+          playerRef.current?.play();
+        }}
+      />
+
+      <div className="end-pad" />
+
+      <div className="scrollbar-ui">
+        <button className={`btn primary${scrolling ? t('viewer.pause') : t('viewer.scroll')}`} onClick={() => setScrolling((s) => !s)}>
+          {scrolling ? '⏸ Pause' : '▶ Défilement'}
+        </button>
+        <input type="range" min={5} max={120} value={speed} onChange={(e) => setSpeed(+e.target.value)} />
+        <span className="readout">{speed}</span>
+        <button className="btn" title={t('viewer.top')} onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>↑</button>
+      </div>
+    </div>
+  );
+}

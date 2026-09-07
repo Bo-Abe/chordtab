@@ -1,0 +1,665 @@
+/**
+ * Traductions de l'interface. Le français est la source de vérité : `en` est
+ * typé `Record<Key, string>`, donc oublier une clé casse la compilation.
+ *
+ * Les valeurs peuvent contenir des variables `{nom}`, remplacées par `t()`.
+ */
+
+export const LOCALES = ['fr', 'en'] as const;
+export type Locale = (typeof LOCALES)[number];
+
+export const DEFAULT_LOCALE: Locale = 'fr';
+export const LOCALE_COOKIE = 'ap.lang';
+
+export const LOCALE_LABEL: Record<Locale, string> = {
+  fr: 'Français',
+  en: 'English'
+};
+
+export function isLocale(value: unknown): value is Locale {
+  return typeof value === 'string' && (LOCALES as readonly string[]).includes(value);
+}
+
+/** Choisit la meilleure langue d'après l'en-tête `Accept-Language`. */
+export function localeFromAcceptLanguage(header: string | null | undefined): Locale {
+  if (!header) return DEFAULT_LOCALE;
+  const ranked = header
+    .split(',')
+    .map((part) => {
+      const [tag, ...params] = part.trim().split(';');
+      const q = params.find((p) => p.trim().startsWith('q='));
+      return { tag: tag.trim().toLowerCase(), q: q ? Number(q.split('=')[1]) || 0 : 1 };
+    })
+    .sort((a, b) => b.q - a.q);
+  for (const { tag } of ranked) {
+    const base = tag.split('-')[0];
+    if (isLocale(base)) return base;
+  }
+  return DEFAULT_LOCALE;
+}
+
+const fr = {
+  /* ---- navigation ---- */
+  'nav.brand': 'Accords & Paroles',
+  'nav.songs': 'Chansons',
+  'nav.add': 'Ajouter',
+  'nav.mySpace': 'Mon espace',
+  'nav.moderation': 'Modération',
+  'nav.signIn': 'Se connecter',
+  'nav.signOut': 'Se déconnecter',
+  'nav.language': 'Langue',
+
+  /* ---- vocabulaire commun ---- */
+  'common.save': 'Enregistrer',
+  'common.create': 'Créer',
+  'common.delete': 'Supprimer',
+  'common.remove': 'Retirer',
+  'common.edit': 'Modifier',
+  'common.open': 'Ouvrir',
+  'common.close': 'Fermer',
+  'common.back': 'Retour',
+  'common.search': 'Rechercher',
+  'common.clear': 'Effacer',
+  'common.prev': 'Précédent',
+  'common.next': 'Suivant',
+  'common.page': 'Page',
+  'common.error': 'Erreur',
+  'common.sending': 'Envoi…',
+  'common.moveUp': 'Monter',
+  'common.moveDown': 'Descendre',
+  'common.by': 'par',
+  'common.note': 'Note',
+  'common.help': 'Aide',
+  'common.noResult': 'Aucun résultat.',
+
+  /* ---- statuts et badges ---- */
+  'status.draft': 'Brouillon',
+  'status.pending': 'En attente',
+  'status.published': 'Publiée',
+  'status.rejected': 'À corriger',
+  'badge.private': 'Privée',
+  'badge.public': 'publique',
+  'badge.admin': 'admin',
+  'badge.key': 'Ton {value}',
+  'badge.capo': 'Capo {value}',
+  'badge.video': '▶ vidéo',
+
+  /* ---- métadonnées ---- */
+  'meta.description':
+    "Paroles, accords et tablatures de guitare : transposition, capo, diagrammes d'accords, défilement automatique et vidéo YouTube synchronisée.",
+  'meta.songDescription':
+    'Accords et paroles de « {title} »{artist} : diagrammes, transposition, capo et défilement automatique.',
+  'meta.songArtistSuffix': ' de {artist}',
+
+  /* ---- accueil ---- */
+  'home.title': 'Paroles, accords et tablatures',
+  'home.intro':
+    "Transposition, capo, diagrammes d'accords, défilement automatique et vidéo YouTube synchronisée avec les sections de la chanson. Créez vos playlists, gardez vos favoris.",
+  'home.browse': 'Parcourir les chansons',
+  'home.add': 'Ajouter une chanson',
+  'home.latest': 'Dernières publications',
+  'home.empty': "Aucune chanson publiée pour l'instant.",
+
+  /* ---- liste des chansons ---- */
+  'songs.title': 'Chansons',
+  'songs.searchPlaceholder': 'Titre, artiste, album…',
+
+  /* ---- page chanson ---- */
+  'song.notFound': 'Chanson introuvable',
+  'song.coverAlt': 'Illustration de « {title} »',
+  'song.signInToSave': '☆ Se connecter pour enregistrer',
+  'song.edit': '✎ Modifier',
+  'song.moderatorNote': 'Note du modérateur',
+  'song.state.draft': 'Brouillon — visible seulement par vous.',
+  'song.state.pending': 'En attente de validation par un modérateur.',
+  'song.state.rejected': 'Refusée par la modération : corrigez puis renvoyez-la.',
+
+  /* ---- lecteur ---- */
+  'viewer.transpose': 'Transposition',
+  'viewer.key': 'Ton',
+  'viewer.capo': 'Capo',
+  'viewer.reset': 'Réinitialiser',
+  'viewer.textSize': 'Taille du texte',
+  'viewer.flatSharp': 'Bémols / dièses',
+  'viewer.frenchNotation': 'Notation Do Ré Mi',
+  'viewer.twoColumns': 'Deux colonnes',
+  'viewer.hideChords': 'Masquer les accords',
+  'viewer.video': '▶ Vidéo',
+  'viewer.print': 'Imprimer / PDF',
+  'viewer.scroll': '▶ Défilement',
+  'viewer.pause': '⏸ Pause',
+  'viewer.top': 'Haut de page',
+  'viewer.favorite': '☆ Favori',
+  'viewer.favorited': '★ Favori',
+  'viewer.addFavorite': 'Ajouter aux favoris',
+  'viewer.removeFavorite': 'Retirer des favoris',
+  'viewer.pin': 'Épingler la vidéo',
+  'viewer.unpin': 'Détacher la vidéo',
+  'viewer.smaller': 'Réduire',
+  'viewer.bigger': 'Agrandir',
+  'viewer.minimize': 'Minimiser',
+  'viewer.restore': 'Rétablir',
+  'viewer.speed': 'Vitesse',
+  'viewer.seekHere': 'À ce moment de la vidéo',
+  'viewer.back5': 'Reculer de 5 secondes',
+  'viewer.forward5': 'Avancer de 5 secondes',
+  'viewer.play': 'Lecture',
+  'viewer.loopStart': 'Début de boucle',
+  'viewer.loopEnd': 'Fin de boucle',
+  'viewer.loopToggle': 'Activer la boucle',
+  'viewer.loopClear': 'Effacer la boucle',
+
+  /* ---- file de lecture ---- */
+  'queue.autoNext': 'Enchaîner',
+  'queue.favorites': 'Favoris',
+  'queue.playlistLabel': 'Playlist « {name} »',
+  'queue.myFavorites': 'Mes favoris',
+
+  /* ---- playlists ---- */
+  'playlist.add': '＋ Playlist',
+  'playlist.none': "Aucune playlist pour l'instant.",
+  'playlist.newPlaceholder': 'Nouvelle playlist',
+  'playlist.namePlaceholder': 'Nom de la playlist',
+  'playlist.emptyManager': 'Aucune playlist. Créez-en une pour regrouper vos morceaux.',
+  'playlist.track': '{count} morceau',
+  'playlist.tracks': '{count} morceaux',
+  'playlist.play': '▶ Lire la playlist',
+  'playlist.mine': '← Mes playlists',
+  'playlist.emptyHint': 'Playlist vide. Ouvrez une chanson et utilisez « ＋ Playlist » pour l’ajouter.',
+  'playlist.confirmDelete': 'Supprimer la playlist « {name} » ?',
+  'playlist.publicSuffix': ' · playlist publique',
+  'playlist.privateSuffix': ' · privée',
+
+  /* ---- espace membre ---- */
+  'me.title': 'Mon espace',
+  'me.profileLink': '✎ Mon profil',
+  'me.submitted': 'Chanson envoyée à la validation. Vous serez notifié par le modérateur.',
+  'me.tab.songs': 'Mes chansons',
+  'me.tab.favorites': 'Favoris',
+  'me.tab.playlists': 'Playlists',
+  'me.addSong': '+ Ajouter une chanson',
+  'me.noSongs': "Vous n'avez encore ajouté aucune chanson.",
+  'me.noFavorites': "Aucun favori pour l'instant.",
+  'me.playFavorites': '▶ Lire les favoris',
+  'me.submitForReview': 'Envoyer à validation',
+  'me.confirmDeleteSong': 'Supprimer définitivement cette chanson ?',
+
+  /* ---- profil ---- */
+  'profile.title': 'Mon profil',
+  'profile.intro': 'Votre pseudo et votre photo apparaissent sur les chansons que vous publiez.',
+  'profile.username': 'Pseudo',
+  'profile.usernameHint': '3 à 24 caractères : minuscules, chiffres, tiret, underscore.',
+  'profile.usernamePlaceholder': 'mon-pseudo',
+  'profile.displayName': 'Nom affiché',
+  'profile.displayNamePlaceholder': 'Comment on vous appelle',
+  'profile.bio': 'Bio',
+  'profile.bioPlaceholder': 'Deux mots sur vous, votre guitare, vos morceaux…',
+  'profile.avatar': 'Avatar',
+  'profile.avatarGenerated':
+    'Généré automatiquement à partir de votre pseudo. L’envoi d’une photo arrive bientôt.',
+  'profile.saved': 'Profil enregistré.',
+  'profile.usernameTaken': 'Ce pseudo est déjà pris.',
+  'profile.usernameInvalid':
+    'Pseudo invalide : 3 à 24 caractères, minuscules, chiffres, tiret ou underscore, en commençant par une lettre ou un chiffre.',
+  'profile.displayNameTooLong': 'Nom affiché trop long (80 maximum).',
+  'profile.bioTooLong': 'Bio trop longue (500 caractères maximum).',
+  'profile.signInRequired': 'Connexion requise.',
+
+  /* ---- page membre ---- */
+  'member.publishedSongs': 'Chansons publiées',
+  'member.noSongs': "Aucune chanson publiée pour l'instant.",
+
+  /* ---- connexion ---- */
+  'login.title': 'Connexion',
+  'login.intro':
+    "Un compte permet d'ajouter des chansons, de créer des playlists et de mettre des morceaux en favori.",
+  'login.email': 'Adresse e-mail',
+  'login.sendLink': 'Recevoir un lien de connexion',
+  'login.noPassword': 'Pas de mot de passe : on vous envoie un lien à usage unique.',
+  'login.google': 'Continuer avec Google',
+  'login.sent': 'Lien envoyé ✓',
+  'login.sentHelp':
+    'Ouvrez le message envoyé à {email} et cliquez sur le lien pour vous connecter.',
+  'login.resend': 'Renvoyer',
+
+  /* ---- modération ---- */
+  'admin.title': 'Modération',
+  'admin.forbidden': 'Accès réservé aux administrateurs.',
+  'admin.tab.pending': 'En attente',
+  'admin.tab.published': 'Publiées',
+  'admin.tab.rejected': 'Refusées',
+  'admin.empty': 'Rien à traiter ici.',
+  'admin.submittedBy': 'proposée par {author}',
+  'admin.rightsOk': 'droits déclarés ✓',
+  'admin.rightsMissing': 'droits non déclarés ✗',
+  'admin.currentNote': 'Note actuelle',
+  'admin.approve': 'Publier',
+  'admin.reject': 'Refuser',
+  'admin.unpublish': 'Dépublier',
+  'admin.notePlaceholder': "Motif / note pour l'auteur",
+  'admin.noteRequired': 'Indiquez un motif',
+
+  /* ---- éditeur ---- */
+  'editor.newTitle': 'Ajouter une chanson',
+  'editor.newIntro':
+    "Enregistrez d'abord un brouillon, puis envoyez-le à validation : un modérateur le publiera ou vous indiquera ce qu'il faut corriger.",
+  'editor.editTitle': 'Modifier « {title} »',
+  'editor.editMetaTitle': 'Modifier une chanson',
+  'editor.field.title': 'Titre',
+  'editor.field.artist': 'Artiste',
+  'editor.field.album': 'Album',
+  'editor.field.year': 'Année',
+  'editor.field.key': 'Tonalité',
+  'editor.field.capo': 'Capo',
+  'editor.field.video': 'Vidéo YouTube',
+  'editor.field.coverUrl': '…ou coller l’URL d’une image',
+  'editor.coverHint':
+    'Si ce champ reste vide : la miniature de la vidéo YouTube est utilisée, et à défaut une image est générée à partir du titre.',
+  'editor.coverLabel': 'Image de la chanson — JPEG, PNG ou WebP, 4 Mo maximum',
+  'editor.privateLabel': 'Chanson privée',
+  'editor.privateHelp':
+    '— visible seulement par vous et les administrateurs, sans passer par la validation. Elle reste utilisable dans vos playlists et vos favoris.',
+  'editor.template':
+    '{c: Intro}\n[G] [D] [Em] [C]\n\n{time: 0:12}\n{c: Couplet 1}\nVos [G]paroles ici, ac[D]cords entre crochets.\n\n{soc: Refrain}\nLe re[C]frain de la chan[G]son.\n{eoc}\n',
+  'editor.insertChord': '🎵 Insérer un accord',
+  'editor.convert': '⇄ Convertir',
+  'editor.convertHint': 'Convertir « accords au-dessus des paroles »',
+  'editor.addMarker': '＋ Repère vidéo',
+  'editor.addTab': '＋ Tablature',
+  'editor.help': '? Aide',
+  'editor.help.chord': '<code>[Am]</code> devant la syllabe → accord au-dessus.',
+  'editor.help.section': '→ titre de section.',
+  'editor.help.chorus': '→ refrain mis en avant.',
+  'editor.help.marker': 'avant une section → repère cliquable vers la vidéo.',
+  'editor.help.tab': '→ bloc de tablature.',
+  'editor.help.convert':
+    'Vous pouvez coller des accords <em>au-dessus</em> des paroles puis cliquer « ⇄ Convertir ».',
+  'editor.contentPlaceholder': '[Am]Vos paroles ici…',
+  'editor.rights':
+    "Je déclare avoir le droit de publier ce contenu (création personnelle, œuvre du domaine public, ou autorisation de l'ayant droit) et j'accepte son retrait sur demande d'un titulaire de droits.",
+  'editor.saveDraft': 'Enregistrer le brouillon',
+  'editor.submit': 'Envoyer à validation',
+  'editor.publishedWarning':
+    'Chanson publiée : les modifications doivent être validées par un modérateur.',
+  'editor.draftSaved': 'Brouillon enregistré.',
+  'editor.pickerMajor': 'majeur',
+  'editor.insert': 'Insérer',
+
+  /* ---- envoi d'image ---- */
+  'upload.choose': 'Choisir une image',
+  'upload.noImage': 'Aucune image',
+  'upload.notAnImage': 'Ce fichier n’est pas une image.',
+  'upload.replace': 'Remplacer',
+  'upload.removeImage': "Retirer l'image",
+  'upload.uploading': 'Envoi…',
+  'upload.tooBig': 'Fichier trop lourd : {max} Mo maximum.',
+  'upload.badType': 'Format non accepté : utilisez JPEG, PNG ou WebP.',
+  'upload.signInRequired': 'Connexion requise.',
+
+  /* ---- page introuvable ---- */
+  'notfound.title': 'Page introuvable',
+  'notfound.text': "Cette page n'existe pas, ou la chanson demandée n'est pas (encore) publiée.",
+  'notfound.cta': 'Voir les chansons',
+
+  /* ---- mentions légales ---- */
+  'legal.metaTitle': 'Mentions légales & droits',
+  'legal.title': "Mentions légales & droits d'auteur",
+  'legal.h.members': 'Contenus déposés par les membres',
+  'legal.p.members':
+    "Les chansons de ce site sont déposées par ses membres. Chaque dépôt passe par une validation manuelle avant publication, et l'auteur du dépôt doit déclarer qu'il a le droit de publier le contenu (création personnelle, œuvre du domaine public, ou autorisation de l'ayant droit).",
+  'legal.h.lyrics': 'Paroles et tablatures',
+  'legal.p.lyrics':
+    "Les paroles d'une chanson restent la propriété de leurs auteurs et éditeurs. Publier des paroles protégées sans licence des ayants droit (SACEM, éditeur, société de gestion) est illicite : n'utilisez ce site que pour des créations personnelles, des œuvres tombées dans le domaine public, ou des contenus pour lesquels vous détenez une autorisation écrite.",
+  'legal.h.takedown': 'Signalement et retrait',
+  'legal.p.takedown':
+    "Tout titulaire de droits peut demander le retrait d'un contenu en écrivant à l'adresse de contact du site, en précisant l'URL concernée et le titre de l'œuvre. Les contenus signalés sont dépubliés sans délai, le temps de l'examen.",
+  'legal.h.privacy': 'Données personnelles',
+  'legal.p.privacy':
+    "Le site conserve l'adresse e-mail du compte, le pseudonyme, les chansons déposées, les favoris et les playlists. Ces données sont supprimées à la suppression du compte.",
+
+  /* ---- messages d'erreur des actions serveur ---- */
+  'err.signInRequired': 'Connexion requise.',
+  'err.adminOnly': 'Accès réservé aux administrateurs.',
+  'err.titleRequired': 'Le titre est obligatoire.',
+  'err.titleTooLong': 'Titre trop long (200 caractères maximum).',
+  'err.contentTooLong': 'Contenu trop long (60 000 caractères maximum).',
+  'err.badYouTube': 'Lien YouTube non reconnu.',
+  'err.coverUrlTooLong': 'URL d’image trop longue.',
+  'err.coverNotUrl': 'L’image doit être une URL http(s).',
+  'err.capoRange': 'Capo hors limites.',
+  'err.badYear': 'Année invalide.',
+  'err.rightsRequired': 'Cochez la déclaration de droits avant de soumettre à validation.',
+  'err.emptySong': 'La chanson est vide.',
+  'err.rightsMissing': 'Déclaration de droits manquante.',
+  'err.privateBeforeSubmit': 'Chanson privée : rendez-la publique avant de la soumettre.',
+  'err.nameRequired': 'Nom obligatoire.',
+  'err.rejectReason': 'Indiquez un motif de refus.',
+  'err.unpublishedNote': 'Dépubliée par la modération.'
+} as const;
+
+export type MessageKey = keyof typeof fr;
+
+const en: Record<MessageKey, string> = {
+  /* ---- navigation ---- */
+  'nav.brand': 'Chords & Lyrics',
+  'nav.songs': 'Songs',
+  'nav.add': 'Add',
+  'nav.mySpace': 'My space',
+  'nav.moderation': 'Moderation',
+  'nav.signIn': 'Sign in',
+  'nav.signOut': 'Sign out',
+  'nav.language': 'Language',
+
+  /* ---- common ---- */
+  'common.save': 'Save',
+  'common.create': 'Create',
+  'common.delete': 'Delete',
+  'common.remove': 'Remove',
+  'common.edit': 'Edit',
+  'common.open': 'Open',
+  'common.close': 'Close',
+  'common.back': 'Back',
+  'common.search': 'Search',
+  'common.clear': 'Clear',
+  'common.prev': 'Previous',
+  'common.next': 'Next',
+  'common.page': 'Page',
+  'common.error': 'Error',
+  'common.sending': 'Sending…',
+  'common.moveUp': 'Move up',
+  'common.moveDown': 'Move down',
+  'common.by': 'by',
+  'common.note': 'Note',
+  'common.help': 'Help',
+  'common.noResult': 'No results.',
+
+  /* ---- statuses and badges ---- */
+  'status.draft': 'Draft',
+  'status.pending': 'Pending',
+  'status.published': 'Published',
+  'status.rejected': 'Needs changes',
+  'badge.private': 'Private',
+  'badge.public': 'public',
+  'badge.admin': 'admin',
+  'badge.key': 'Key {value}',
+  'badge.capo': 'Capo {value}',
+  'badge.video': '▶ video',
+
+  /* ---- metadata ---- */
+  'meta.description':
+    'Guitar lyrics, chords and tabs: transposition, capo, chord diagrams, auto-scroll and a YouTube video synced to the song sections.',
+  'meta.songDescription':
+    'Chords and lyrics for “{title}”{artist}: diagrams, transposition, capo and auto-scroll.',
+  'meta.songArtistSuffix': ' by {artist}',
+
+  /* ---- home ---- */
+  'home.title': 'Lyrics, chords and tabs',
+  'home.intro':
+    'Transposition, capo, chord diagrams, auto-scroll and a YouTube video synced to the song sections. Build playlists, keep your favourites.',
+  'home.browse': 'Browse songs',
+  'home.add': 'Add a song',
+  'home.latest': 'Latest additions',
+  'home.empty': 'No published songs yet.',
+
+  /* ---- song list ---- */
+  'songs.title': 'Songs',
+  'songs.searchPlaceholder': 'Title, artist, album…',
+
+  /* ---- song page ---- */
+  'song.notFound': 'Song not found',
+  'song.coverAlt': 'Artwork for “{title}”',
+  'song.signInToSave': '☆ Sign in to save',
+  'song.edit': '✎ Edit',
+  'song.moderatorNote': 'Moderator note',
+  'song.state.draft': 'Draft — visible only to you.',
+  'song.state.pending': 'Waiting for a moderator to review it.',
+  'song.state.rejected': 'Rejected by moderation: fix it, then submit again.',
+
+  /* ---- viewer ---- */
+  'viewer.transpose': 'Transpose',
+  'viewer.key': 'Key',
+  'viewer.capo': 'Capo',
+  'viewer.reset': 'Reset',
+  'viewer.textSize': 'Text size',
+  'viewer.flatSharp': 'Flats / sharps',
+  'viewer.frenchNotation': 'Do Ré Mi notation',
+  'viewer.twoColumns': 'Two columns',
+  'viewer.hideChords': 'Hide chords',
+  'viewer.video': '▶ Video',
+  'viewer.print': 'Print / PDF',
+  'viewer.scroll': '▶ Auto-scroll',
+  'viewer.pause': '⏸ Pause',
+  'viewer.top': 'Back to top',
+  'viewer.favorite': '☆ Favourite',
+  'viewer.favorited': '★ Favourite',
+  'viewer.addFavorite': 'Add to favourites',
+  'viewer.removeFavorite': 'Remove from favourites',
+  'viewer.pin': 'Pin the video',
+  'viewer.unpin': 'Unpin the video',
+  'viewer.smaller': 'Smaller',
+  'viewer.bigger': 'Bigger',
+  'viewer.minimize': 'Minimise',
+  'viewer.restore': 'Restore',
+  'viewer.speed': 'Speed',
+  'viewer.seekHere': 'Jump to this point in the video',
+  'viewer.back5': 'Back 5 seconds',
+  'viewer.forward5': 'Forward 5 seconds',
+  'viewer.play': 'Play',
+  'viewer.loopStart': 'Loop start',
+  'viewer.loopEnd': 'Loop end',
+  'viewer.loopToggle': 'Turn the loop on',
+  'viewer.loopClear': 'Clear the loop',
+
+  /* ---- play queue ---- */
+  'queue.autoNext': 'Auto-play next',
+  'queue.favorites': 'Favourites',
+  'queue.playlistLabel': 'Playlist “{name}”',
+  'queue.myFavorites': 'My favourites',
+
+  /* ---- playlists ---- */
+  'playlist.add': '＋ Playlist',
+  'playlist.none': 'No playlists yet.',
+  'playlist.newPlaceholder': 'New playlist',
+  'playlist.namePlaceholder': 'Playlist name',
+  'playlist.emptyManager': 'No playlists yet. Create one to group your songs.',
+  'playlist.track': '{count} song',
+  'playlist.tracks': '{count} songs',
+  'playlist.play': '▶ Play the playlist',
+  'playlist.mine': '← My playlists',
+  'playlist.emptyHint': 'Empty playlist. Open a song and use “＋ Playlist” to add it.',
+  'playlist.confirmDelete': 'Delete the playlist “{name}”?',
+  'playlist.publicSuffix': ' · public playlist',
+  'playlist.privateSuffix': ' · private',
+
+  /* ---- member space ---- */
+  'me.title': 'My space',
+  'me.profileLink': '✎ My profile',
+  'me.submitted': 'Song submitted for review. The moderator will get back to you.',
+  'me.tab.songs': 'My songs',
+  'me.tab.favorites': 'Favourites',
+  'me.tab.playlists': 'Playlists',
+  'me.addSong': '+ Add a song',
+  'me.noSongs': 'You have not added any song yet.',
+  'me.noFavorites': 'No favourites yet.',
+  'me.playFavorites': '▶ Play favourites',
+  'me.submitForReview': 'Submit for review',
+  'me.confirmDeleteSong': 'Permanently delete this song?',
+
+  /* ---- profile ---- */
+  'profile.title': 'My profile',
+  'profile.intro': 'Your username and picture appear on the songs you publish.',
+  'profile.username': 'Username',
+  'profile.usernameHint': '3 to 24 characters: lowercase letters, digits, hyphen, underscore.',
+  'profile.usernamePlaceholder': 'my-username',
+  'profile.displayName': 'Display name',
+  'profile.displayNamePlaceholder': 'What people call you',
+  'profile.bio': 'Bio',
+  'profile.bioPlaceholder': 'A word or two about you, your guitar, your songs…',
+  'profile.avatar': 'Avatar',
+  'profile.avatarGenerated':
+    'Generated automatically from your username. Uploading a photo is coming soon.',
+  'profile.saved': 'Profile saved.',
+  'profile.usernameTaken': 'That username is already taken.',
+  'profile.usernameInvalid':
+    'Invalid username: 3 to 24 characters, lowercase letters, digits, hyphen or underscore, starting with a letter or a digit.',
+  'profile.displayNameTooLong': 'Display name too long (80 max).',
+  'profile.bioTooLong': 'Bio too long (500 characters max).',
+  'profile.signInRequired': 'Sign-in required.',
+
+  /* ---- member page ---- */
+  'member.publishedSongs': 'Published songs',
+  'member.noSongs': 'No published songs yet.',
+
+  /* ---- sign in ---- */
+  'login.title': 'Sign in',
+  'login.intro':
+    'An account lets you add songs, build playlists and mark songs as favourites.',
+  'login.email': 'E-mail address',
+  'login.sendLink': 'Send me a sign-in link',
+  'login.noPassword': 'No password: we send you a single-use link.',
+  'login.google': 'Continue with Google',
+  'login.sent': 'Link sent ✓',
+  'login.sentHelp': 'Open the message sent to {email} and click the link to sign in.',
+  'login.resend': 'Send again',
+
+  /* ---- moderation ---- */
+  'admin.title': 'Moderation',
+  'admin.forbidden': 'Administrators only.',
+  'admin.tab.pending': 'Pending',
+  'admin.tab.published': 'Published',
+  'admin.tab.rejected': 'Rejected',
+  'admin.empty': 'Nothing to review here.',
+  'admin.submittedBy': 'submitted by {author}',
+  'admin.rightsOk': 'rights declared ✓',
+  'admin.rightsMissing': 'rights not declared ✗',
+  'admin.currentNote': 'Current note',
+  'admin.approve': 'Publish',
+  'admin.reject': 'Reject',
+  'admin.unpublish': 'Unpublish',
+  'admin.notePlaceholder': 'Reason / note for the author',
+  'admin.noteRequired': 'Give a reason first',
+
+  /* ---- editor ---- */
+  'editor.newTitle': 'Add a song',
+  'editor.newIntro':
+    'Save a draft first, then submit it for review: a moderator will publish it or tell you what to fix.',
+  'editor.editTitle': 'Edit “{title}”',
+  'editor.editMetaTitle': 'Edit a song',
+  'editor.field.title': 'Title',
+  'editor.field.artist': 'Artist',
+  'editor.field.album': 'Album',
+  'editor.field.year': 'Year',
+  'editor.field.key': 'Key',
+  'editor.field.capo': 'Capo',
+  'editor.field.video': 'YouTube video',
+  'editor.field.coverUrl': '…or paste an image URL',
+  'editor.coverHint':
+    'Leave this empty and the YouTube video thumbnail is used; with no video, an image is generated from the title.',
+  'editor.coverLabel': 'Song image — JPEG, PNG or WebP, 4 MB max',
+  'editor.privateLabel': 'Private song',
+  'editor.privateHelp':
+    '— visible only to you and the administrators, with no review step. It still works in your playlists and favourites.',
+  'editor.template':
+    '{c: Intro}\n[G] [D] [Em] [C]\n\n{time: 0:12}\n{c: Verse 1}\nYour [G]lyrics here, chords in [D]square brackets.\n\n{soc: Chorus}\nThe [C]chorus of the [G]song.\n{eoc}\n',
+  'editor.insertChord': '🎵 Insert a chord',
+  'editor.convert': '⇄ Convert',
+  'editor.convertHint': 'Convert “chords above the lyrics”',
+  'editor.addMarker': '＋ Video marker',
+  'editor.addTab': '＋ Tab block',
+  'editor.help': '? Help',
+  'editor.help.chord': '<code>[Am]</code> before a syllable → chord above it.',
+  'editor.help.section': '→ section heading.',
+  'editor.help.chorus': '→ highlighted chorus.',
+  'editor.help.marker': 'before a section → clickable marker into the video.',
+  'editor.help.tab': '→ tablature block.',
+  'editor.help.convert':
+    'You can paste chords <em>above</em> the lyrics, then click “⇄ Convert”.',
+  'editor.contentPlaceholder': '[Am]Your lyrics here…',
+  'editor.rights':
+    'I declare that I have the right to publish this content (my own creation, a public-domain work, or authorised by the rights holder) and I accept its removal at a rights holder’s request.',
+  'editor.saveDraft': 'Save draft',
+  'editor.submit': 'Submit for review',
+  'editor.publishedWarning': 'Published song: changes must be approved by a moderator.',
+  'editor.draftSaved': 'Draft saved.',
+  'editor.pickerMajor': 'major',
+  'editor.insert': 'Insert',
+
+  /* ---- image upload ---- */
+  'upload.choose': 'Choose an image',
+  'upload.noImage': 'No image',
+  'upload.notAnImage': 'That file is not an image.',
+  'upload.replace': 'Replace',
+  'upload.removeImage': 'Remove the image',
+  'upload.uploading': 'Uploading…',
+  'upload.tooBig': 'File too large: {max} MB max.',
+  'upload.badType': 'Unsupported format: use JPEG, PNG or WebP.',
+  'upload.signInRequired': 'Sign-in required.',
+
+  /* ---- not found ---- */
+  'notfound.title': 'Page not found',
+  'notfound.text': 'This page does not exist, or the song is not published (yet).',
+  'notfound.cta': 'Browse songs',
+
+  /* ---- legal ---- */
+  'legal.metaTitle': 'Legal notice & rights',
+  'legal.title': 'Legal notice & copyright',
+  'legal.h.members': 'Content submitted by members',
+  'legal.p.members':
+    'The songs on this site are submitted by its members. Every submission goes through manual review before publication, and the submitter must declare that they have the right to publish the content (their own creation, a public-domain work, or authorisation from the rights holder).',
+  'legal.h.lyrics': 'Lyrics and tabs',
+  'legal.p.lyrics':
+    'The lyrics of a song remain the property of their authors and publishers. Publishing protected lyrics without a licence from the rights holders (a collecting society, the publisher) is unlawful: only use this site for your own creations, works in the public domain, or content you hold written authorisation for.',
+  'legal.h.takedown': 'Reporting and takedown',
+  'legal.p.takedown':
+    'Any rights holder may request the removal of a piece of content by writing to the site contact address, stating the URL concerned and the title of the work. Reported content is unpublished immediately, pending review.',
+  'legal.h.privacy': 'Personal data',
+  'legal.p.privacy':
+    'The site stores the account e-mail address, the username, the submitted songs, the favourites and the playlists. This data is deleted when the account is deleted.',
+
+  /* ---- server action errors ---- */
+  'err.signInRequired': 'Sign-in required.',
+  'err.adminOnly': 'Administrators only.',
+  'err.titleRequired': 'A title is required.',
+  'err.titleTooLong': 'Title too long (200 characters max).',
+  'err.contentTooLong': 'Content too long (60,000 characters max).',
+  'err.badYouTube': 'Unrecognised YouTube link.',
+  'err.coverUrlTooLong': 'Image URL too long.',
+  'err.coverNotUrl': 'The image must be an http(s) URL.',
+  'err.capoRange': 'Capo out of range.',
+  'err.badYear': 'Invalid year.',
+  'err.rightsRequired': 'Tick the rights declaration before submitting for review.',
+  'err.emptySong': 'The song is empty.',
+  'err.rightsMissing': 'Rights declaration missing.',
+  'err.privateBeforeSubmit': 'Private song: make it public before submitting it.',
+  'err.nameRequired': 'A name is required.',
+  'err.rejectReason': 'Give a reason for the rejection.',
+  'err.unpublishedNote': 'Unpublished by moderation.'
+};
+
+const DICTS: Record<Locale, Record<MessageKey, string>> = { fr, en };
+
+export type Translate = (key: MessageKey, vars?: Record<string, string | number>) => string;
+
+/** Fabrique la fonction de traduction d'une langue. */
+export function translator(locale: Locale): Translate {
+  const dict = DICTS[locale] ?? DICTS[DEFAULT_LOCALE];
+  return (key, vars) => {
+    let out = dict[key] ?? fr[key] ?? key;
+    if (vars) {
+      for (const [name, value] of Object.entries(vars)) {
+        out = out.split(`{${name}}`).join(String(value));
+      }
+    }
+    return out;
+  };
+}
+
+/** Pluriel simple : suffit pour le français et l'anglais. */
+export function plural(t: Translate, count: number, one: MessageKey, other: MessageKey) {
+  return t(count > 1 ? other : one, { count });
+}
+
+/** Étiquette BCP 47 pour `toLocaleString`. */
+export function intlLocale(locale: Locale): string {
+  return locale === 'fr' ? 'fr-FR' : 'en-GB';
+}
