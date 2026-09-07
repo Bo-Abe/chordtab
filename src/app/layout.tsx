@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { cookies } from 'next/headers';
-import { Instrument_Serif, JetBrains_Mono, Manrope } from 'next/font/google';
+import { Fraunces, Instrument_Serif, JetBrains_Mono, Manrope } from 'next/font/google';
 import { getSessionUser } from '@/lib/supabase/server';
 import { getT } from '@/lib/i18n-server';
 import { siteUrl } from '@/lib/seo';
-import { DEFAULT_THEME, THEME_COOKIE, isTheme, themeAttr, type Theme } from '@/lib/theme';
+import { THEME_COOKIE, isTheme, themeAttr, type Theme } from '@/lib/theme';
 import I18nProvider from '@/components/I18nProvider';
 import LangSwitcher from '@/components/LangSwitcher';
 import ThemeSwitcher from '@/components/ThemeSwitcher';
@@ -21,6 +21,17 @@ const serif = Instrument_Serif({
   weight: '400',
   display: 'swap',
   variable: '--font-serif'
+});
+/**
+ * Police du logo seule. Fraunces est une variable : `SOFT` arrondit les
+ * terminaisons et `WONK` autorise les italiques penchées — d'où un mot-symbole
+ * chaleureux, là où Instrument Serif reste sec et contrasté pour les titres.
+ */
+const display = Fraunces({
+  subsets: ['latin'],
+  axes: ['SOFT', 'WONK', 'opsz'],
+  display: 'swap',
+  variable: '--font-display'
 });
 const sans = Manrope({ subsets: ['latin'], display: 'swap', variable: '--font-sans' });
 const mono = JetBrains_Mono({ subsets: ['latin'], display: 'swap', variable: '--font-mono' });
@@ -52,14 +63,17 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-/** Thème choisi, lu dans le cookie posé par le sélecteur. */
-async function getTheme(): Promise<Theme> {
+/**
+ * Thème choisi, lu dans le cookie posé par la bascule. `null` = aucun choix
+ * (ou un ancien cookie `system`) : le réglage du navigateur s'applique.
+ */
+async function getTheme(): Promise<Theme | null> {
   const store = await cookies();
   const value = store.get(THEME_COOKIE)?.value;
-  return isTheme(value) ? value : DEFAULT_THEME;
+  return isTheme(value) ? value : null;
 }
 
-async function Nav({ theme }: { theme: Theme }) {
+async function Nav({ theme }: { theme: Theme | null }) {
   const session = await getSessionUser();
   const { t } = await getT();
   const isAdmin = session?.profile?.role === 'admin';
@@ -115,7 +129,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html
       lang={locale}
       data-theme={themeAttr(theme)}
-      className={`${serif.variable} ${sans.variable} ${mono.variable}`}
+      className={`${display.variable} ${serif.variable} ${sans.variable} ${mono.variable}`}
     >
       <body>
         <I18nProvider locale={locale}>

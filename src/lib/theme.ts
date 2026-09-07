@@ -1,23 +1,26 @@
 /**
- * Thème d'affichage. Trois états : `system` suit le réglage du navigateur,
- * `dark` et `light` le forcent.
+ * Thème d'affichage. Deux thèmes, sombre et clair — c'est tout ce que
+ * l'interface propose.
  *
- * Le choix vit dans un cookie lisible côté serveur, comme la langue : le
- * `data-theme` est posé pendant le rendu serveur, donc aucun clignotement au
- * premier affichage.
+ * Tant que le visiteur n'a rien choisi, aucun `data-theme` n'est posé et le
+ * réglage du navigateur décide, via `prefers-color-scheme` en CSS. Dès qu'il
+ * choisit, le cookie fige la valeur et le rendu serveur la respecte : pas de
+ * clignotement au chargement.
  */
 
-export const THEMES = ['system', 'dark', 'light'] as const;
+export const THEMES = ['dark', 'light'] as const;
 export type Theme = (typeof THEMES)[number];
 
-export const DEFAULT_THEME: Theme = 'system';
 export const THEME_COOKIE = 'ap.theme';
 
 export function isTheme(value: unknown): value is Theme {
   return typeof value === 'string' && (THEMES as readonly string[]).includes(value);
 }
 
-/** Valeur de l'attribut `data-theme` : absente en mode système. */
-export function themeAttr(theme: Theme): 'dark' | 'light' | undefined {
-  return theme === 'system' ? undefined : theme;
+/**
+ * Valeur de l'attribut `data-theme`. `null` — aucun choix enregistré, ou un
+ * ancien cookie `system` devenu invalide — laisse la main au navigateur.
+ */
+export function themeAttr(theme: Theme | null): Theme | undefined {
+  return theme ?? undefined;
 }

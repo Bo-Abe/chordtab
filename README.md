@@ -60,19 +60,35 @@ vercel
 
 Ou : pousser le dépôt sur GitHub → <https://vercel.com/new> → importer le repo.
 
-Variables d'environnement à définir dans Vercel (Production **et** Preview) :
+Variables d'environnement à définir dans Vercel (*Settings → Environment Variables*).
+Trois obligatoires, deux facultatives — l'application démarre sans ces dernières et
+désactive proprement la fonction correspondante.
 
-| Variable | Valeur |
-|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | URL du projet Supabase |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | clé `anon` |
-| `NEXT_PUBLIC_SITE_URL` | `https://<votre-domaine>` |
+| Variable | Obligatoire | Portée | Valeur |
+|---|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | oui | navigateur | URL du projet Supabase |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | oui | navigateur | clé `anon` (publique par nature, protégée par RLS) |
+| `NEXT_PUBLIC_SITE_URL` | oui | navigateur | `https://<votre-domaine>`, sans barre finale |
+| `YOUTUBE_API_KEY` | non | **serveur seul** | clé YouTube Data v3, pour `/admin/import` |
+| `NEXT_PUBLIC_GA_ID` | non | navigateur | `G-XXXXXXXXXX`, mesure d'audience |
 
-Après le premier déploiement, reportez le domaine Vercel dans les *Redirect URLs*
-de Supabase, sinon les liens de connexion renverront vers `localhost`.
+Cochez *Production*, *Preview* et *Development* pour les trois premières.
+`NEXT_PUBLIC_SITE_URL` est le cas particulier : sur les déploiements de prévisualisation
+l'URL change à chaque branche. Laissée à la valeur de production, elle fausse les URL
+canoniques et le sitemap des previews — sans conséquence si les previews sont
+`noindex`. La connexion, elle, continue de fonctionner : `LoginForm` retombe sur
+`window.location.origin`.
+
+Après le premier déploiement, reportez le domaine dans *Authentication → URL
+Configuration* de Supabase (*Site URL* et *Redirect URLs*), sinon les liens de
+connexion renverront vers `localhost`. Pour couvrir les previews, ajoutez un motif
+avec joker : `https://*-<votre-équipe>.vercel.app/**`.
 
 > La clé `service_role` n'est **pas** utilisée : toutes les requêtes passent par RLS
 > avec l'identité de l'utilisateur. Ne la mettez jamais dans une variable `NEXT_PUBLIC_*`.
+>
+> Même règle pour `YOUTUBE_API_KEY` : sans préfixe, elle reste sur le serveur. La
+> préfixer `NEXT_PUBLIC_` l'inlinerait dans le bundle du navigateur.
 
 ## Modèle de données
 
@@ -235,11 +251,15 @@ paroles : voir « Droits d'auteur » plus bas.
 
 ## Thèmes
 
-Deux thèmes complets, plus le suivi du réglage système. Le choix vit dans le cookie
-`ap.theme` (`system` | `dark` | `light`), lu côté serveur : `data-theme` est posé
-pendant le rendu, donc pas de clignotement au chargement. Le sélecteur applique le
-changement immédiatement sur `<html data-theme>` — la bascule est purement CSS, sans
+Deux thèmes, sombre et clair — c'est tout ce que l'interface propose. Le choix vit
+dans le cookie `ap.theme` (`dark` | `light`), lu côté serveur : `data-theme` est posé
+pendant le rendu, donc pas de clignotement au chargement. La bascule applique le
+changement immédiatement sur `<html data-theme>` — c'est purement CSS, sans
 aller-retour serveur.
+
+Tant que rien n'a été choisi, **aucun `data-theme` n'est écrit** et le réglage du
+navigateur décide, via `prefers-color-scheme`. Le visiteur garde donc le confort de son
+système sans avoir à choisir, mais l'interface ne lui propose que deux boutons.
 
 Les deux palettes sont déclarées **une seule fois** dans `globals.css`, sous les
 préfixes `--d-*` (sombre) et `--l-*` (clair), puis mappées sur les tokens actifs
@@ -254,14 +274,16 @@ ligne de mapping par bloc de thème.
 | Accent | `#f0b567` ambre | `#1c5f8c` bleu pétrole |
 | Texte sur accent | `#1a1204` | `#ffffff` |
 
-Le sélecteur indique vers quoi « système » résout (« Système · clair »), et suit
-un changement de réglage du navigateur sans rechargement : sans ça, rien ne
-distingue « système » de « clair » quand le navigateur est en clair.
+La bascule est un groupe de deux boutons (`.seg`, soleil / lune) avec `aria-pressed`,
+pas une liste déroulante. Sans choix enregistré le composant interroge
+`matchMedia('(prefers-color-scheme: dark)')` après hydratation pour marquer le bon
+bouton, et suit un changement de réglage du navigateur sans rechargement.
 
 Trois règles de cascade, dans cet ordre : `:root` porte le thème clair,
 `@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) }` bascule en
-sombre pour le mode système, et `:root[data-theme='dark']` force le sombre. Le mode
-`system` n'écrit **aucun** attribut, ce qui laisse la requête média décider.
+sombre quand rien n'est choisi, et `:root[data-theme='dark']` force le sombre. Un
+ancien cookie `ap.theme=system` n'est plus une valeur valide : il est ignoré, ce qui
+retombe exactement sur l'ancien comportement.
 
 **Un seul accent par thème** : il ne signale que les accords et le titre du refrain.
 Les autres titres de section sont gris, prolongés d'un filet en `::after`. Les doigtés
@@ -301,11 +323,37 @@ suivent le mode : en ligne dans la rangée, sous la carte en mode cartes.
 
 ## Typographie
 
-Trois familles, chargées par `next/font/google` (auto-hébergées, aucune requête
-externe, aucun décalage de mise en page) : **Instrument Serif** pour les titres,
-**Manrope** pour l'interface, **JetBrains Mono** pour les tablatures, les minutages et
-les chiffres. Elles arrivent dans le CSS via `--font-serif`, `--font-sans`,
-`--font-mono`, avec un repli déclaré pour chacune.
+Quatre familles, chargées par `next/font/google` (auto-hébergées, aucune requête
+externe, aucun décalage de mise en page) : **Fraunces** pour le seul mot-symbole,
+**Instrument Serif** pour les titres, **Manrope** pour l'interface, **JetBrains Mono**
+pour les tablatures, les minutages et les chiffres. Elles arrivent dans le CSS via
+`--display`, `--serif`, `--sans`, `--mono`, avec un repli déclaré pour chacune.
+
+Le logo est le seul endroit où Fraunces sert. C'est une police variable dont les axes
+`SOFT` (arrondi des terminaisons) et `WONK` (italiques penchées) sont demandés
+explicitement à `next/font` : `SOFT 80` adoucit le mot, là où Instrument Serif reste
+sèche et contrastée pour les titres. L'esperluette est mise en italique, en graisse
+plus légère et en gris — le geste habituel d'un mot-symbole en deux parties. Le nom
+vient toujours de la traduction `nav.brand` : `BrandMark` le coupe sur « ` & ` » et
+rend le nom tel quel s'il n'en contient pas.
+
+## Métronome
+
+Bouton facultatif de la barre d'outils de lecture : il ouvre une barre avec départ /
+arrêt, tempo de 30 à 260 bpm (boutons, curseur, ou tempo tapé), et 2, 3, 4 ou 6 temps
+par mesure. Fermer la barre coupe le son.
+
+Le clic est **synthétisé** par l'API Web Audio — un oscillateur court, plus aigu et
+plus fort sur le premier temps — donc aucun fichier audio à charger. `setInterval` ne
+sert qu'à remplir une file d'attente 120 ms à l'avance ; le tempo, lui, est donné par
+l'horloge audio. C'est ce qui évite la dérive : mesuré à 100 bpm, l'écart entre deux
+clics est de 600,000 ms, sans dérive sur la durée.
+
+Le voyant de mesure suit `ctx.currentTime`, pas le planificateur : sinon il s'allumerait
+jusqu'à 120 ms avant le son. Tempo et nombre de temps sont mémorisés dans
+`localStorage` (`ap.metronome`) et se changent **sans interrompre** le clic. Le contexte
+audio n'est créé qu'au clic sur « Lancer », qui fait office de geste utilisateur exigé
+par les navigateurs.
 
 ## Langues
 
@@ -314,6 +362,12 @@ Deux langues : français (par défaut) et anglais. Le français est la source de
 **oublier une clé casse `tsc`**. Ajouter une langue = ajouter son code à `LOCALES`, son
 libellé à `LOCALE_LABEL` et un dictionnaire complet.
 
+- la bascule est une paire de drapeaux dessinés en SVG (`.seg.flags`), l'inactif
+  désaturé et éteint. Les drapeaux emoji sont écartés : Windows ne les rend pas, il
+  affiche les deux lettres du code pays ;
+- un drapeau désigne un pays, pas une langue : le nom accessible du bouton porte la
+  langue (`Français`, `English`) et `lang` sur le bouton la fait prononcer
+  correctement ;
 - le choix vit dans le cookie `ap.lang` (un an), lisible côté serveur : le rendu serveur
   repart dans la bonne langue, y compris les `<title>` et les descriptions ;
 - à la première visite, le middleware devine la langue via `Accept-Language` ;
@@ -407,6 +461,7 @@ src/components/NavLinks.tsx      liens de navigation avec état actif
 src/components/BrandMark.tsx     marque : manche dessiné + nom
 src/components/SiteFooter.tsx    pied de page
 src/components/Analytics.tsx     GA4 facultatif (NEXT_PUBLIC_GA_ID)
+src/components/Metronome.tsx     métronome Web Audio, tempo tapé, temps par mesure
 src/components/YouTubeImport.tsx analyse, relecture et import d'une playlist
 src/lib/seo.ts           URL absolues et données structurées JSON-LD
 src/app/robots.ts        robots.txt généré

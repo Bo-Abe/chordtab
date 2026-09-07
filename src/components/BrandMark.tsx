@@ -26,7 +26,24 @@ export default function BrandMark({ label }: { label: string }) {
         <circle cx="9.75" cy="9" r="2.5" fill="var(--accent)" />
         <circle cx="18.25" cy="14" r="2.5" fill="var(--accent)" />
       </svg>
-      <span className="brand-name">{label}</span>
+      <span className="brand-name">{wordmark(label)}</span>
+    </>
+  );
+}
+
+/**
+ * L'esperluette est mise en italique et en retrait : c'est le geste habituel
+ * d'un mot-symbole en deux parties, et il donne au nom un peu d'air. Un nom
+ * sans « & » est rendu tel quel — la traduction reste la source de vérité.
+ */
+function wordmark(label: string) {
+  const parts = label.split(' & ');
+  if (parts.length !== 2) return label;
+  return (
+    <>
+      {parts[0]}
+      <span className="amp"> &amp; </span>
+      {parts[1]}
     </>
   );
 }

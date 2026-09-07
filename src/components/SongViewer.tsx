@@ -8,6 +8,7 @@ import type { Song } from '@/lib/types';
 import Sheet from './Sheet';
 import ChordDiagram from './ChordDiagram';
 import QueueBar, { type QueueNav } from './QueueBar';
+import Metronome from './Metronome';
 import YouTubePlayer, { type PlayerHandle } from './YouTubePlayer';
 import { useT } from './I18nProvider';
 
@@ -36,6 +37,7 @@ export default function SongViewer({ song, queue = null, autoplay = false, child
   const [columns, setColumns] = useState(false);
   const [hideChords, setHideChords] = useState(false);
   const [showVideo, setShowVideo] = useState(Boolean(parseYouTubeId(song.video_url)));
+  const [showMetro, setShowMetro] = useState(false);
   const [speed, setSpeed] = useState(30);
   const [scrolling, setScrolling] = useState(false);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
@@ -169,11 +171,25 @@ export default function SongViewer({ song, queue = null, autoplay = false, child
         {videoId && (
           <button className={`btn${showVideo ? ' on' : ''}`} onClick={() => setShowVideo((v) => !v)} aria-pressed={showVideo}>{t('viewer.video')}</button>
         )}
+        <button
+          className={`btn${showMetro ? ' on' : ''}`}
+          onClick={() => setShowMetro((v) => !v)}
+          title={t('metro.label')}
+          aria-label={t('metro.label')}
+          aria-pressed={showMetro}
+        >
+          <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true">
+            <path d="M7.4 2.6h5.2l3.1 14.8H4.3z" />
+            <line x1="10" y1="17.4" x2="13.4" y2="6.2" strokeLinecap="round" />
+          </svg>
+        </button>
         <button className="btn" onClick={() => window.print()} title={t('viewer.print')} aria-label={t('viewer.print')}>⎙</button>
 
         <span className="spacer" />
         {children}
       </div>
+
+      {showMetro && <Metronome />}
 
       {queue && queue.total > 0 && (
         <QueueBar queue={queue} autoNext={autoNext} onAutoNextChange={changeAutoNext} />
