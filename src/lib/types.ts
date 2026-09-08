@@ -30,6 +30,10 @@ export type Song = {
   content: string;
   video_url: string | null;
   cover_url: string | null;
+  /** code d'une ligne de `countries`, ou null si non renseigné */
+  country: string | null;
+  /** horodatage de mise en avant par un admin ; null = pas en avant */
+  featured_at: string | null;
   visibility: SongVisibility;
   status: SongStatus;
   review_note: string | null;
@@ -39,6 +43,29 @@ export type Song = {
   rights_ack: boolean;
   created_at: string;
   updated_at: string;
+}
+
+export type Country = {
+  code: string;
+  label_fr: string;
+  label_en: string;
+  position: number;
+  created_at: string;
+}
+
+export type SongLike = {
+  song_id: string;
+  user_id: string;
+  created_at: string;
+}
+
+/** Ligne de `songs_listing` : chanson + auteur + libellés de pays + j'aime. */
+export type SongListing = Song & {
+  author_username: string;
+  author_name: string;
+  country_fr: string | null;
+  country_en: string | null;
+  likes_count: number;
 }
 
 export type Playlist = {
@@ -87,6 +114,8 @@ export type Database = {
           | 'capo'
           | 'video_url'
           | 'cover_url'
+          | 'country'
+          | 'featured_at'
           | 'visibility'
           | 'status'
           | 'review_note'
@@ -150,6 +179,33 @@ export type Database = {
           }
         ];
       };
+      countries: {
+        Row: Country;
+        Insert: Insert<Country, 'position' | 'created_at'>;
+        Update: Partial<Country>;
+        Relationships: [];
+      };
+      song_likes: {
+        Row: SongLike;
+        Insert: Insert<SongLike, 'created_at'>;
+        Update: Partial<SongLike>;
+        Relationships: [
+          {
+            foreignKeyName: 'song_likes_song_id_fkey';
+            columns: ['song_id'];
+            isOneToOne: false;
+            referencedRelation: 'songs';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'song_likes_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          }
+        ];
+      };
       favorites: {
         Row: Favorite;
         Insert: Insert<Favorite, 'created_at'>;
@@ -172,7 +228,12 @@ export type Database = {
         ];
       };
     };
-    Views: Record<never, never>;
+    Views: {
+      songs_listing: {
+        Row: SongListing;
+        Relationships: [];
+      };
+    };
     Functions: {
       is_admin: { Args: Record<string, never>; Returns: boolean };
       song_favorite_count: { Args: { p_song_id: string }; Returns: number };

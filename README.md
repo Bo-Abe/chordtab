@@ -99,15 +99,23 @@ avec joker : `https://*-<votre-équipe>.vercel.app/**`.
 | `favorites` | favoris, strictement privés (clé `user_id, song_id`) |
 | `playlists` | playlists, `is_public` pour le partage en lecture |
 | `playlist_items` | contenu ordonné d'une playlist |
+| `countries` | provenances proposées à la saisie, éditables par un admin |
+| `song_likes` | un « j'aime » par membre et par chanson (clé `song_id, user_id`) |
+| `songs_listing` | **vue** de listage : chanson + nom d'auteur + libellés + « j'aime » |
 
 Colonnes ajoutées par `0003` : `profiles.avatar_url`, `songs.cover_url`,
-`songs.visibility` (`public` / `private`).
+`songs.visibility` (`public` / `private`). Par `0004` : `songs.country`,
+`songs.featured_at`.
 
 Garde-fous appliqués **dans la base** (pas seulement dans l'UI) :
 
 - un membre ne peut créer/modifier que ses propres chansons, en statut `draft` ou `pending` ;
 - seul un admin peut passer une chanson en `published` ou `rejected` (trigger `songs_guard_status`) ;
-- une chanson publiée n'est plus modifiable par son auteur sans repasser par la modération ;
+- une chanson publiée reste modifiable par son auteur, mais elle repasse
+  obligatoirement par la file d'attente : un membre ne peut pas laisser le statut à
+  `published` ;
+- cinq chansons en avant au plus, et seulement par un admin (trigger
+  `songs_guard_featured`) — sans lui, un auteur pourrait se mettre en avant lui-même ;
 - personne ne peut s'auto-attribuer le rôle `admin` (trigger `profiles_guard_role`) ;
 - les brouillons **et les chansons privées** ne sont visibles que de leur auteur et des
   admins (policy `songs_select`) ;
@@ -248,6 +256,92 @@ YOUTUBE_API_KEY=AIza...   # Google Cloud → API YouTube Data v3
 
 Seules des métadonnées sont importées — titre, artiste, lien vidéo. Ni accords, ni
 paroles : voir « Droits d'auteur » plus bas.
+
+## Provenance, mise en avant, voix et tri
+
+### Provenance (« pays »)
+
+`songs.country` pointe une ligne de la table `countries`, éditable par un
+administrateur depuis **/admin/pays** — donc sans redéploiement, ce qui est tout
+l'intérêt de la mettre en base plutôt que dans le code. Ce n'est volontairement pas
+une liste de pays au sens strict : on y mélange pays et régions (Asie, Europe,
+Amériques).
+
+La migration `0004` rattache **toutes les chansons existantes à « Asie »**
+(`where country is null`, donc rejouable sans écraser un choix ultérieur).
+
+Le code d'une provenance est définitif ; seuls les libellés et l'ordre se modifient.
+La clé étrangère est en `on delete set null` : supprimer une provenance ne supprime
+aucune chanson, celles qui la portaient la perdent simplement.
+
+### Mise en avant (5 au plus)
+
+`songs.featured_at` porte l'horodatage de mise en avant, posé depuis la file de
+modération. **Le plafond de cinq vit dans un trigger**, pas dans l'interface : deux
+administrateurs qui cliquent en même temps ne doivent pas pouvoir en créer six. Le
+même trigger refuse la mise en avant à un non-administrateur — sans lui, l'auteur
+d'une chanson pourrait se mettre en avant tout seul, puisque `songs_update` l'autorise
+à modifier sa propre ligne.
+
+Les chansons en avant sont épinglées en tête de `/chansons` **quel que soit le tri
+demandé**, et remontent aussi en tête de l'accueil.
+
+### J'aime
+
+Un « j'aime » par membre et par chanson, garanti par la clé primaire
+`song_likes (song_id, user_id)` — pas par du code applicatif : deux clics simultanés
+ne peuvent pas en produire deux. Le bouton est un interrupteur, re-cliquer le retire.
+Le cœur est **décoratif** (`aria-hidden`) : le sens est porté par le nom accessible du
+bouton et par le décompte à côté, jamais par le seul picto.
+
+Le compteur s'affiche sur chaque carte du catalogue et se clique directement, sans
+ouvrir la chanson. Cela a demandé de **casser la carte-lien** : un bouton ne peut pas
+être imbriqué dans un `<a>`. La carte est désormais un `<article>` dont le lien couvre
+toute la surface par un `::after` étiré (`.card-hit`), le bouton repassant au-dessus en
+`z-index: 1`. Vérifié par `elementFromPoint` : pochette, titre et badges renvoient le
+lien, le cœur renvoie le bouton. La règle globale `a:focus-visible` dessinait alors
+**deux** anneaux imbriqués — un autour de l'ancre, un autour du `::after` ; l'ancre est
+passée en `outline: none` pour n'en garder qu'un, celui qui entoure la cible réelle.
+
+Un visiteur non connecté voit le compteur en texte, pas de bouton. En mode rangées, le
+compteur reste un badge en lecture seule.
+
+Le décompte est **public** : la policy de lecture est `using (true)`, sinon la vue de
+listage ne pourrait pas compter les « j'aime » des autres. Conséquence assumée — qui a
+aimé quoi est lisible par l'API ; l'interface, elle, n'affiche que des totaux.
+
+### Tri
+
+`?tri=recent|titre|artiste|pays|aime` sur `/chansons`, rendu en liens et non en menu
+déroulant : le tri reste partageable et fonctionne sans JavaScript. Seule la liste par
+défaut est canonique, les autres combinaisons sont en `noindex` pour ne pas multiplier
+les URL indexables.
+
+« Artiste » trie sur `songs.artist`, l'interprète de la chanson — **pas** sur le membre
+qui l'a déposée, que la colonne « Déposée par » continue d'afficher.
+
+Le tri se fait **en base** via la vue `songs_listing`, qui aplatit le nom de l'auteur,
+les libellés de provenance et le nombre de « j'aime ». Trier après pagination n'aurait
+trié que la page affichée. La vue est déclarée `with (security_invoker = true)` — **c'est
+essentiel** : sans cette option elle lirait les tables avec les droits de son
+propriétaire et court-circuiterait RLS. Elle exige PostgreSQL 15 ou plus.
+
+### Révision d'une chanson publiée
+
+L'auteur peut de nouveau modifier une chanson publiée. Le garde-fou de 0002 le
+bloquait ; 0004 lève ce blocage sans lever le reste — un membre ne peut toujours pas
+laisser le statut à `published`, donc une chanson modifiée repasse forcément par la
+file d'attente.
+
+Aucune colonne n'a été ajoutée pour distinguer une révision : `published_at` est
+conservé lors du retour en brouillon, et sa présence suffit. L'interface s'en sert
+pour dire « Demander la republication » plutôt que « Envoyer à validation », et la
+file de modération marque la chanson d'un badge « révision ».
+
+**Contrepartie à connaître** : une chanson en cours de révision quitte le catalogue
+jusqu'à la nouvelle validation. C'est le prix d'une modération *avant* publication
+avec une seule version stockée par chanson ; garder l'ancienne version en ligne
+demanderait un vrai versionnage.
 
 ## Thèmes
 
@@ -441,6 +535,9 @@ src/lib/view.ts          mode d'affichage : cookie ap.view (rangées / cartes)
 src/lib/i18n.ts          dictionnaires fr/en (le français est la source de vérité)
 src/lib/i18n-server.ts   langue courante côté serveur (cookie ap.lang)
 src/lib/avatar.ts        avatar SVG déterministe dérivé du pseudo
+src/lib/countries.ts     provenance : libellés, code technique
+src/lib/countries-server.ts  liste des provenances depuis la base
+src/lib/sort.ts          options de tri du catalogue (?tri=)
 src/lib/youtube.ts       identifiants vidéo / playlist, lien « tout écouter »
 src/lib/youtube-api.ts   API YouTube Data v3 + nettoyage des titres (serveur seul)
 src/lib/guard.ts         requireAdmin() partagé par les Server Actions
@@ -451,6 +548,7 @@ src/app/chansons/        liste, page de lecture, édition
 src/app/me/              mes chansons, favoris, playlists
 src/app/admin/           file de modération
 src/app/admin/import/    import en lot d'une playlist YouTube (admin)
+src/app/admin/pays/      liste des provenances (admin)
 src/components/          Sheet, SongViewer, YouTubePlayer, éditeur, diagrammes
 src/components/I18nProvider.tsx  contexte de langue pour les composants clients
 src/components/LangSwitcher.tsx  sélecteur FR / EN
@@ -462,6 +560,9 @@ src/components/BrandMark.tsx     marque : manche dessiné + nom
 src/components/SiteFooter.tsx    pied de page
 src/components/Analytics.tsx     GA4 facultatif (NEXT_PUBLIC_GA_ID)
 src/components/Metronome.tsx     métronome Web Audio, tempo tapé, temps par mesure
+src/components/LikeButton.tsx    un « j'aime » par membre et par chanson
+src/components/Heart.tsx         cœur décoratif du « j'aime »
+src/components/CountryManager.tsx  édition des provenances
 src/components/YouTubeImport.tsx analyse, relecture et import d'une playlist
 src/lib/seo.ts           URL absolues et données structurées JSON-LD
 src/app/robots.ts        robots.txt généré

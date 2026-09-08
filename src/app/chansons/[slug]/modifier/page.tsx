@@ -3,6 +3,7 @@ import { notFound, redirect } from 'next/navigation';
 import { createClient, getSessionUser } from '@/lib/supabase/server';
 import { getT } from '@/lib/i18n-server';
 import SongEditor from '@/components/SongEditor';
+import { listCountries } from '@/lib/countries-server';
 import type { Song } from '@/lib/types';
 
 export async function generateMetadata() {
@@ -21,6 +22,7 @@ export default async function EditSongPage({ params }: { params: Promise<{ slug:
   const song = data as Song | null;
   if (!song) notFound();
 
+  const countries = await listCountries();
   const isOwner = song.author_id === session.user.id;
   const isAdmin = session.profile?.role === 'admin';
   if (!isOwner && !isAdmin) redirect(`/chansons/${slug}`);
@@ -38,7 +40,7 @@ export default async function EditSongPage({ params }: { params: Promise<{ slug:
         </div>
       )}
 
-      <SongEditor song={song} />
+      <SongEditor song={song} countries={countries} />
     </main>
   );
 }

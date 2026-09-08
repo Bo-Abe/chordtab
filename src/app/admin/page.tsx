@@ -62,7 +62,10 @@ export default async function AdminPage({
           <h1>{t('admin.title')}</h1>
         </div>
         <div className="stack" style={{ gap: 10, alignItems: 'flex-end' }}>
-          <Link className="btn" href="/admin/import">{t('import.cta')}</Link>
+          <div className="row">
+            <Link className="btn" href="/admin/pays">{t('countries.cta')}</Link>
+            <Link className="btn" href="/admin/import">{t('import.cta')}</Link>
+          </div>
           <p className="muted" style={{ margin: 0, maxWidth: 300, fontSize: 13 }}>{t('admin.reasonHint')}</p>
         </div>
       </div>
@@ -92,13 +95,15 @@ export default async function AdminPage({
             <div key={s.id} className="stack" style={{ gap: 10 }}>
               <SongCard song={s} showStatus />
               <div className="d muted" style={{ fontSize: 12.5 }}>
+                {/* deja publiee une fois : c'est une revision, pas une nouveaute */}
+                {s.published_at && <span className="badge pending">{t('admin.revision')}</span>}{' '}
                 {t('admin.submittedBy', { author: s.author?.display_name || s.author?.username || '—' })}
                 {' · '}
                 <span className={s.rights_ack ? 'success' : 'error'}>
                   {s.rights_ack ? t('admin.rightsOk') : t('admin.rightsMissing')}
                 </span>
               </div>
-              <ModerationRow id={s.id} status={s.status} slug={s.slug} />
+              <ModerationRow id={s.id} status={s.status} slug={s.slug} featured={!!s.featured_at} />
             </div>
           ))}
         </div>
@@ -114,6 +119,9 @@ export default async function AdminPage({
                     {s.artist && <span className="d">{s.artist}</span>}
                   </div>
                   <div className="d" style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginTop: 4 }}>
+                    {s.published_at && (
+                      <span className="badge pending">{t('admin.revision')}</span>
+                    )}
                     <span>
                       {t('admin.submittedBy', { author: s.author?.display_name || s.author?.username || '—' })}
                     </span>
@@ -129,7 +137,7 @@ export default async function AdminPage({
                     </div>
                   )}
                 </div>
-                <ModerationRow id={s.id} status={s.status} slug={s.slug} />
+                <ModerationRow id={s.id} status={s.status} slug={s.slug} featured={!!s.featured_at} />
               </div>
             </div>
           ))}

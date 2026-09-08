@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import SongCover from './SongCover';
+import Heart from './Heart';
 import { getT } from '@/lib/i18n-server';
 import type { MessageKey } from '@/lib/i18n';
 import type { SongWithAuthor } from '@/lib/types';
@@ -30,13 +31,21 @@ export async function SongRowsHead() {
 /**
  * Une chanson en rangée tabulaire : titre, album, ton, capo, vidéo, déposant.
  * Pendant du mode cartes (`SongCard`), pour le catalogue et les favoris.
+ *
+ * `country` et `likes` arrivent en badges et non en colonnes : toutes les
+ * pages n'ont pas ces données sous la main, et une colonne vide désalignerait
+ * l'en-tête.
  */
 export default async function SongRow({
   song,
-  showStatus = false
+  showStatus = false,
+  country = null,
+  likes = null
 }: {
   song: SongWithAuthor;
   showStatus?: boolean;
+  country?: string | null;
+  likes?: number | null;
 }) {
   const { t } = await getT();
 
@@ -53,6 +62,17 @@ export default async function SongRow({
           {showStatus && song.visibility !== 'private' && (
             <span className={`badge ${song.status}`} style={{ marginLeft: 8 }}>
               {t(STATUS_KEY[song.status])}
+            </span>
+          )}
+          {song.featured_at && (
+            <span className="badge pending" style={{ marginLeft: 8 }}>
+              {t('badge.featured')}
+            </span>
+          )}
+          {country && <span className="badge" style={{ marginLeft: 8 }}>{country}</span>}
+          {likes != null && likes > 0 && (
+            <span className="badge" style={{ marginLeft: 8 }} title={t('like.count', { count: likes })}>
+              <Heart /> {likes}
             </span>
           )}
         </span>

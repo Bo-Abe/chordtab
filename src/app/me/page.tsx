@@ -112,7 +112,7 @@ async function MySongs(supabase: SupabaseClient, userId: string, t: Translate, v
             <SongCard song={s} showStatus />
             <div className="row" style={{ gap: 7 }}>
               <Link className="btn sm" href={`/chansons/${s.slug}/modifier`}>{t('common.edit')}</Link>
-              <SongRowActions id={s.id} status={s.status} visibility={s.visibility} />
+              <SongRowActions id={s.id} status={s.status} visibility={s.visibility} revision={!!s.published_at} />
             </div>
           </div>
         ))}
@@ -150,7 +150,7 @@ async function MySongs(supabase: SupabaseClient, userId: string, t: Translate, v
           </div>
           <div className="acts">
             <Link className="btn sm" href={`/chansons/${s.slug}/modifier`}>{t('common.edit')}</Link>
-            <SongRowActions id={s.id} status={s.status} visibility={s.visibility} />
+            <SongRowActions id={s.id} status={s.status} visibility={s.visibility} revision={!!s.published_at} />
           </div>
         </div>
       ))}

@@ -30,6 +30,8 @@ export default async function HomePage() {
     .select('*, author:profiles!songs_author_id_fkey(id, username, display_name)', { count: 'exact' })
     .eq('status', 'published')
     .eq('visibility', 'public')
+    // les mises en avant d'abord, puis les dernières publications
+    .order('featured_at', { ascending: false, nullsFirst: false })
     .order('published_at', { ascending: false })
     .limit(13);
 

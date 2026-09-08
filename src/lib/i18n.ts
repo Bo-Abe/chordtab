@@ -79,6 +79,43 @@ const fr = {
   'rows.capo': 'Capo',
   'rows.video': 'Vidéo',
   'rows.by': 'Déposée par',
+
+  // ------------------------------------------- provenance, voix, tri
+  'editor.field.country': 'Provenance',
+  'editor.countryNone': '— non renseignée —',
+  'editor.resubmit': 'Demander la republication',
+  'editor.revisionPending':
+    'Révision d’une chanson déjà publiée : elle quitte le catalogue jusqu’à la nouvelle validation.',
+
+  'like.add': 'Aimer cette chanson',
+  'like.remove': 'Ne plus aimer cette chanson',
+  'like.count': '{count} j’aime',
+  'like.addTo': 'Aimer « {title} »',
+  'like.removeFrom': 'Ne plus aimer « {title} »',
+
+  'sort.label': 'Trier par',
+  'sort.recent': 'Ajout récent',
+  'sort.title': 'Titre',
+  'sort.artist': 'Artiste',
+  'sort.country': 'Provenance',
+  'sort.likes': 'J’aime',
+
+  'admin.feature': '★ Mettre en avant',
+  'admin.unfeature': '★ Retirer de la une',
+  'admin.revision': 'révision',
+
+  'countries.title': 'Provenances',
+  'countries.cta': 'Gérer les provenances',
+  'countries.intro':
+    'Liste proposée à la saisie d’une chanson. Ce ne sont pas forcément des pays : on y mélange volontairement pays et régions. Elle est modifiable ici, sans redéploiement.',
+  'countries.addTitle': 'Ajouter une provenance',
+  'countries.labelFr': 'Libellé français',
+  'countries.labelEn': 'Libellé anglais',
+  'countries.position': 'Ordre',
+  'countries.codeHint': 'Code technique généré : {code} — définitif une fois créé.',
+  'countries.confirmDelete': 'Supprimer la provenance « {name} » ?',
+  'countries.deleteHint':
+    'Supprimer une provenance ne supprime aucune chanson : celles qui la portaient repassent simplement sans provenance.',
   'home.featured': 'À la une',
   'home.viewAll': 'Tout voir',
   'home.songCount': '{count} chansons',
@@ -128,6 +165,7 @@ const fr = {
   'badge.key': 'Ton {value}',
   'badge.capo': 'Capo {value}',
   'badge.video': '▶ vidéo',
+  'badge.featured': '★ en avant',
 
   /* ---- métadonnées ---- */
   'meta.description':
@@ -380,7 +418,7 @@ const fr = {
   'editor.saveDraft': 'Enregistrer le brouillon',
   'editor.submit': 'Envoyer à validation',
   'editor.publishedWarning':
-    'Chanson publiée : les modifications doivent être validées par un modérateur.',
+    'Chanson publiée : enregistrer la sort du catalogue jusqu’à une nouvelle validation.',
   'editor.draftSaved': 'Brouillon enregistré.',
   'editor.pickerMajor': 'majeur',
   'editor.insert': 'Insérer',
@@ -435,6 +473,11 @@ const fr = {
   'err.nameRequired': 'Nom obligatoire.',
   'err.rejectReason': 'Indiquez un motif de refus.',
   'err.unpublishedNote': 'Dépubliée par la modération.',
+  'err.countryLabels': 'Les deux libellés sont obligatoires.',
+  'err.countryCode': 'Code invalide : minuscules, chiffres, tiret ou souligné.',
+  'err.countryExists': 'Ce code de provenance existe déjà.',
+  'err.unknownCountry': 'Provenance inconnue : elle a peut-être été supprimée.',
+  'err.featuredFull': 'Cinq chansons sont déjà en avant : retirez-en une d’abord.',
   'err.badPlaylist':
     'Lien de playlist YouTube non reconnu. Les favoris, « à regarder plus tard » et les radios automatiques ne sont pas lisibles.',
   'err.ytNotConfigured': 'Import indisponible : la clé d’API YouTube n’est pas configurée.',
@@ -490,6 +533,43 @@ const en: Record<MessageKey, string> = {
   'rows.capo': 'Capo',
   'rows.video': 'Video',
   'rows.by': 'Submitted by',
+
+  // ------------------------------------------- country, votes, sorting
+  'editor.field.country': 'Origin',
+  'editor.countryNone': '— not set —',
+  'editor.resubmit': 'Request re-publication',
+  'editor.revisionPending':
+    'Revision of an already published song: it leaves the catalogue until it is approved again.',
+
+  'like.add': 'Like this song',
+  'like.remove': 'Unlike this song',
+  'like.count': '{count} likes',
+  'like.addTo': 'Like “{title}”',
+  'like.removeFrom': 'Unlike “{title}”',
+
+  'sort.label': 'Sort by',
+  'sort.recent': 'Recently added',
+  'sort.title': 'Title',
+  'sort.artist': 'Artist',
+  'sort.country': 'Origin',
+  'sort.likes': 'Likes',
+
+  'admin.feature': '★ Feature',
+  'admin.unfeature': '★ Unfeature',
+  'admin.revision': 'revision',
+
+  'countries.title': 'Origins',
+  'countries.cta': 'Manage origins',
+  'countries.intro':
+    'The list offered when a song is written. These are not strictly countries: countries and regions are deliberately mixed. It is editable here, with no redeployment.',
+  'countries.addTitle': 'Add an origin',
+  'countries.labelFr': 'French label',
+  'countries.labelEn': 'English label',
+  'countries.position': 'Order',
+  'countries.codeHint': 'Generated technical code: {code} — final once created.',
+  'countries.confirmDelete': 'Delete the origin “{name}”?',
+  'countries.deleteHint':
+    'Deleting an origin deletes no song: the songs that carried it simply lose their origin.',
   'home.featured': 'Featured',
   'home.viewAll': 'See all',
   'home.songCount': '{count} songs',
@@ -539,6 +619,7 @@ const en: Record<MessageKey, string> = {
   'badge.key': 'Key {value}',
   'badge.capo': 'Capo {value}',
   'badge.video': '▶ video',
+  'badge.featured': '★ featured',
 
   /* ---- metadata ---- */
   'meta.description':
@@ -788,7 +869,8 @@ const en: Record<MessageKey, string> = {
     'I declare that I have the right to publish this content (my own creation, a public-domain work, or authorised by the rights holder) and I accept its removal at a rights holder’s request.',
   'editor.saveDraft': 'Save draft',
   'editor.submit': 'Submit for review',
-  'editor.publishedWarning': 'Published song: changes must be approved by a moderator.',
+  'editor.publishedWarning':
+    'Published song: saving takes it out of the catalogue until it is approved again.',
   'editor.draftSaved': 'Draft saved.',
   'editor.pickerMajor': 'major',
   'editor.insert': 'Insert',
@@ -843,6 +925,11 @@ const en: Record<MessageKey, string> = {
   'err.nameRequired': 'A name is required.',
   'err.rejectReason': 'Give a reason for the rejection.',
   'err.unpublishedNote': 'Unpublished by moderation.',
+  'err.countryLabels': 'Both labels are required.',
+  'err.countryCode': 'Invalid code: lower case, digits, hyphen or underscore.',
+  'err.countryExists': 'That origin code already exists.',
+  'err.unknownCountry': 'Unknown origin: it may have been deleted.',
+  'err.featuredFull': 'Five songs are already featured: remove one first.',
   'err.badPlaylist':
     'YouTube playlist link not recognised. Liked videos, watch later and auto-generated radios cannot be read.',
   'err.ytNotConfigured': 'Import unavailable: the YouTube API key is not configured.',

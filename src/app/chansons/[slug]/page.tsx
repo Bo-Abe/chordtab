@@ -7,12 +7,20 @@ import type { MessageKey } from '@/lib/i18n';
 import SongViewer from '@/components/SongViewer';
 import FavoriteButton from '@/components/FavoriteButton';
 import AddToPlaylist from '@/components/AddToPlaylist';
+import LikeButton from '@/components/LikeButton';
+import Heart from '@/components/Heart';
 import SongCover from '@/components/SongCover';
 import { resolveCover } from '@/lib/cover';
 import { absolute, breadcrumbLd, jsonLd, songLd } from '@/lib/seo';
 import type { QueueNav } from '@/components/QueueBar';
 import { loadQueue, parseQueueParam, songHref } from '@/lib/queue';
-import type { Song, SongWithAuthor } from '@/lib/types';
+import { countryLabel } from '@/lib/countries';
+import type { Country, Song, SongWithAuthor } from '@/lib/types';
+
+/** Chanson + auteur + libellés de provenance embarqués. */
+type SongPageRow = SongWithAuthor & {
+  countryRef: Pick<Country, 'label_fr' | 'label_en'> | null;
+};
 
 interface Params { params: Promise<{ slug: string }> }
 
@@ -20,10 +28,12 @@ async function fetchSong(slug: string) {
   const supabase = await createClient();
   const { data } = await supabase
     .from('songs')
-    .select('*, author:profiles!songs_author_id_fkey(id, username, display_name)')
+    .select(
+      '*, author:profiles!songs_author_id_fkey(id, username, display_name), countryRef:countries(label_fr, label_en)'
+    )
     .eq('slug', slug)
     .maybeSingle();
-  return (data as SongWithAuthor | null) ?? null;
+  return (data as SongPageRow | null) ?? null;
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
@@ -73,16 +83,26 @@ export default async function SongPage({
   const isOwner = session?.user.id === song.author_id;
   const isAdmin = session?.profile?.role === 'admin';
 
+  // le décompte est public ; savoir si *on* aime demande la session
+  const likeClient = await createClient();
+  const { count: likeCount } = await likeClient
+    .from('song_likes')
+    .select('*', { count: 'exact', head: true })
+    .eq('song_id', song.id);
+
   let favorited = false;
+  let liked = false;
   let playlists: { id: string; name: string }[] = [];
   if (session) {
     const supabase = await createClient();
-    const [fav, pl] = await Promise.all([
+    const [fav, pl, like] = await Promise.all([
       supabase.from('favorites').select('song_id').eq('user_id', session.user.id).eq('song_id', song.id).maybeSingle(),
-      supabase.from('playlists').select('id, name').eq('owner_id', session.user.id).order('updated_at', { ascending: false })
+      supabase.from('playlists').select('id, name').eq('owner_id', session.user.id).order('updated_at', { ascending: false }),
+      supabase.from('song_likes').select('song_id').eq('user_id', session.user.id).eq('song_id', song.id).maybeSingle()
     ]);
     favorited = !!fav.data;
     playlists = pl.data ?? [];
+    liked = !!like.data;
   }
 
   // file de lecture (playlist ou favoris) transmise par `?file=`
@@ -170,6 +190,21 @@ export default async function SongPage({
                 <span className="v">{song.capo}</span>
               </span>
             )}
+            {song.countryRef && (
+              <>
+                <span className="sep" />
+                <span className="pair">
+                  <span className="eyebrow">{t('editor.field.country')}</span>
+                  <span className="v">{countryLabel(song.countryRef, locale)}</span>
+                </span>
+              </>
+            )}
+            {song.featured_at && (
+              <>
+                <span className="sep" />
+                <span className="badge pending">{t('badge.featured')}</span>
+              </>
+            )}
             {song.visibility === 'private' && (
               <>
                 <span className="sep" />
@@ -205,13 +240,23 @@ export default async function SongPage({
       <SongViewer song={song as Song} queue={queueNav} autoplay={auto === '1'}>
         {session ? (
           <>
+            <LikeButton
+              songId={song.id}
+              initialLiked={liked}
+              initialCount={likeCount ?? 0}
+            />
             <FavoriteButton songId={song.id} initial={favorited} />
             <AddToPlaylist songId={song.id} playlists={playlists} />
           </>
         ) : (
-          <Link className="btn" href={`/connexion?next=/chansons/${song.slug}`}>
-            {t('song.signInToSave')}
-          </Link>
+          <>
+            <span className="btn" aria-label={t('like.count', { count: likeCount ?? 0 })}>
+              <Heart /> {likeCount ?? 0}
+            </span>
+            <Link className="btn" href={`/connexion?next=/chansons/${song.slug}`}>
+              {t('song.signInToSave')}
+            </Link>
+          </>
         )}
         {(isOwner || isAdmin) && (
           <Link className="btn" href={`/chansons/${song.slug}/modifier`}>{t('song.edit')}</Link>

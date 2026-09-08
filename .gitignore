@@ -11,3 +11,6 @@ next-env.d.ts
 # canevas Claude Design : reconstructible depuis les sources .dc.html
 design/*.html
 !design/*.dc.html
+
+# cache de version du CLI Supabase, regénéré à chaque appel
+supabase/.temp/

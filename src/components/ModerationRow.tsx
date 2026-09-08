@@ -3,18 +3,21 @@
 import Link from 'next/link';
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { approveSong, rejectSong, unpublishSong } from '@/app/actions/admin';
+import { approveSong, rejectSong, toggleFeatured, unpublishSong } from '@/app/actions/admin';
 import { useT } from './I18nProvider';
 import type { SongStatus } from '@/lib/types';
 
 export default function ModerationRow({
   id,
   slug,
-  status
+  status,
+  featured = false
 }: {
   id: string;
   slug: string;
   status: SongStatus;
+  /** déjà mise en avant : le bouton devient un retrait */
+  featured?: boolean;
 }) {
   const router = useRouter();
   const t = useT();
@@ -56,6 +59,18 @@ export default function ModerationRow({
           title={note.trim() ? '' : t('admin.noteRequired')}
         >
           {t('admin.reject')}
+        </button>
+      )}
+
+      {/* la mise en avant n'a de sens que sur une chanson visible */}
+      {status === 'published' && (
+        <button
+          className={`btn sm${featured ? ' on' : ''}`}
+          disabled={pending}
+          aria-pressed={featured}
+          onClick={() => run(() => toggleFeatured(id, !featured))}
+        >
+          {featured ? t('admin.unfeature') : t('admin.feature')}
         </button>
       )}
 

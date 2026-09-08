@@ -18,6 +18,8 @@ export interface SongInput {
   content: string;
   video_url?: string;
   cover_url?: string | null;
+  /** code d'une ligne de `countries`, chaîne vide = non renseigné */
+  country?: string | null;
   /** 'private' = visible seulement par l'auteur et les admins */
   visibility?: SongVisibility;
   rights_ack: boolean;
@@ -66,6 +68,7 @@ export async function saveSong(input: SongInput): Promise<ActionResult> {
     content: input.content ?? '',
     video_url: input.video_url?.trim() || null,
     cover_url: input.cover_url?.trim() || null,
+    country: input.country?.trim() || null,
     visibility: (input.visibility ?? 'public') as SongVisibility,
     rights_ack: !!input.rights_ack,
     // une chanson privée ne passe pas par la modération
@@ -81,7 +84,10 @@ export async function saveSong(input: SongInput): Promise<ActionResult> {
       .eq('id', input.id)
       .select('id, slug')
       .single();
-    if (error) return { ok: false, error: error.message };
+    // 23503 = clé étrangère : une provenance supprimée entre-temps
+    if (error) {
+      return { ok: false, error: error.code === '23503' ? t('err.unknownCountry') : error.message };
+    }
     revalidatePath('/me');
     revalidatePath(`/chansons/${data.slug}`);
     return { ok: true, slug: data.slug, id: data.id };
@@ -92,13 +98,20 @@ export async function saveSong(input: SongInput): Promise<ActionResult> {
     .insert({ ...row, author_id: user.id })
     .select('id, slug')
     .single();
-  if (error) return { ok: false, error: error.message };
+  if (error) {
+    return { ok: false, error: error.code === '23503' ? t('err.unknownCountry') : error.message };
+  }
 
   revalidatePath('/me');
   return { ok: true, slug: data.slug, id: data.id };
 }
 
-/** Envoie un brouillon en file de modération. */
+/**
+ * Envoie un brouillon en file de modération. Une chanson déjà publiée
+ * auparavant y repasse aussi : `published_at` reste renseigné, c'est ce qui
+ * permet à la file de la présenter comme une révision et non comme une
+ * nouveauté.
+ */
 export async function submitSong(id: string): Promise<ActionResult> {
   const { t } = await getT();
   const supabase = await createClient();

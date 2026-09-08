@@ -4,18 +4,27 @@ import { useMemo, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { parse, normalize, plainToChordPro } from '@/lib/chordpro';
 import { saveSong, type SongInput } from '@/app/actions/songs';
-import type { Song, SongVisibility } from '@/lib/types';
+import { countryLabel } from '@/lib/countries';
+import type { Country, Song, SongVisibility } from '@/lib/types';
 import Sheet from './Sheet';
 import ChordDiagram from './ChordDiagram';
 import ImageUploader from './ImageUploader';
-import { useT } from './I18nProvider';
+import { useI18n } from './I18nProvider';
 
 const ROOTS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const TYPES = ['', 'm', '7', 'm7', 'maj7', 'sus2', 'sus4', '6', 'm6', '9', 'add9', 'dim', 'aug', 'm7b5'];
 
-export default function SongEditor({ song }: { song?: Song }) {
+export default function SongEditor({
+  song,
+  countries = []
+}: {
+  song?: Song;
+  countries?: Country[];
+}) {
   const router = useRouter();
-  const t = useT();
+  const { locale, t } = useI18n();
+  // une chanson déjà passée par la publication se re-soumet, elle ne se crée pas
+  const isRevision = Boolean(song?.published_at);
   const textRef = useRef<HTMLTextAreaElement>(null);
 
   const [title, setTitle] = useState(song?.title ?? '');
@@ -27,6 +36,7 @@ export default function SongEditor({ song }: { song?: Song }) {
   const [videoUrl, setVideoUrl] = useState(song?.video_url ?? '');
   const [content, setContent] = useState(song?.content || t('editor.template'));
   const [coverUrl, setCoverUrl] = useState<string | null>(song?.cover_url ?? null);
+  const [country, setCountry] = useState(song?.country ?? '');
   const [visibility, setVisibility] = useState<SongVisibility>(song?.visibility ?? 'public');
   const [rights, setRights] = useState(song?.rights_ack ?? false);
 
@@ -62,6 +72,7 @@ export default function SongEditor({ song }: { song?: Song }) {
       content,
       video_url: videoUrl,
       cover_url: coverUrl,
+      country,
       visibility,
       rights_ack: rights,
       submit: asSubmission
@@ -100,6 +111,22 @@ export default function SongEditor({ song }: { song?: Song }) {
         <div className="field">
           <label htmlFor="y">{t('editor.field.year')}</label>
           <input id="y" className="input" inputMode="numeric" value={year} onChange={(e) => setYear(e.target.value)} />
+        </div>
+        <div className="field">
+          <label htmlFor="co">{t('editor.field.country')}</label>
+          <select
+            id="co"
+            className="input"
+            value={country}
+            onChange={(e) => setCountry(e.target.value)}
+          >
+            <option value="">{t('editor.countryNone')}</option>
+            {countries.map((c) => (
+              <option key={c.code} value={c.code}>
+                {countryLabel(c, locale)}
+              </option>
+            ))}
+          </select>
         </div>
         <div className="field">
           <label htmlFor="k">{t('editor.field.key')}</label>
@@ -227,11 +254,14 @@ export default function SongEditor({ song }: { song?: Song }) {
         </button>
         {visibility === 'public' && (
           <button className="btn primary" disabled={pending} onClick={() => submit(true)}>
-            {t('editor.submit')}
+            {isRevision ? t('editor.resubmit') : t('editor.submit')}
           </button>
         )}
         {song?.status === 'published' && (
           <span className="muted">{t('editor.publishedWarning')}</span>
+        )}
+        {isRevision && song?.status !== 'published' && (
+          <span className="muted">{t('editor.revisionPending')}</span>
         )}
       </div>
 

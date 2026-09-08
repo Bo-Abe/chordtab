@@ -9,11 +9,14 @@ import type { SongStatus, SongVisibility } from '@/lib/types';
 export default function SongRowActions({
   id,
   status,
-  visibility = 'public'
+  visibility = 'public',
+  revision = false
 }: {
   id: string;
   status: SongStatus;
   visibility?: SongVisibility;
+  /** déjà publiée une fois : on demande une republication, pas une validation */
+  revision?: boolean;
 }) {
   const router = useRouter();
   const t = useT();
@@ -31,7 +34,7 @@ export default function SongRowActions({
     <span className="row">
       {visibility === 'public' && (status === 'draft' || status === 'rejected') && (
         <button className="btn sm primary" disabled={pending} onClick={() => run(() => submitSong(id))}>
-          {t('me.submitForReview')}
+          {revision ? t('editor.resubmit') : t('me.submitForReview')}
         </button>
       )}
       <button
