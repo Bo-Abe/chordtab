@@ -4,6 +4,7 @@ import Heart from './Heart';
 import { getT } from '@/lib/i18n-server';
 import type { MessageKey } from '@/lib/i18n';
 import type { SongWithAuthor } from '@/lib/types';
+import type { SongTag } from './SongCard';
 
 const STATUS_KEY: Record<string, MessageKey> = {
   draft: 'status.draft',
@@ -32,19 +33,23 @@ export async function SongRowsHead() {
  * Une chanson en rangée tabulaire : titre, album, ton, capo, vidéo, déposant.
  * Pendant du mode cartes (`SongCard`), pour le catalogue et les favoris.
  *
- * `country` et `likes` arrivent en badges et non en colonnes : toutes les
- * pages n'ont pas ces données sous la main, et une colonne vide désalignerait
- * l'en-tête.
+ * Les étiquettes et le compteur arrivent en badges et non en colonnes : toutes
+ * les pages n'ont pas ces données sous la main, et une colonne vide
+ * désalignerait l'en-tête.
+ *
+ * Contrairement aux cartes, les étiquettes ne sont **pas** cliquables ici : la
+ * rangée entière est un `<a>`, on ne peut pas y imbriquer un lien. Le filtre se
+ * fait par la barre de recherche.
  */
 export default async function SongRow({
   song,
   showStatus = false,
-  country = null,
+  tags = [],
   likes = null
 }: {
   song: SongWithAuthor;
   showStatus?: boolean;
-  country?: string | null;
+  tags?: SongTag[];
   likes?: number | null;
 }) {
   const { t } = await getT();
@@ -69,7 +74,11 @@ export default async function SongRow({
               {t('badge.featured')}
             </span>
           )}
-          {country && <span className="badge" style={{ marginLeft: 8 }}>{country}</span>}
+          {tags.map((tag) => (
+            <span key={tag.label} className="badge" style={{ marginLeft: 8 }}>
+              {tag.label}
+            </span>
+          ))}
           {likes != null && likes > 0 && (
             <span className="badge" style={{ marginLeft: 8 }} title={t('like.count', { count: likes })}>
               <Heart /> {likes}

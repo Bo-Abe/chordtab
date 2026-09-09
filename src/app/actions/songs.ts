@@ -20,6 +20,8 @@ export interface SongInput {
   cover_url?: string | null;
   /** code d'une ligne de `countries`, chaîne vide = non renseigné */
   country?: string | null;
+  /** code d'une ligne de `genres`, chaîne vide = non renseigné */
+  genre?: string | null;
   /** 'private' = visible seulement par l'auteur et les admins */
   visibility?: SongVisibility;
   rights_ack: boolean;
@@ -69,6 +71,7 @@ export async function saveSong(input: SongInput): Promise<ActionResult> {
     video_url: input.video_url?.trim() || null,
     cover_url: input.cover_url?.trim() || null,
     country: input.country?.trim() || null,
+    genre: input.genre?.trim() || null,
     visibility: (input.visibility ?? 'public') as SongVisibility,
     rights_ack: !!input.rights_ack,
     // une chanson privée ne passe pas par la modération

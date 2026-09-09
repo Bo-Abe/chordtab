@@ -24,15 +24,4 @@ export function listingCountryLabel(
   return (locale === 'fr' ? row.country_fr : row.country_en) ?? null;
 }
 
-/** Code proposé pour un nouveau libellé : minuscules, sans accent ni espace. */
-export function slugifyCode(label: string): string {
-  return label
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 32);
-}
-
-export const CODE_RE = /^[a-z][a-z0-9_-]{1,31}$/;
+export { CODE_RE, slugifyCode } from './slug';

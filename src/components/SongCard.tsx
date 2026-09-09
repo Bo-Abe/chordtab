@@ -13,13 +13,22 @@ const STATUS_KEY: Record<string, MessageKey> = {
   rejected: 'status.rejected'
 };
 
+/** Étiquette de classement : provenance, genre… cliquable si `href` est fourni. */
+export interface SongTag {
+  label: string;
+  href?: string;
+  /** nom accessible du lien, sinon le libellé seul ne dit pas ce qu'il filtre */
+  title?: string;
+}
+
 /**
  * Une chanson en carte.
  *
- * La carte n'est plus un seul `<Link>` : un bouton ne peut pas être imbriqué
- * dans un lien. Le lien couvre la carte par un `::after` étiré (`.card-hit`),
- * et le bouton « j'aime » repasse au-dessus — cliquer la carte ouvre la
- * chanson, cliquer le cœur ne fait que liker.
+ * La carte n'est plus un seul `<Link>` : ni un bouton ni un lien ne peuvent
+ * être imbriqués dans un lien. Le lien principal couvre la carte par un
+ * `::after` étiré (`.card-hit`) ; les étiquettes et le bouton « j'aime »
+ * repassent au-dessus. Cliquer la carte ouvre la chanson, cliquer une
+ * étiquette filtre le catalogue, cliquer le cœur ne fait que liker.
  *
  * `likes === null` = la page appelante n'a pas chargé les compteurs : on
  * n'affiche alors aucun contrôle plutôt qu'un zéro trompeur.
@@ -27,14 +36,14 @@ const STATUS_KEY: Record<string, MessageKey> = {
 export default async function SongCard({
   song,
   showStatus = false,
-  country = null,
+  tags = [],
   likes = null,
   liked = false,
   canLike = false
 }: {
   song: SongWithAuthor;
   showStatus?: boolean;
-  country?: string | null;
+  tags?: SongTag[];
   likes?: number | null;
   liked?: boolean;
   /** un visiteur non connecté voit le compteur, pas le bouton */
@@ -52,7 +61,19 @@ export default async function SongCard({
 
       <span className="meta">
         {song.featured_at && <span className="badge pending">{t('badge.featured')}</span>}
-        {country && <span className="badge">{country}</span>}
+
+        {tags.map((tag) =>
+          tag.href ? (
+            <Link key={tag.label} className="badge tag-link" href={tag.href} title={tag.title}>
+              {tag.label}
+            </Link>
+          ) : (
+            <span key={tag.label} className="badge">
+              {tag.label}
+            </span>
+          )
+        )}
+
         {song.visibility === 'private' && <span className="badge private">{t('badge.private')}</span>}
         {showStatus && song.visibility !== 'private' && (
           <span className={`badge ${song.status}`}>{t(STATUS_KEY[song.status])}</span>

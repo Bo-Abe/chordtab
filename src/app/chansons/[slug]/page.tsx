@@ -15,11 +15,12 @@ import { absolute, breadcrumbLd, jsonLd, songLd } from '@/lib/seo';
 import type { QueueNav } from '@/components/QueueBar';
 import { loadQueue, parseQueueParam, songHref } from '@/lib/queue';
 import { countryLabel } from '@/lib/countries';
-import type { Country, Song, SongWithAuthor } from '@/lib/types';
+import type { Country, Genre, Song, SongWithAuthor } from '@/lib/types';
 
 /** Chanson + auteur + libellés de provenance embarqués. */
 type SongPageRow = SongWithAuthor & {
   countryRef: Pick<Country, 'label_fr' | 'label_en'> | null;
+  genreRef: Pick<Genre, 'label'> | null;
 };
 
 interface Params { params: Promise<{ slug: string }> }
@@ -29,7 +30,7 @@ async function fetchSong(slug: string) {
   const { data } = await supabase
     .from('songs')
     .select(
-      '*, author:profiles!songs_author_id_fkey(id, username, display_name), countryRef:countries(label_fr, label_en)'
+      '*, author:profiles!songs_author_id_fkey(id, username, display_name), countryRef:countries(label_fr, label_en), genreRef:genres(label)'
     )
     .eq('slug', slug)
     .maybeSingle();
@@ -196,6 +197,15 @@ export default async function SongPage({
                 <span className="pair">
                   <span className="eyebrow">{t('editor.field.country')}</span>
                   <span className="v">{countryLabel(song.countryRef, locale)}</span>
+                </span>
+              </>
+            )}
+            {song.genreRef && (
+              <>
+                <span className="sep" />
+                <span className="pair">
+                  <span className="eyebrow">{t('editor.field.genre')}</span>
+                  <span className="v">{song.genreRef.label}</span>
                 </span>
               </>
             )}

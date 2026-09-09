@@ -1,4 +1,4 @@
-# 🎸 Chord & GuiTab — application communautaire
+# 🎸 ChordGuiTab — application communautaire
 
 Next.js 15 (App Router) + Supabase (auth, Postgres, RLS), déployable sur Vercel.
 
@@ -100,12 +100,14 @@ avec joker : `https://*-<votre-équipe>.vercel.app/**`.
 | `playlists` | playlists, `is_public` pour le partage en lecture |
 | `playlist_items` | contenu ordonné d'une playlist |
 | `countries` | provenances proposées à la saisie, éditables par un admin |
+| `genres` | genres musicaux, même principe, un seul libellé non traduit |
 | `song_likes` | un « j'aime » par membre et par chanson (clé `song_id, user_id`) |
 | `songs_listing` | **vue** de listage : chanson + nom d'auteur + libellés + « j'aime » |
 
 Colonnes ajoutées par `0003` : `profiles.avatar_url`, `songs.cover_url`,
 `songs.visibility` (`public` / `private`). Par `0004` : `songs.country`,
-`songs.featured_at`.
+`songs.featured_at`. Par `0005` : `songs.genre`, plus les valeurs par défaut
+`genre = 'other'` et `country = 'thailande'`.
 
 Garde-fous appliqués **dans la base** (pas seulement dans l'UI) :
 
@@ -343,6 +345,50 @@ jusqu'à la nouvelle validation. C'est le prix d'une modération *avant* publica
 avec une seule version stockée par chanson ; garder l'ancienne version en ligne
 demanderait un vrai versionnage.
 
+### Genre musical
+
+Même mécanique que la provenance : `songs.genre` pointe une ligne de `genres`,
+éditable depuis **/admin/genres**. Un seul libellé, sans traduction — « Pop/Rock »,
+« Lamvong » ou « Chachacha » s'écrivent pareil dans les deux langues. La migration
+`0005` amorce la liste avec Pop/Rock, Lamvong, Chachacha, Dance, Slow, Lam, Other, et
+rattache tout le catalogue existant à « Other ».
+
+### Valeurs par défaut
+
+Une chanson créée part sur **genre « Other »** et **provenance « Thaïlande »**. Les
+défauts sont posés à deux endroits, et ce n'est pas une redondance :
+
+- dans le formulaire, pour que la liste s'affiche déjà pré-sélectionnée ;
+- **en base** (`alter column … set default`), parce que l'import YouTube en lot insère
+  sans passer par l'éditeur — sans ça ses chansons arriveraient sans genre ni
+  provenance.
+
+En **édition** le formulaire ne pré-sélectionne rien : il reprend ce qui est stocké, y
+compris « non renseigné », qu'il ne faut pas écraser en silence.
+
+### Filtrer
+
+`?genre=<code>` et `?pays=<code>` se combinent à la recherche et au tri. Les deux
+listes sont dans le même formulaire GET que la recherche, à côté de la barre : tout
+part ensemble, sans JavaScript.
+
+Sur les **cartes**, provenance et genre sont des étiquettes cliquables qui filtrent le
+catalogue. En mode **rangées** elles restent de simples badges : la rangée entière est
+un `<a>` et un lien ne s'imbrique pas dans un lien — c'est la même contrainte qui avait
+imposé de casser la carte-lien pour le bouton « j'aime ».
+
+Les codes venus de l'URL sont validés contre `^[a-z][a-z0-9_-]{1,31}$` avant d'atteindre
+la requête.
+
+### Gabarit d'une nouvelle chanson
+
+Le contenu de départ d'une chanson vide est le même dans les deux langues : c'est du
+contenu à réécrire, pas de l'interface. Il demande explicitement une contribution
+(« Tablature & lyrics requested, please edit this song. ») et montre au passage les
+quatre notations utiles — `{c:}`, `{time:}`, `{soc}/{eoc}` et les accords entre
+crochets. Les accolades traversent la traduction intactes : `translator()` ne remplace
+que les variables qu'on lui passe, il ne balaie pas la chaîne.
+
 ## Thèmes
 
 Deux thèmes, sombre et clair — c'est tout ce que l'interface propose. Le choix vit
@@ -536,6 +582,9 @@ src/lib/i18n.ts          dictionnaires fr/en (le français est la source de vér
 src/lib/i18n-server.ts   langue courante côté serveur (cookie ap.lang)
 src/lib/avatar.ts        avatar SVG déterministe dérivé du pseudo
 src/lib/countries.ts     provenance : libellés, code technique
+src/lib/genres.ts        genre : défauts à la création
+src/lib/genres-server.ts liste des genres depuis la base
+src/lib/slug.ts          code technique partagé par les deux listes
 src/lib/countries-server.ts  liste des provenances depuis la base
 src/lib/sort.ts          options de tri du catalogue (?tri=)
 src/lib/youtube.ts       identifiants vidéo / playlist, lien « tout écouter »
@@ -549,6 +598,7 @@ src/app/me/              mes chansons, favoris, playlists
 src/app/admin/           file de modération
 src/app/admin/import/    import en lot d'une playlist YouTube (admin)
 src/app/admin/pays/      liste des provenances (admin)
+src/app/admin/genres/    liste des genres (admin)
 src/components/          Sheet, SongViewer, YouTubePlayer, éditeur, diagrammes
 src/components/I18nProvider.tsx  contexte de langue pour les composants clients
 src/components/LangSwitcher.tsx  sélecteur FR / EN
@@ -563,6 +613,7 @@ src/components/Metronome.tsx     métronome Web Audio, tempo tapé, temps par me
 src/components/LikeButton.tsx    un « j'aime » par membre et par chanson
 src/components/Heart.tsx         cœur décoratif du « j'aime »
 src/components/CountryManager.tsx  édition des provenances
+src/components/GenreManager.tsx    édition des genres
 src/components/YouTubeImport.tsx analyse, relecture et import d'une playlist
 src/lib/seo.ts           URL absolues et données structurées JSON-LD
 src/app/robots.ts        robots.txt généré

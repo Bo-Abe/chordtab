@@ -40,7 +40,7 @@ export function localeFromAcceptLanguage(header: string | null | undefined): Loc
 
 const fr = {
   /* ---- navigation ---- */
-  'nav.brand': 'Chord & GuiTab',
+  'nav.brand': 'ChordGuiTab',
   'nav.songs': 'Chansons',
   'nav.add': 'Nouveau',
   'nav.mySpace': 'Mon espace',
@@ -82,6 +82,23 @@ const fr = {
 
   // ------------------------------------------- provenance, voix, tri
   'editor.field.country': 'Provenance',
+  'editor.field.genre': 'Genre',
+
+  'filter.apply': 'Filtrer',
+  'filter.allGenres': 'Tous les genres',
+  'filter.allCountries': 'Toutes les provenances',
+  'filter.byGenre': 'Filtrer sur le genre {value}',
+  'filter.byCountry': 'Filtrer sur la provenance {value}',
+
+  'genres.title': 'Genres musicaux',
+  'genres.cta': 'Gérer les genres',
+  'genres.intro':
+    'Liste proposée à la saisie d’une chanson, modifiable ici sans redéploiement. Un seul libellé : ces noms ne se traduisent pas.',
+  'genres.addTitle': 'Ajouter un genre',
+  'genres.label': 'Libellé',
+  'genres.confirmDelete': 'Supprimer le genre « {name} » ?',
+  'genres.deleteHint':
+    'Supprimer un genre ne supprime aucune chanson : celles qui le portaient repassent simplement sans genre.',
   'editor.countryNone': '— non renseignée —',
   'editor.resubmit': 'Demander la republication',
   'editor.revisionPending':
@@ -398,7 +415,7 @@ const fr = {
   'editor.privateHelp':
     '— visible seulement par vous et les administrateurs, sans passer par la validation. Elle reste utilisable dans vos playlists et vos favoris.',
   'editor.template':
-    '{c: Intro}\n[G] [D] [Em] [C]\n\n{time: 0:12}\n{c: Couplet 1}\nVos [G]paroles ici, ac[D]cords entre crochets.\n\n{soc: Refrain}\nLe re[C]frain de la chan[G]son.\n{eoc}\n',
+    'Tablature & lyrics requested, please edit this song.\n\n{c: Intro}\n[G] [D] [Em] [C] ...\n\n{time: 0:12}\n{c: Verse 1}\nYour [G]lyrics he[D]re between brackets\n\n{soc: Chorus}\nCho[C]rus here[G] :)\n{eoc}\n',
   'editor.insertChord': '🎵 Insérer un accord',
   'editor.convert': '⇄ Convertir',
   'editor.convertHint': 'Convertir « accords au-dessus des paroles »',
@@ -473,6 +490,8 @@ const fr = {
   'err.nameRequired': 'Nom obligatoire.',
   'err.rejectReason': 'Indiquez un motif de refus.',
   'err.unpublishedNote': 'Dépubliée par la modération.',
+  'err.genreLabel': 'Le libellé du genre est obligatoire.',
+  'err.genreExists': 'Ce code de genre existe déjà.',
   'err.countryLabels': 'Les deux libellés sont obligatoires.',
   'err.countryCode': 'Code invalide : minuscules, chiffres, tiret ou souligné.',
   'err.countryExists': 'Ce code de provenance existe déjà.',
@@ -494,7 +513,7 @@ export type MessageKey = keyof typeof fr;
 
 const en: Record<MessageKey, string> = {
   /* ---- navigation ---- */
-  'nav.brand': 'Chord & GuiTab',
+  'nav.brand': 'ChordGuiTab',
   'nav.songs': 'Songs',
   'nav.add': 'New',
   'nav.mySpace': 'My space',
@@ -536,6 +555,23 @@ const en: Record<MessageKey, string> = {
 
   // ------------------------------------------- country, votes, sorting
   'editor.field.country': 'Origin',
+  'editor.field.genre': 'Genre',
+
+  'filter.apply': 'Filter',
+  'filter.allGenres': 'All genres',
+  'filter.allCountries': 'All origins',
+  'filter.byGenre': 'Filter on the {value} genre',
+  'filter.byCountry': 'Filter on the {value} origin',
+
+  'genres.title': 'Music genres',
+  'genres.cta': 'Manage genres',
+  'genres.intro':
+    'The list offered when a song is written, editable here with no redeployment. A single label: these names are not translated.',
+  'genres.addTitle': 'Add a genre',
+  'genres.label': 'Label',
+  'genres.confirmDelete': 'Delete the genre “{name}”?',
+  'genres.deleteHint':
+    'Deleting a genre deletes no song: the songs that carried it simply lose their genre.',
   'editor.countryNone': '— not set —',
   'editor.resubmit': 'Request re-publication',
   'editor.revisionPending':
@@ -850,7 +886,7 @@ const en: Record<MessageKey, string> = {
   'editor.privateHelp':
     '— visible only to you and the administrators, with no review step. It still works in your playlists and favourites.',
   'editor.template':
-    '{c: Intro}\n[G] [D] [Em] [C]\n\n{time: 0:12}\n{c: Verse 1}\nYour [G]lyrics here, chords in [D]square brackets.\n\n{soc: Chorus}\nThe [C]chorus of the [G]song.\n{eoc}\n',
+    'Tablature & lyrics requested, please edit this song.\n\n{c: Intro}\n[G] [D] [Em] [C] ...\n\n{time: 0:12}\n{c: Verse 1}\nYour [G]lyrics he[D]re between brackets\n\n{soc: Chorus}\nCho[C]rus here[G] :)\n{eoc}\n',
   'editor.insertChord': '🎵 Insert a chord',
   'editor.convert': '⇄ Convert',
   'editor.convertHint': 'Convert “chords above the lyrics”',
@@ -925,6 +961,8 @@ const en: Record<MessageKey, string> = {
   'err.nameRequired': 'A name is required.',
   'err.rejectReason': 'Give a reason for the rejection.',
   'err.unpublishedNote': 'Unpublished by moderation.',
+  'err.genreLabel': 'The genre label is required.',
+  'err.genreExists': 'That genre code already exists.',
   'err.countryLabels': 'Both labels are required.',
   'err.countryCode': 'Invalid code: lower case, digits, hyphen or underscore.',
   'err.countryExists': 'That origin code already exists.',

@@ -32,6 +32,8 @@ export type Song = {
   cover_url: string | null;
   /** code d'une ligne de `countries`, ou null si non renseigné */
   country: string | null;
+  /** code d'une ligne de `genres`, ou null si non renseigné */
+  genre: string | null;
   /** horodatage de mise en avant par un admin ; null = pas en avant */
   featured_at: string | null;
   visibility: SongVisibility;
@@ -53,6 +55,13 @@ export type Country = {
   created_at: string;
 }
 
+export type Genre = {
+  code: string;
+  label: string;
+  position: number;
+  created_at: string;
+}
+
 export type SongLike = {
   song_id: string;
   user_id: string;
@@ -65,6 +74,7 @@ export type SongListing = Song & {
   author_name: string;
   country_fr: string | null;
   country_en: string | null;
+  genre_label: string | null;
   likes_count: number;
 }
 
@@ -115,6 +125,7 @@ export type Database = {
           | 'video_url'
           | 'cover_url'
           | 'country'
+          | 'genre'
           | 'featured_at'
           | 'visibility'
           | 'status'
@@ -178,6 +189,12 @@ export type Database = {
             referencedColumns: ['id'];
           }
         ];
+      };
+      genres: {
+        Row: Genre;
+        Insert: Insert<Genre, 'position' | 'created_at'>;
+        Update: Partial<Genre>;
+        Relationships: [];
       };
       countries: {
         Row: Country;

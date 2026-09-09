@@ -131,7 +131,7 @@ export function coverSVG(title: string, artist?: string | null): string {
     ${strings}${frets}${dots}
     ${titleLines}
     ${artist ? `<text x="80" y="${startY + lines.length * fontSize * 1.16 + 14}" font-size="40" fill="#fff" fill-opacity="0.78">${escapeXml(artist)}</text>` : ''}
-    <text x="80" y="${H - 54}" font-size="30" fill="#fff" fill-opacity="0.6">Chord &amp; GuiTab</text>
+    <text x="80" y="${H - 54}" font-size="30" fill="#fff" fill-opacity="0.6">ChordGuiTab</text>
   </g>
 </svg>`;
 }

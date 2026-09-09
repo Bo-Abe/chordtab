@@ -5,7 +5,8 @@ import { useRouter } from 'next/navigation';
 import { parse, normalize, plainToChordPro } from '@/lib/chordpro';
 import { saveSong, type SongInput } from '@/app/actions/songs';
 import { countryLabel } from '@/lib/countries';
-import type { Country, Song, SongVisibility } from '@/lib/types';
+import { DEFAULT_COUNTRY, DEFAULT_GENRE } from '@/lib/genres';
+import type { Country, Genre, Song, SongVisibility } from '@/lib/types';
 import Sheet from './Sheet';
 import ChordDiagram from './ChordDiagram';
 import ImageUploader from './ImageUploader';
@@ -16,10 +17,12 @@ const TYPES = ['', 'm', '7', 'm7', 'maj7', 'sus2', 'sus4', '6', 'm6', '9', 'add9
 
 export default function SongEditor({
   song,
-  countries = []
+  countries = [],
+  genres = []
 }: {
   song?: Song;
   countries?: Country[];
+  genres?: Genre[];
 }) {
   const router = useRouter();
   const { locale, t } = useI18n();
@@ -36,7 +39,10 @@ export default function SongEditor({
   const [videoUrl, setVideoUrl] = useState(song?.video_url ?? '');
   const [content, setContent] = useState(song?.content || t('editor.template'));
   const [coverUrl, setCoverUrl] = useState<string | null>(song?.cover_url ?? null);
-  const [country, setCountry] = useState(song?.country ?? '');
+  // à la création on pré-sélectionne, en édition on garde ce qui est stocké —
+  // y compris « non renseigné », qu'il ne faut pas écraser en silence
+  const [country, setCountry] = useState(song ? (song.country ?? '') : DEFAULT_COUNTRY);
+  const [genre, setGenre] = useState(song ? (song.genre ?? '') : DEFAULT_GENRE);
   const [visibility, setVisibility] = useState<SongVisibility>(song?.visibility ?? 'public');
   const [rights, setRights] = useState(song?.rights_ack ?? false);
 
@@ -73,6 +79,7 @@ export default function SongEditor({
       video_url: videoUrl,
       cover_url: coverUrl,
       country,
+      genre,
       visibility,
       rights_ack: rights,
       submit: asSubmission
@@ -124,6 +131,22 @@ export default function SongEditor({
             {countries.map((c) => (
               <option key={c.code} value={c.code}>
                 {countryLabel(c, locale)}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="field">
+          <label htmlFor="ge">{t('editor.field.genre')}</label>
+          <select
+            id="ge"
+            className="input"
+            value={genre}
+            onChange={(e) => setGenre(e.target.value)}
+          >
+            <option value="">{t('editor.countryNone')}</option>
+            {genres.map((g) => (
+              <option key={g.code} value={g.code}>
+                {g.label}
               </option>
             ))}
           </select>

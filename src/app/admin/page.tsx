@@ -63,6 +63,7 @@ export default async function AdminPage({
         </div>
         <div className="stack" style={{ gap: 10, alignItems: 'flex-end' }}>
           <div className="row">
+            <Link className="btn" href="/admin/genres">{t('genres.cta')}</Link>
             <Link className="btn" href="/admin/pays">{t('countries.cta')}</Link>
             <Link className="btn" href="/admin/import">{t('import.cta')}</Link>
           </div>
