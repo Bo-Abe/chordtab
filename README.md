@@ -68,21 +68,43 @@ désactive proprement la fonction correspondante.
 |---|---|---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | oui | navigateur | URL du projet Supabase |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | oui | navigateur | clé `anon` (publique par nature, protégée par RLS) |
-| `NEXT_PUBLIC_SITE_URL` | oui | navigateur | `https://<votre-domaine>`, sans barre finale |
+| `NEXT_PUBLIC_SITE_URL` | oui | navigateur | `https://<votre-domaine>`, sans barre finale — URL canoniques et sitemap |
 | `YOUTUBE_API_KEY` | non | **serveur seul** | clé YouTube Data v3, pour `/admin/import` |
 | `NEXT_PUBLIC_GA_ID` | non | navigateur | `G-XXXXXXXXXX`, mesure d'audience |
 
 Cochez *Production*, *Preview* et *Development* pour les trois premières.
 `NEXT_PUBLIC_SITE_URL` est le cas particulier : sur les déploiements de prévisualisation
 l'URL change à chaque branche. Laissée à la valeur de production, elle fausse les URL
-canoniques et le sitemap des previews — sans conséquence si les previews sont
-`noindex`. La connexion, elle, continue de fonctionner : `LoginForm` retombe sur
-`window.location.origin`.
+canoniques et le sitemap des previews — sans conséquence si les previews sont `noindex`.
+
+**Elle ne décide pas du lien de connexion.** `LoginForm` construit le lien de retour à
+partir de `window.location.origin`, et ne retombe sur la variable que côté serveur, où
+elle n'est de toute façon jamais lue. Le lien suit donc toujours le domaine depuis
+lequel on se connecte, sans dépendre d'une variable à tenir à jour — une variable
+restée sur `localhost` envoyait sinon des liens de connexion vers localhost depuis le
+site en ligne.
 
 Après le premier déploiement, reportez le domaine dans *Authentication → URL
 Configuration* de Supabase (*Site URL* et *Redirect URLs*), sinon les liens de
 connexion renverront vers `localhost`. Pour couvrir les previews, ajoutez un motif
 avec joker : `https://*-<votre-équipe>.vercel.app/**`.
+
+> Une origine absente des *Redirect URLs* est **ignorée en silence** : Supabase retombe
+> sur son *Site URL*. C'est le piège classique — on corrige la variable, le lien pointe
+> toujours ailleurs.
+
+### Envoi des e-mails
+
+Les e-mails de connexion partent de Supabase, pas de l'application. Le service intégré
+est fortement limité et réservé aux tests : passez par un SMTP à vous dans
+*Project Settings → Authentication → SMTP Settings*. Avec Resend :
+hôte `smtp.resend.com`, port `465`, utilisateur `resend`, mot de passe = une clé d'API
+`re_…` en *Sending access*, expéditeur sur un domaine vérifié chez Resend. Pensez à
+relever ensuite *Authentication → Rate Limits → Rate limit for sending emails*.
+
+Les **gabarits** restent chez Supabase (*Authentication → Emails → Templates*) : le SMTP
+n'est qu'un transporteur. Ils ne sont pas traduisibles par langue — l'application est
+bilingue, ses e-mails ne le seront pas.
 
 > La clé `service_role` n'est **pas** utilisée : toutes les requêtes passent par RLS
 > avec l'identité de l'utilisateur. Ne la mettez jamais dans une variable `NEXT_PUBLIC_*`.

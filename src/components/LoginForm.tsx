@@ -11,8 +11,23 @@ export default function LoginForm({ next }: { next: string }) {
   const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle');
   const [error, setError] = useState<string | null>(null);
 
+  /**
+   * Lien de retour envoyé dans l'e-mail de connexion.
+   *
+   * L'origine du navigateur passe **avant** `NEXT_PUBLIC_SITE_URL` : le lien
+   * suit alors toujours le domaine depuis lequel on se connecte — production,
+   * préversion ou local — sans dépendre d'une variable d'environnement à tenir
+   * à jour. Une variable restée sur `localhost` envoyait sinon des liens de
+   * connexion vers localhost depuis le site en ligne.
+   *
+   * Cette origine doit figurer dans les *Redirect URLs* de Supabase : sinon
+   * Supabase l'ignore sans rien dire et retombe sur son *Site URL*.
+   */
   const redirectTo = () => {
-    const base = process.env.NEXT_PUBLIC_SITE_URL || window.location.origin;
+    const base =
+      typeof window !== 'undefined'
+        ? window.location.origin
+        : process.env.NEXT_PUBLIC_SITE_URL || '';
     return `${base}/auth/callback?next=${encodeURIComponent(next)}`;
   };
 
