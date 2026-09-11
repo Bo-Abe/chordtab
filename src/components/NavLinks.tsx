@@ -6,7 +6,7 @@ import { useT } from './I18nProvider';
 
 interface Item {
   href: string;
-  key: 'nav.songs' | 'nav.add' | 'nav.mySpace' | 'nav.moderation';
+  key: 'nav.songs' | 'nav.playlists' | 'nav.add' | 'nav.mySpace' | 'nav.moderation';
 }
 
 /**

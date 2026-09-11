@@ -44,7 +44,10 @@ export async function middleware(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const path = request.nextUrl.pathname;
-  const privatePrefixes = ['/me', '/nouveau', '/admin', '/playlists'];
+  // `/playlists` n'y figure pas : une playlist publique se lit sans compte,
+  // et une playlist privée est déjà invisible par RLS — un visiteur tombe sur
+  // un 404, pas sur une redirection qui confirmerait qu'elle existe
+  const privatePrefixes = ['/me', '/nouveau', '/admin'];
   const needsAuth = privatePrefixes.some((p) => path === p || path.startsWith(p + '/'));
 
   if (!user && needsAuth) {

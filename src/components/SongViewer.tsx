@@ -7,7 +7,8 @@ import { parseYouTubeId } from '@/lib/youtube';
 import type { Song } from '@/lib/types';
 import Sheet from './Sheet';
 import ChordDiagram from './ChordDiagram';
-import QueueBar, { type QueueNav } from './QueueBar';
+import QueueBar from './QueueBar';
+import type { QueueNav } from '@/lib/queue';
 import Metronome from './Metronome';
 import YouTubePlayer, { type PlayerHandle } from './YouTubePlayer';
 import { useT } from './I18nProvider';
@@ -70,6 +71,28 @@ export default function SongViewer({ song, queue = null, autoplay = false, child
     [parsed, transpose, capo, flat]
   );
 
+  /**
+   * Chanson sans vidéo atteinte par « suivant » : c'est le défilement qui
+   * tient lieu de lecture. Sans ça l'enchaînement s'arrêtait net sur le
+   * premier morceau dépourvu de vidéo — la moitié du catalogue.
+   */
+  useEffect(() => {
+    if (autoplay && !videoId) setScrolling(true);
+  }, [autoplay, videoId]);
+
+  /**
+   * Le défilement tourne dans une boucle d'animation dont les dépendances
+   * sont volontairement figées : passer `queue` ou `autoNext` en dépendances
+   * relancerait la boucle à chaque rendu et saccaderait le défilement. La
+   * décision d'enchaîner est donc lue au dernier moment, dans une ref.
+   */
+  const advanceRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    advanceRef.current = () => {
+      if (!videoId && autoNext && queue?.nextHref) router.push(queue.nextHref);
+    };
+  }, [videoId, autoNext, queue, router]);
+
   /* défilement automatique */
   useEffect(() => {
     if (!scrolling) return;
@@ -86,6 +109,9 @@ export default function SongViewer({ song, queue = null, autoplay = false, child
       }
       if (window.scrollY + window.innerHeight >= document.body.scrollHeight - 2) {
         setScrolling(false);
+        // bas de la partition : pour une chanson sans vidéo, c'est la fin du
+        // morceau, donc le moment d'enchaîner
+        advanceRef.current();
         return;
       }
       rafRef.current = requestAnimationFrame(step);
@@ -202,6 +228,13 @@ export default function SongViewer({ song, queue = null, autoplay = false, child
           handleRef={playerRef}
           autoplay={autoplay}
           onEnded={() => {
+            // « répéter une » l'emporte sur l'enchaînement : c'est un choix
+            // explicite, pris après coup, sur la chanson qu'on écoute
+            if (queue?.loop === 'one') {
+              playerRef.current?.seek(0);
+              playerRef.current?.play();
+              return;
+            }
             if (autoNext && queue?.nextHref) router.push(queue.nextHref);
           }}
         />

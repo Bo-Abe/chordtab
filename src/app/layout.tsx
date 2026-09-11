@@ -78,8 +78,9 @@ async function Nav({ theme }: { theme: Theme | null }) {
   const { t } = await getT();
   const isAdmin = session?.profile?.role === 'admin';
 
-  const items: { href: string; key: 'nav.songs' | 'nav.add' | 'nav.mySpace' | 'nav.moderation' }[] = [
+  const items: { href: string; key: 'nav.songs' | 'nav.playlists' | 'nav.add' | 'nav.mySpace' | 'nav.moderation' }[] = [
     { href: '/chansons', key: 'nav.songs' },
+    { href: '/playlists', key: 'nav.playlists' },
     ...(session ? [{ href: '/nouveau', key: 'nav.add' as const }] : []),
     ...(session ? [{ href: '/me', key: 'nav.mySpace' as const }] : []),
     ...(isAdmin ? [{ href: '/admin', key: 'nav.moderation' as const }] : [])

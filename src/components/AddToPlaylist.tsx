@@ -1,16 +1,24 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useEffect, useRef, useState, useTransition } from 'react';
 import { addToPlaylist, createPlaylist } from '@/app/actions/playlists';
 import { useT } from './I18nProvider';
 
 interface Props {
   songId: string;
   playlists: { id: string; name: string }[];
+  /**
+   * Titre de la chanson : il donne au bouton un nom accessible distinct.
+   * Vingt-quatre boutons « ＋ Playlist » sur une page de catalogue sont
+   * indiscernables pour un lecteur d'écran.
+   */
+  songTitle?: string;
+  /** version réduite, pour une carte ou une rangée de liste */
+  compact?: boolean;
 }
 
 /** Menu « ajouter à une playlist » avec création rapide. */
-export default function AddToPlaylist({ songId, playlists }: Props) {
+export default function AddToPlaylist({ songId, playlists, songTitle, compact = false }: Props) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const [list, setList] = useState(playlists);
@@ -18,6 +26,25 @@ export default function AddToPlaylist({ songId, playlists }: Props) {
   const [newName, setNewName] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const wrapRef = useRef<HTMLSpanElement | null>(null);
+
+  // le catalogue porte un menu par chanson : sans cette fermeture, cliquer
+  // ailleurs les laisserait tous ouverts les uns par-dessus les autres
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
 
   const add = (playlistId: string) =>
     startTransition(async () => {
@@ -39,9 +66,23 @@ export default function AddToPlaylist({ songId, playlists }: Props) {
       setAdded((a) => [...a, res.id!]);
     });
 
+  // un identifiant par chanson : plusieurs menus coexistent sur la même page
+  const fieldId = `pl-quick-${songId}`;
+  const label = songTitle
+    ? t('playlist.addTo', { title: songTitle })
+    : t('playlist.add');
+
   return (
-    <span className="menu-wrap">
-      <button className="btn" onClick={() => setOpen((o) => !o)}>{t('playlist.add')}</button>
+    <span className="menu-wrap" ref={wrapRef}>
+      <button
+        className={compact ? 'btn sm' : 'btn'}
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-label={compact ? label : undefined}
+        title={compact ? label : undefined}
+      >
+        {compact ? '＋' : t('playlist.add')}
+      </button>
       {open && (
         <div className="menu stack">
           {list.length === 0 && <span className="muted">{t('playlist.none')}</span>}
@@ -56,11 +97,11 @@ export default function AddToPlaylist({ songId, playlists }: Props) {
             </button>
           ))}
           <div className="row">
-            <label className="visually-hidden" htmlFor="pl-quick">
+            <label className="visually-hidden" htmlFor={fieldId}>
               {t('playlist.newPlaceholder')}
             </label>
             <input
-              id="pl-quick"
+              id={fieldId}
               className="input"
               placeholder={t('playlist.newPlaceholder')}
               value={newName}

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import SongCover from './SongCover';
 import Heart from './Heart';
 import LikeButton from './LikeButton';
+import AddToPlaylist from './AddToPlaylist';
 import { getT } from '@/lib/i18n-server';
 import type { MessageKey } from '@/lib/i18n';
 import type { SongWithAuthor } from '@/lib/types';
@@ -39,7 +40,8 @@ export default async function SongCard({
   tags = [],
   likes = null,
   liked = false,
-  canLike = false
+  canLike = false,
+  playlists = null
 }: {
   song: SongWithAuthor;
   showStatus?: boolean;
@@ -48,6 +50,11 @@ export default async function SongCard({
   liked?: boolean;
   /** un visiteur non connecté voit le compteur, pas le bouton */
   canLike?: boolean;
+  /**
+   * Playlists du membre : passées, la carte offre « ＋ ». `null` = la page
+   * appelante ne les a pas chargées, ou personne n'est connecté.
+   */
+  playlists?: { id: string; name: string }[] | null;
 }) {
   const { t } = await getT();
 
@@ -78,6 +85,7 @@ export default async function SongCard({
         {showStatus && song.visibility !== 'private' && (
           <span className={`badge ${song.status}`}>{t(STATUS_KEY[song.status])}</span>
         )}
+        {song.has_tab && <span className="badge tab">{t('badge.tab')}</span>}
         {song.song_key && <span className="badge">{t('badge.key', { value: song.song_key })}</span>}
         {song.capo > 0 && <span className="badge">{t('badge.capo', { value: song.capo })}</span>}
         {song.video_url && <span className="badge">{t('badge.video')}</span>}
@@ -92,7 +100,11 @@ export default async function SongCard({
           <span />
         )}
 
-        {likes != null &&
+        <span className="foot-acts">
+          {playlists && (
+            <AddToPlaylist songId={song.id} songTitle={song.title} playlists={playlists} compact />
+          )}
+          {likes != null &&
           (canLike ? (
             <LikeButton
               songId={song.id}
@@ -107,6 +119,7 @@ export default async function SongCard({
               <span className="visually-hidden"> {t('like.count', { count: likes })}</span>
             </span>
           ))}
+        </span>
       </div>
     </article>
   );

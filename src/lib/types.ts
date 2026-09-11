@@ -34,6 +34,11 @@ export type Song = {
   country: string | null;
   /** code d'une ligne de `genres`, ou null si non renseigné */
   genre: string | null;
+  /**
+   * La chanson contient-elle une tablature ? **Colonne générée** par la base
+   * depuis `content` : en lecture seule, jamais envoyée en écriture.
+   */
+  has_tab: boolean;
   /** horodatage de mise en avant par un admin ; null = pas en avant */
   featured_at: string | null;
   visibility: SongVisibility;
@@ -88,6 +93,17 @@ export type Playlist = {
   updated_at: string;
 }
 
+/** Playlist enrichie par la vue `playlists_listing`. */
+export type PlaylistListing = Playlist & {
+  owner_username: string;
+  owner_name: string;
+  items_count: number;
+  /** vidéo de la première chanson qui en porte une : sert de vignette */
+  cover_video_url: string | null;
+  first_slug: string | null;
+  first_title: string | null;
+}
+
 export type PlaylistItem = {
   playlist_id: string;
   song_id: string;
@@ -118,6 +134,8 @@ export type Database = {
           Song,
           | 'id'
           | 'slug'
+          // générée : présente en lecture, refusée en écriture par la base
+          | 'has_tab'
           | 'album'
           | 'year'
           | 'song_key'
@@ -250,10 +268,15 @@ export type Database = {
         Row: SongListing;
         Relationships: [];
       };
+      playlists_listing: {
+        Row: PlaylistListing;
+        Relationships: [];
+      };
     };
     Functions: {
       is_admin: { Args: Record<string, never>; Returns: boolean };
       song_favorite_count: { Args: { p_song_id: string }; Returns: number };
+      reorder_playlist: { Args: { p_playlist: string; p_song_ids: string[] }; Returns: undefined };
     };
     Enums: {
       song_status: SongStatus;

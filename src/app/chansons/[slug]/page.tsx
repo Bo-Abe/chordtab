@@ -12,8 +12,8 @@ import Heart from '@/components/Heart';
 import SongCover from '@/components/SongCover';
 import { resolveCover } from '@/lib/cover';
 import { absolute, breadcrumbLd, jsonLd, songLd } from '@/lib/seo';
-import type { QueueNav } from '@/components/QueueBar';
-import { loadQueue, parseQueueParam, songHref } from '@/lib/queue';
+import type { QueueNav } from '@/lib/queue';
+import { loadQueue, parseLoop, parseMix, parseQueueParam, queueNav } from '@/lib/queue';
 import { countryLabel } from '@/lib/countries';
 import type { Country, Genre, Song, SongWithAuthor } from '@/lib/types';
 
@@ -73,9 +73,11 @@ const STATUS_MESSAGE: Record<string, MessageKey | ''> = {
 export default async function SongPage({
   params,
   searchParams
-}: Params & { searchParams: Promise<{ file?: string; auto?: string }> }) {
+}: Params & {
+  searchParams: Promise<{ file?: string; auto?: string; mix?: string; loop?: string }>;
+}) {
   const { slug } = await params;
-  const { file, auto } = await searchParams;
+  const { file, auto, mix, loop } = await searchParams;
   const { locale, t } = await getT();
   const song = await fetchSong(slug);
   if (!song) notFound();
@@ -106,25 +108,30 @@ export default async function SongPage({
     liked = !!like.data;
   }
 
-  // file de lecture (playlist ou favoris) transmise par `?file=`
-  let queueNav: QueueNav | null = null;
+  // file de lecture (playlist ou favoris) transmise par `?file=`,
+  // avec ses réglages : `?mix=` pour l'ordre aléatoire, `?loop=` pour la
+  // répétition. Tout est relu de l'URL à chaque rendu, rien n'est mémorisé.
+  let nav: QueueNav | null = null;
   const ctx = parseQueueParam(file);
   if (ctx) {
     const supabase = await createClient();
-    const queue = await loadQueue(supabase, ctx, session?.user.id ?? null, t);
-    const index = queue?.items.findIndex((i) => i.slug === song.slug) ?? -1;
-    if (queue && index >= 0) {
-      const prev = index > 0 ? queue.items[index - 1] : null;
-      const next = index < queue.items.length - 1 ? queue.items[index + 1] : null;
-      queueNav = {
-        label: queue.label,
-        href: queue.href,
-        index,
-        total: queue.items.length,
-        prevHref: prev ? songHref(prev.slug, queue.param, true) : null,
-        nextHref: next ? songHref(next.slug, queue.param, true) : null
-      };
+    const play = { mix: parseMix(mix), loop: parseLoop(loop) };
+    const queue = await loadQueue(supabase, ctx, session?.user.id ?? null, t, play);
+
+    // « retirer de la file » n'a de sens que sur une playlist dont on est
+    // propriétaire : sur les favoris d'un autre, ou sans session, rien
+    let ownedSongId: string | null = null;
+    if (ctx.kind === 'playlist' && session) {
+      const { data: owned } = await supabase
+        .from('playlists')
+        .select('id')
+        .eq('id', ctx.id)
+        .eq('owner_id', session.user.id)
+        .maybeSingle();
+      if (owned) ownedSongId = song.id;
     }
+
+    if (queue) nav = queueNav(queue, song.slug, play, ownedSongId);
   }
 
   const stateKey = STATUS_MESSAGE[song.status];
@@ -247,7 +254,7 @@ export default async function SongPage({
         </div>
       )}
 
-      <SongViewer song={song as Song} queue={queueNav} autoplay={auto === '1'}>
+      <SongViewer song={song as Song} queue={nav} autoplay={auto === '1'}>
         {session ? (
           <>
             <LikeButton

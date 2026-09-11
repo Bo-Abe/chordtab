@@ -42,6 +42,7 @@ const fr = {
   /* ---- navigation ---- */
   'nav.brand': 'ChordGuiTab',
   'nav.songs': 'Chansons',
+  'nav.playlists': 'Playlists',
   'nav.add': 'Nouveau',
   'nav.mySpace': 'Mon espace',
   'nav.moderation': 'Modération',
@@ -83,10 +84,15 @@ const fr = {
   // ------------------------------------------- provenance, voix, tri
   'editor.field.country': 'Provenance',
   'editor.field.genre': 'Genre',
+  'editor.tabFound': 'Contenu au format ChordPro reconnu : la chanson compte comme transcrite.',
+  'editor.tabNone':
+    'Pas encore de transcription : il faut au moins dix accords entre crochets, comme dans « pa[G]role », ou une tablature entre {sot} et {eot}.',
 
   'filter.apply': 'Filtrer',
+  'filter.withTab': 'Avec tablature',
   'filter.allGenres': 'Tous les genres',
   'filter.allCountries': 'Toutes les provenances',
+  'filter.allAuthors': 'Tous les déposants',
   'filter.byGenre': 'Filtrer sur le genre {value}',
   'filter.byCountry': 'Filtrer sur la provenance {value}',
 
@@ -155,6 +161,7 @@ const fr = {
   'common.edit': 'Modifier',
   'common.open': 'Ouvrir',
   'common.close': 'Fermer',
+  'common.cancel': 'Annuler',
   'common.back': 'Retour',
   'common.search': 'Rechercher',
   'common.clear': 'Effacer',
@@ -178,11 +185,13 @@ const fr = {
   'status.rejected': 'À corriger',
   'badge.private': 'Privée',
   'badge.public': 'publique',
+  'badge.tab': 'tablature',
   'badge.admin': 'admin',
   'badge.key': 'Ton {value}',
   'badge.capo': 'Capo {value}',
   'badge.video': '▶ vidéo',
   'badge.featured': '★ en avant',
+  'badge.featuredName': 'Chanson en avant',
 
   /* ---- métadonnées ---- */
   'meta.description':
@@ -264,6 +273,12 @@ const fr = {
   'metro.tapHint': 'Taper le tempo : frappez la pulsation deux fois ou plus',
   'metro.beats': '{count} temps par mesure',
   'metro.unsupported': 'Ce navigateur ne sait pas synthétiser de son.',
+  'queue.removeCurrent': 'Retirer de la playlist',
+  'queue.shuffleOn': 'Lecture aléatoire',
+  'queue.shuffleOff': 'Revenir à l’ordre de la playlist',
+  'queue.loop.off': 'Répétition désactivée',
+  'queue.loop.all': 'Répéter la playlist',
+  'queue.loop.one': 'Répéter cette chanson',
   'queue.autoNext': 'Enchaîner',
   'queue.favorites': 'Favoris',
   'queue.playlistLabel': 'Playlist « {name} »',
@@ -271,6 +286,7 @@ const fr = {
 
   /* ---- playlists ---- */
   'playlist.add': '＋ Playlist',
+  'playlist.addTo': 'Ajouter « {title} » à une playlist',
   'playlist.none': "Aucune playlist pour l'instant.",
   'playlist.newPlaceholder': 'Nouvelle playlist',
   'playlist.namePlaceholder': 'Nom de la playlist',
@@ -278,6 +294,32 @@ const fr = {
   'playlist.track': '{count} morceau',
   'playlist.tracks': '{count} morceaux',
   'playlist.play': '▶ Lire la playlist',
+  'playlist.shuffle': '⤮ Aléatoire',
+  'playlist.songbook': 'Recueil imprimable',
+  'playlist.privateLabel': 'playlist privée',
+  'playlist.byOwner': 'par {name}',
+  'playlist.nowPlaying': 'chanson en cours',
+  'playlist.playNext': 'Lire ensuite',
+  'playlist.sortLabel': 'Trier',
+  'playlist.sortTitle': 'Titre',
+  'playlist.sortArtist': 'Artiste',
+  'playlist.sortAdded': 'Ajout',
+  'playlist.copyLink': 'Copier le lien',
+  'playlist.linkCopied': 'Lien copié',
+  'playlist.copyFailed': 'Copie impossible : copiez l’adresse depuis la barre du navigateur.',
+  'playlist.duplicate': 'Dupliquer',
+  'playlist.copyName': '{name} (copie)',
+  'playlist.edit': 'Modifier',
+  'playlist.description': 'Description',
+  'playlist.makePublic': 'Rendre cette playlist publique',
+  'playlist.publish': 'Publier',
+  'playlist.makePrivate': 'Rendre privée',
+  'playlist.publicHint':
+    'Une playlist publique est lisible par tout le monde, sans compte, et apparaît dans « Playlists publiques » dès qu’elle contient au moins une chanson. Vous restez seul à pouvoir la modifier.',
+  'playlist.browse': 'Playlists publiques',
+  'playlist.browseTitle': 'Playlists publiques',
+  'playlist.browseEyebrow': 'À découvrir',
+  'playlist.browseEmpty': 'Aucune playlist publique pour le moment.',
   'playlist.mine': '← Mes playlists',
   'playlist.emptyHint': 'Playlist vide. Ouvrez une chanson et utilisez « ＋ Playlist » pour l’ajouter.',
   'playlist.confirmDelete': 'Supprimer la playlist « {name} » ?',
@@ -414,8 +456,12 @@ const fr = {
   'editor.privateLabel': 'Chanson privée',
   'editor.privateHelp':
     '— visible seulement par vous et les administrateurs, sans passer par la validation. Elle reste utilisable dans vos playlists et vos favoris.',
+  // Le gabarit ne contient plus d'accords d'exemple : ils comptaient dans
+  // `songs.has_tab` et une chanson que personne n'avait encore écrite
+  // s'annonçait comme transcrite. Le même texte dans les deux langues, c'est
+  // du contenu à remplacer, pas de l'interface.
   'editor.template':
-    'Tablature & lyrics requested, please edit this song.\n\n{c: Intro}\n[G] [D] [Em] [C] ...\n\n{time: 0:12}\n{c: Verse 1}\nYour [G]lyrics he[D]re between brackets\n\n{soc: Chorus}\nCho[C]rus here[G] :)\n{eoc}\n',
+    'Tablature (chordpro format) & lyrics requested, please edit this song and update with your tab.\n',
   'editor.insertChord': '🎵 Insérer un accord',
   'editor.convert': '⇄ Convertir',
   'editor.convertHint': 'Convertir « accords au-dessus des paroles »',
@@ -488,6 +534,7 @@ const fr = {
   'err.rightsMissing': 'Déclaration de droits manquante.',
   'err.privateBeforeSubmit': 'Chanson privée : rendez-la publique avant de la soumettre.',
   'err.nameRequired': 'Nom obligatoire.',
+  'err.notFound': 'Introuvable.',
   'err.rejectReason': 'Indiquez un motif de refus.',
   'err.unpublishedNote': 'Dépubliée par la modération.',
   'err.genreLabel': 'Le libellé du genre est obligatoire.',
@@ -515,6 +562,7 @@ const en: Record<MessageKey, string> = {
   /* ---- navigation ---- */
   'nav.brand': 'ChordGuiTab',
   'nav.songs': 'Songs',
+  'nav.playlists': 'Playlists',
   'nav.add': 'New',
   'nav.mySpace': 'My space',
   'nav.moderation': 'Moderation',
@@ -556,10 +604,15 @@ const en: Record<MessageKey, string> = {
   // ------------------------------------------- country, votes, sorting
   'editor.field.country': 'Origin',
   'editor.field.genre': 'Genre',
+  'editor.tabFound': 'ChordPro content recognised: this song counts as transcribed.',
+  'editor.tabNone':
+    'Not transcribed yet: it takes at least ten bracketed chords, as in “ly[G]rics”, or a tablature between {sot} and {eot}.',
 
   'filter.apply': 'Filter',
+  'filter.withTab': 'With tablature',
   'filter.allGenres': 'All genres',
   'filter.allCountries': 'All origins',
+  'filter.allAuthors': 'All contributors',
   'filter.byGenre': 'Filter on the {value} genre',
   'filter.byCountry': 'Filter on the {value} origin',
 
@@ -628,6 +681,7 @@ const en: Record<MessageKey, string> = {
   'common.edit': 'Edit',
   'common.open': 'Open',
   'common.close': 'Close',
+  'common.cancel': 'Cancel',
   'common.back': 'Back',
   'common.search': 'Search',
   'common.clear': 'Clear',
@@ -651,11 +705,13 @@ const en: Record<MessageKey, string> = {
   'status.rejected': 'Needs changes',
   'badge.private': 'Private',
   'badge.public': 'public',
+  'badge.tab': 'tab',
   'badge.admin': 'admin',
   'badge.key': 'Key {value}',
   'badge.capo': 'Capo {value}',
   'badge.video': '▶ video',
   'badge.featured': '★ featured',
+  'badge.featuredName': 'Featured song',
 
   /* ---- metadata ---- */
   'meta.description':
@@ -737,6 +793,12 @@ const en: Record<MessageKey, string> = {
   'metro.tapHint': 'Tap the tempo: hit the beat twice or more',
   'metro.beats': '{count} beats per bar',
   'metro.unsupported': 'This browser cannot synthesise sound.',
+  'queue.removeCurrent': 'Remove from playlist',
+  'queue.shuffleOn': 'Shuffle',
+  'queue.shuffleOff': 'Back to playlist order',
+  'queue.loop.off': 'Repeat off',
+  'queue.loop.all': 'Repeat the playlist',
+  'queue.loop.one': 'Repeat this song',
   'queue.autoNext': 'Auto-play next',
   'queue.favorites': 'Favourites',
   'queue.playlistLabel': 'Playlist “{name}”',
@@ -744,6 +806,7 @@ const en: Record<MessageKey, string> = {
 
   /* ---- playlists ---- */
   'playlist.add': '＋ Playlist',
+  'playlist.addTo': 'Add “{title}” to a playlist',
   'playlist.none': 'No playlists yet.',
   'playlist.newPlaceholder': 'New playlist',
   'playlist.namePlaceholder': 'Playlist name',
@@ -751,6 +814,32 @@ const en: Record<MessageKey, string> = {
   'playlist.track': '{count} song',
   'playlist.tracks': '{count} songs',
   'playlist.play': '▶ Play the playlist',
+  'playlist.shuffle': '⤮ Shuffle',
+  'playlist.songbook': 'Printable songbook',
+  'playlist.privateLabel': 'private playlist',
+  'playlist.byOwner': 'by {name}',
+  'playlist.nowPlaying': 'now playing',
+  'playlist.playNext': 'Play next',
+  'playlist.sortLabel': 'Sort',
+  'playlist.sortTitle': 'Title',
+  'playlist.sortArtist': 'Artist',
+  'playlist.sortAdded': 'Added',
+  'playlist.copyLink': 'Copy link',
+  'playlist.linkCopied': 'Link copied',
+  'playlist.copyFailed': 'Copy failed: copy the address from the browser bar.',
+  'playlist.duplicate': 'Duplicate',
+  'playlist.copyName': '{name} (copy)',
+  'playlist.edit': 'Edit',
+  'playlist.description': 'Description',
+  'playlist.makePublic': 'Make this playlist public',
+  'playlist.publish': 'Publish',
+  'playlist.makePrivate': 'Make private',
+  'playlist.publicHint':
+    'A public playlist is readable by anyone, with no account, and shows up under “Public playlists” as soon as it holds at least one song. You remain the only one who can change it.',
+  'playlist.browse': 'Public playlists',
+  'playlist.browseTitle': 'Public playlists',
+  'playlist.browseEyebrow': 'Worth a listen',
+  'playlist.browseEmpty': 'No public playlist yet.',
   'playlist.mine': '← My playlists',
   'playlist.emptyHint': 'Empty playlist. Open a song and use “＋ Playlist” to add it.',
   'playlist.confirmDelete': 'Delete the playlist “{name}”?',
@@ -885,8 +974,12 @@ const en: Record<MessageKey, string> = {
   'editor.privateLabel': 'Private song',
   'editor.privateHelp':
     '— visible only to you and the administrators, with no review step. It still works in your playlists and favourites.',
+  // Le gabarit ne contient plus d'accords d'exemple : ils comptaient dans
+  // `songs.has_tab` et une chanson que personne n'avait encore écrite
+  // s'annonçait comme transcrite. Le même texte dans les deux langues, c'est
+  // du contenu à remplacer, pas de l'interface.
   'editor.template':
-    'Tablature & lyrics requested, please edit this song.\n\n{c: Intro}\n[G] [D] [Em] [C] ...\n\n{time: 0:12}\n{c: Verse 1}\nYour [G]lyrics he[D]re between brackets\n\n{soc: Chorus}\nCho[C]rus here[G] :)\n{eoc}\n',
+    'Tablature (chordpro format) & lyrics requested, please edit this song and update with your tab.\n',
   'editor.insertChord': '🎵 Insert a chord',
   'editor.convert': '⇄ Convert',
   'editor.convertHint': 'Convert “chords above the lyrics”',
@@ -959,6 +1052,7 @@ const en: Record<MessageKey, string> = {
   'err.rightsMissing': 'Rights declaration missing.',
   'err.privateBeforeSubmit': 'Private song: make it public before submitting it.',
   'err.nameRequired': 'A name is required.',
+  'err.notFound': 'Not found.',
   'err.rejectReason': 'Give a reason for the rejection.',
   'err.unpublishedNote': 'Unpublished by moderation.',
   'err.genreLabel': 'The genre label is required.',

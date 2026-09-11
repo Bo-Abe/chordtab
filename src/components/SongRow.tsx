@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import SongCover from './SongCover';
 import Heart from './Heart';
+import AddToPlaylist from './AddToPlaylist';
 import { getT } from '@/lib/i18n-server';
 import type { MessageKey } from '@/lib/i18n';
 import type { SongWithAuthor } from '@/lib/types';
@@ -25,6 +26,7 @@ export async function SongRowsHead() {
       <span className="eyebrow">{t('rows.capo')}</span>
       <span className="eyebrow">{t('rows.video')}</span>
       <span className="eyebrow">{t('rows.by')}</span>
+      <span />
     </div>
   );
 }
@@ -33,32 +35,38 @@ export async function SongRowsHead() {
  * Une chanson en rangée tabulaire : titre, album, ton, capo, vidéo, déposant.
  * Pendant du mode cartes (`SongCard`), pour le catalogue et les favoris.
  *
- * Les étiquettes et le compteur arrivent en badges et non en colonnes : toutes
- * les pages n'ont pas ces données sous la main, et une colonne vide
- * désalignerait l'en-tête.
+ * La rangée n'est plus un seul `<a>` : un bouton ne s'imbrique pas dans un
+ * lien. Le lien du titre couvre la rangée par un `::after` étiré
+ * (`.row-hit`), et la dernière cellule repasse au-dessus — même montage que
+ * les cartes. Cliquer la rangée ouvre la chanson, cliquer « ＋ » ajoute à une
+ * playlist.
  *
- * Contrairement aux cartes, les étiquettes ne sont **pas** cliquables ici : la
- * rangée entière est un `<a>`, on ne peut pas y imbriquer un lien. Le filtre se
+ * Les étiquettes restent de simples badges, non cliquables : le filtre se
  * fait par la barre de recherche.
  */
 export default async function SongRow({
   song,
   showStatus = false,
   tags = [],
-  likes = null
+  likes = null,
+  playlists = null
 }: {
   song: SongWithAuthor;
   showStatus?: boolean;
   tags?: SongTag[];
   likes?: number | null;
+  /** playlists du membre ; `null` = pas chargées ou personne de connecté */
+  playlists?: { id: string; name: string }[] | null;
 }) {
   const { t } = await getT();
 
   return (
-    <Link className="row-item" href={`/chansons/${song.slug}`}>
+    <div className="row-item">
       <SongCover song={song} size="thumb" />
       <span>
-        <span className="t">{song.title}</span>
+        <Link className="row-hit t" href={`/chansons/${song.slug}`}>
+          {song.title}
+        </Link>
         <span className="a" style={{ display: 'block' }}>
           {song.artist || '—'}
           {song.visibility === 'private' && (
@@ -69,10 +77,16 @@ export default async function SongRow({
               {t(STATUS_KEY[song.status])}
             </span>
           )}
+          {/* en rangée l'étoile suffit : le libellé complet coûtait 60 px dans
+              une colonne qui en manque, et il reste lu par les lecteurs d'écran */}
           {song.featured_at && (
-            <span className="badge pending" style={{ marginLeft: 8 }}>
-              {t('badge.featured')}
+            <span className="badge pending" style={{ marginLeft: 8 }} title={t('badge.featuredName')}>
+              <span aria-hidden="true">★</span>
+              <span className="visually-hidden">{t('badge.featuredName')}</span>
             </span>
+          )}
+          {song.has_tab && (
+            <span className="badge tab" style={{ marginLeft: 8 }}>{t('badge.tab')}</span>
           )}
           {tags.map((tag) => (
             <span key={tag.label} className="badge" style={{ marginLeft: 8 }}>
@@ -98,6 +112,11 @@ export default async function SongRow({
         )}
       </span>
       <span className="c">{song.author?.display_name || song.author?.username || '—'}</span>
-    </Link>
+      <span className="row-acts">
+        {playlists && (
+          <AddToPlaylist songId={song.id} songTitle={song.title} playlists={playlists} compact />
+        )}
+      </span>
+    </div>
   );
 }

@@ -10,21 +10,46 @@ Next.js 15 (App Router) + Supabase (auth, Postgres, RLS), déployable sur Vercel
 - Interface **français / anglais**, sélecteur dans la barre de navigation
 - Comptes membres (lien magique e-mail ou Google), pseudo et avatar généré
 - Dépôt de chansons **soumis à validation** d'un administrateur
-- Playlists personnelles (ordre modifiable, publiques ou privées) et favoris
+- Playlists personnelles ou publiques : glisser-déposer, lecture aléatoire,
+  répétition, « lire ensuite », duplication, recueil imprimable
 - Lecture : transposition, capo, diagrammes d'accords, défilement automatique,
   vidéo YouTube avec boucle A/B et repères de section synchronisés
 
 ## 1. Créer le projet Supabase
 
 1. <https://supabase.com> → **New project**.
-2. **SQL Editor** → exécuter les migrations **dans l'ordre** :
-   `supabase/migrations/0001_init.sql`, puis `0002_fix_guards_server_context.sql`,
-   puis `0003_profiles_media_and_visibility.sql`.
-   Elles créent les tables, les triggers de modération, les policies RLS et les
-   deux buckets Storage (`avatars`, `covers`) avec leurs règles d'accès.
-3. **Authentication → Providers** : activer *Email* (lien magique).
-   Pour Google : activer *Google*, renseigner Client ID/Secret, et ajouter
-   `https://<votre-domaine>/auth/callback` dans les URL de redirection.
+2. **SQL Editor** → exécuter les migrations **dans l'ordre**, toutes :
+
+   ```
+   0001_init.sql                        tables, triggers, RLS, buckets Storage
+   0002_fix_guards_server_context.sql   garde-fous en contexte serveur
+   0003_profiles_media_and_visibility.sql  avatars, pochettes, chansons privées
+   0004_country_featured_likes_revision.sql provenance, mise en avant, j'aime
+   0005_genre_and_defaults.sql          genre musical et valeurs par défaut
+   0006_playlist_order_and_listing.sql  ordre atomique et vue des playlists
+   0007_has_tab.sql                     colonne générée « contient une tablature »
+   0008_has_tab_chordpro.sql            has_tab = « vraiment transcrite »
+   ```
+
+   Il n'y a pas de runner : les fichiers se collent à la main dans le SQL Editor.
+   Un fichier commité n'est donc **pas** un schéma appliqué — en cas de doute,
+   interroger la base plutôt que le dépôt.
+3. **Authentication → Sign In / Providers** : activer *Email* (lien magique).
+
+   Pour Google : activer *Google* et renseigner Client ID / Client Secret obtenus
+   dans Google Cloud Console. Attention au sens de circulation, c'est l'erreur
+   classique — Google ne connaît **jamais** l'URL du site :
+
+   ```
+   navigateur → Supabase /auth/v1/authorize?provider=google
+              → Google (écran de consentement)
+              → Supabase /auth/v1/callback     ← à déclarer dans Google
+              → le site   /auth/callback       ← à déclarer dans Supabase
+   ```
+
+   Donc *Authorized redirect URIs* côté Google vaut
+   `https://<ref-projet>.supabase.co/auth/v1/callback`, et les *Redirect URLs*
+   côté Supabase valent `https://<votre-domaine>/**`.
 4. **Authentication → URL Configuration** : `Site URL` = l'URL du site,
    `Redirect URLs` = `https://<votre-domaine>/auth/callback` (+ `http://localhost:3000/auth/callback`).
 5. **Project Settings → API** : récupérer `Project URL` et la clé `anon`.
@@ -121,6 +146,7 @@ bilingue, ses e-mails ne le seront pas.
 | `favorites` | favoris, strictement privés (clé `user_id, song_id`) |
 | `playlists` | playlists, `is_public` pour le partage en lecture |
 | `playlist_items` | contenu ordonné d'une playlist |
+| `playlists_listing` | vue : playlist + propriétaire + nombre de morceaux + vignette |
 | `countries` | provenances proposées à la saisie, éditables par un admin |
 | `genres` | genres musicaux, même principe, un seul libellé non traduit |
 | `song_likes` | un « j'aime » par membre et par chanson (clé `song_id, user_id`) |
@@ -129,7 +155,11 @@ bilingue, ses e-mails ne le seront pas.
 Colonnes ajoutées par `0003` : `profiles.avatar_url`, `songs.cover_url`,
 `songs.visibility` (`public` / `private`). Par `0004` : `songs.country`,
 `songs.featured_at`. Par `0005` : `songs.genre`, plus les valeurs par défaut
-`genre = 'other'` et `country = 'thailande'`.
+`genre = 'other'` et `country = 'thailande'`. `0006` n'ajoute aucune colonne :
+la fonction `reorder_playlist` et la vue `playlists_listing`. Par `0007` :
+`songs.has_tab`, **générée** depuis `content` — en lecture seule ; `0008` en
+redéfinit l'expression (une expression générée ne se modifie pas : la colonne est
+supprimée et recréée, et la vue tombe avant elle puisqu'elle en dépend).
 
 Garde-fous appliqués **dans la base** (pas seulement dans l'UI) :
 
@@ -281,6 +311,194 @@ YOUTUBE_API_KEY=AIza...   # Google Cloud → API YouTube Data v3
 Seules des métadonnées sont importées — titre, artiste, lien vidéo. Ni accords, ni
 paroles : voir « Droits d'auteur » plus bas.
 
+### Lire une playlist
+
+Le bouton « ▶ Lire la playlist » ouvre la première chanson avec la file dans l'URL.
+Tout l'état de lecture y tient :
+
+| Paramètre | Rôle |
+|---|---|
+| `?file=playlist:<uuid>` | la file : cette playlist (ou `favoris`) |
+| `&mix=<graine>` | ordre aléatoire, reproductible à partir de la graine |
+| `&loop=all` \| `one` | répéter la playlist, ou la chanson |
+| `&auto=1` | démarrer la lecture à l'arrivée (posé par « suivant ») |
+
+Rien n'est gardé en mémoire côté client, et c'est le point important : un lien envoyé
+à quelqu'un rejoue **la même file dans le même ordre**, le retour arrière du navigateur
+ne casse pas la lecture, et la page reste rendue par le serveur.
+
+C'est aussi pourquoi l'aléatoire est une **permutation déterministe** tirée d'une graine
+(`shuffled()`, mulberry32) et non un tirage à chaque affichage : sans graine, « suivant »
+ne saurait pas ce qui a déjà été joué.
+
+`loop=one` ne change pas la navigation — répéter est le travail du lecteur, pas celui
+des liens, sinon « suivant » deviendrait un bouton qui ne fait rien.
+
+### Enchaîner sans vidéo
+
+L'enchaînement s'appuyait sur la fin de la vidéo YouTube. Une chanson sans vidéo
+s'ouvrait donc et restait là, ce qui coupait la lecture au premier morceau dépourvu de
+vidéo — la moitié du catalogue. Désormais, arrivée par « suivant » (`auto=1`), une
+chanson sans vidéo **lance le défilement automatique**, et le bas de la partition
+déclenche le morceau suivant.
+
+La boucle de défilement garde volontairement des dépendances figées : passer `queue` ou
+« enchaîner » en dépendances de l'effet relancerait la boucle à chaque rendu et
+saccaderait le défilement. La décision d'enchaîner est donc lue au dernier moment, dans
+une ref.
+
+### Manipuler la file en cours de lecture
+
+La barre de lecture porte l'aléatoire, la répétition, « enchaîner » et **« retirer de la
+playlist »** — qui retire la chanson écoutée et passe aussitôt à la suivante.
+
+Le lien de retour vers la playlist emporte `?en=<slug>`. La page marque alors la ligne
+jouée d'un ▶ et offre **« lire ensuite »** sur les autres : la chanson choisie vient se
+placer juste après celle en cours.
+
+Seul « enchaîner » est une préférence locale (`localStorage`) : elle décrit
+l'utilisateur, pas la file. Tout le reste vit dans l'URL.
+
+### Ordre des morceaux
+
+Glisser-déposer, doublé de boutons ↑ ↓. Les deux à dessein : une liste qui ne se
+réordonne qu'à la souris est inutilisable au clavier et avec un lecteur d'écran.
+
+Les deux chemins appellent le même `reorder_playlist(playlist, song_ids[])`, qui reçoit
+**l'ordre complet** et écrit toutes les positions en une seule instruction. La version
+précédente échangeait deux lignes par deux `update` successifs : un échec entre les deux
+laissait deux morceaux à la même position, donc un ordre de lecture indéterminé.
+
+Le tri (titre, artiste, date d'ajout) s'applique **une fois** et produit un ordre ensuite
+modifiable à la main — ce n'est pas un tri d'affichage.
+
+> Pas de dédoublonnage : la clé primaire `(playlist_id, song_id)` interdit déjà qu'une
+> chanson figure deux fois dans la même playlist.
+
+### Partager, copier, découvrir
+
+- **Copier le lien** : construit depuis `window.location`, jamais depuis
+  `NEXT_PUBLIC_SITE_URL` — une préversion doit partager son propre domaine.
+- **Dupliquer** : fonctionne aussi sur la playlist publique de quelqu'un d'autre. La
+  lecture est autorisée par RLS, l'écriture crée une playlist dont on est propriétaire.
+  La copie part **privée** : republier ce qu'on vient de copier doit être un geste
+  explicite.
+- **/playlists** liste les playlists publiques non vides, une requête sur
+  `playlists_listing` qui porte déjà le compte et la vignette.
+
+`/playlists` n'est plus dans les préfixes protégés du middleware : une playlist publique
+se lit sans compte, et une playlist privée est déjà invisible par RLS — un visiteur
+tombe sur un 404, pas sur une redirection qui confirmerait son existence.
+
+### Vignette
+
+La pochette d'une playlist est celle de sa **première chanson qui en porte une** — pas
+forcément la première tout court. Une playlist ne mérite pas une image générique parce
+que son morceau d'ouverture n'a pas de vidéo.
+
+### Recueil imprimable
+
+`/playlists/<id>/recueil` enchaîne toutes les partitions, une par page à l'impression,
+avec un sommaire à l'écran.
+
+Aucune barre d'outils, aucune transposition : ce qui est imprimé est ce qui est écrit.
+Tonalité, capo et taille de texte sont des conforts d'écran ; les figer dans un PDF
+produirait des partitions fausses pour tous ceux à qui on le passe.
+
+### « Cette chanson est-elle vraiment transcrite ? »
+
+`songs.has_tab` n'est **pas** une case à cocher, c'est une **colonne générée**
+(`0008_has_tab_chordpro.sql`). Une case se coche, puis le contenu est réécrit, et le
+catalogue continue d'annoncer une transcription disparue. Ici la base recalcule la
+valeur à chaque écriture du contenu, quel que soit le chemin d'entrée : éditeur, import
+YouTube en lot, requête directe.
+
+Deux formes comptent :
+
+- du **ChordPro** — au moins **dix** accords entre crochets ;
+- un bloc de tablature explicite, `{sot}` / `{start_of_tab}`.
+
+**Compter plutôt que détecter**, parce que le gabarit posé sur une chanson vide
+contenait lui aussi des accords d'exemple. Chercher la simple présence de crochets
+aurait annoncé comme transcrites toutes les chansons que personne n'avait encore
+écrites.
+
+Le seuil de dix vient d'une mesure du catalogue, pas d'une intuition :
+
+| Accords `[X]` | Longueur | Contenu |
+|---|---|---|
+| 0 | 2–22 car. | coquilles vides |
+| 4 | 28–39 car. | reste d'un vieux gabarit |
+| **8** | 157–195 car. | ancien gabarit « requested », mot pour mot |
+| 10 → 120 | 664–4404 car. | vraies transcriptions |
+
+L'ancien gabarit apportait exactement huit accords ; la plus courte transcription
+réelle en comptait dix. Le seuil tombe dans l'intervalle, et il reste bas : une chanson
+réellement écrite dépasse dix accords sans effort, même avec trois accords répétés.
+Sur les 29 chansons du catalogue, la règle en retient 17 — les douze autres sont
+exactement les coquilles et les gabarits.
+
+> Une première version (`0007`) cherchait une tablature à six cordes, `e|---3--`.
+> Mauvaise question : ce catalogue est écrit en ChordPro et n'en contenait aucune. Le
+> champ répondait « non » partout, y compris sur des partitions complètes.
+
+Le catalogue porte le filtre `?tab=1` (« avec tablature »), servi par un index partiel :
+on cherche les chansons **transcrites**, jamais l'inverse.
+
+Le gabarit d'une chanson neuve ne contient donc plus d'accords du tout, seulement la
+phrase qui demande la contribution. C'est ce qui rend l'état lisible : zéro accord, donc
+zéro ambiguïté sur le fait que personne n'a encore écrit la chanson.
+
+### Badges : une pastille ne se coupe pas
+
+`.badge` est `white-space: nowrap`. Sans cela, `★ en avant` se cassait sur son espace
+dans la colonne titre du mode liste — l'étoile sur une ligne, le mot sur la suivante,
+et la rangée passait de 70 à 90 px. `Ton G`, `Capo 2` et `▶ vidéo` avaient le même
+défaut latent. Un badge se déplace en entier ou pas du tout.
+
+En **rangée**, la mise en avant se réduit à l'étoile seule : le libellé complet coûtait
+60 px dans une colonne qui en manque. Le texte reste lu par les lecteurs d'écran, dans
+un `.visually-hidden` qui porte `badge.featuredName` — un libellé **sans** étoile, sinon
+l'énoncé devenait « ★ ★ en avant ». Les cartes gardent le libellé complet : la place y
+est.
+
+Il reste des rangées à deux lignes, mais par le contenu et non par une pastille coupée :
+un nom d'interprète long suivi de quatre badges ne tient pas dans 285 px, et les badges
+passent alors à la ligne **entiers**. Sur 29 chansons, 4 rangées dépassent 70 px, dont
+une parce que son titre est long.
+
+### Filtrer par déposant
+
+`?auteur=<username>` — un menu déroulant à côté des autres filtres. La valeur est
+validée contre `^[a-z0-9][a-z0-9-]{0,38}$` avant d'atteindre la requête ; hors format,
+le filtre est ignoré plutôt que refusé.
+
+La liste des déposants est dressée en parcourant au plus **mille** chansons publiques
+et en dédoublonnant côté serveur. PostgREST ne sait pas faire de `select distinct`, et
+créer une vue pour ça imposerait une migration de plus. Une seule colonne sur mille
+lignes reste bon marché — et un menu déroulant n'a de sens que tant qu'il est court :
+au-delà, il faudra une recherche, pas une liste.
+
+### Ajouter à une playlist depuis une liste
+
+Le bouton « ＋ » est sur chaque carte et chaque rangée du catalogue et des favoris —
+plus seulement sur la page d'une chanson.
+
+Trois conséquences techniques :
+
+- Les playlists du membre sont chargées **une fois par page**, pas une fois par chanson,
+  et passées à chaque carte.
+- La rangée n'est plus un seul `<a>` : un bouton ne s'imbrique pas dans un lien. Le lien
+  du titre étire un `::after` sur toute la rangée (`.row-hit`) et la cellule d'actions
+  repasse au-dessus — le même montage que les cartes avait imposé pour « j'aime ».
+- Chaque menu porte un identifiant de champ dérivé de la chanson
+  (`pl-quick-<songId>`) et un nom accessible qui la nomme. Vingt-quatre boutons
+  « ＋ Playlist » identiques sur une page sont indiscernables au lecteur d'écran, et
+  vingt-quatre fois le même `id` est une erreur HTML.
+
+Un clic ailleurs, ou la touche Échap, referme le menu : sinon vingt-quatre menus
+s'empileraient les uns sur les autres.
+
 ## Provenance, mise en avant, voix et tri
 
 ### Provenance (« pays »)
@@ -390,7 +608,8 @@ compris « non renseigné », qu'il ne faut pas écraser en silence.
 
 ### Filtrer
 
-`?genre=<code>` et `?pays=<code>` se combinent à la recherche et au tri. Les deux
+`?genre=<code>`, `?pays=<code>`, `?auteur=<username>` et `?tab=1` se combinent à la
+recherche et au tri. Les deux
 listes sont dans le même formulaire GET que la recherche, à côté de la barre : tout
 part ensemble, sans JavaScript.
 
@@ -404,12 +623,24 @@ la requête.
 
 ### Gabarit d'une nouvelle chanson
 
-Le contenu de départ d'une chanson vide est le même dans les deux langues : c'est du
-contenu à réécrire, pas de l'interface. Il demande explicitement une contribution
-(« Tablature & lyrics requested, please edit this song. ») et montre au passage les
-quatre notations utiles — `{c:}`, `{time:}`, `{soc}/{eoc}` et les accords entre
-crochets. Les accolades traversent la traduction intactes : `translator()` ne remplace
-que les variables qu'on lui passe, il ne balaie pas la chaîne.
+Une seule phrase, la même dans les deux langues :
+
+```
+Tablature (chordpro format) & lyrics requested, please edit this song and update with your tab.
+```
+
+Même dans les deux langues parce que c'est du contenu à réécrire, pas de l'interface :
+le gabarit s'adresse au prochain contributeur, qui va tout remplacer.
+
+La version précédente montrait aussi les quatre notations utiles — `{c:}`, `{time:}`,
+`{soc}/{eoc}` et des accords d'exemple. Ces accords d'exemple comptaient dans
+`songs.has_tab`, et une chanson que personne n'avait encore écrite s'annonçait donc
+comme transcrite. Le gabarit ne contient plus un seul accord ; les notations sont
+expliquées dans le panneau d'aide de l'éditeur, où elles ne polluent rien.
+
+Les accolades traversent la traduction intactes : `translator()` ne remplace que les
+variables qu'on lui passe, il ne balaie pas la chaîne. C'est ce qui permet d'écrire
+`{sot}` et `{eot}` dans un message d'aide sans qu'ils soient pris pour des variables.
 
 ## Thèmes
 
@@ -617,6 +848,7 @@ src/middleware.ts        rafraîchissement de session + pages protégées
 src/app/actions/         Server Actions : chansons, favoris, playlists, modération
 src/app/chansons/        liste, page de lecture, édition
 src/app/me/              mes chansons, favoris, playlists
+src/app/playlists/       playlists publiques, détail, recueil imprimable
 src/app/admin/           file de modération
 src/app/admin/import/    import en lot d'une playlist YouTube (admin)
 src/app/admin/pays/      liste des provenances (admin)
@@ -637,6 +869,9 @@ src/components/Heart.tsx         cœur décoratif du « j'aime »
 src/components/CountryManager.tsx  édition des provenances
 src/components/GenreManager.tsx    édition des genres
 src/components/YouTubeImport.tsx analyse, relecture et import d'une playlist
+src/components/PlaylistItems.tsx  ordre, retrait, « lire ensuite »
+src/components/PlaylistActions.tsx partage, duplication, description
+src/components/QueueBar.tsx       file de lecture : aléatoire, répétition
 src/lib/seo.ts           URL absolues et données structurées JSON-LD
 src/app/robots.ts        robots.txt généré
 supabase/migrations/     schéma SQL + RLS

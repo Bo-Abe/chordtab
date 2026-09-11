@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { parse, normalize, plainToChordPro } from '@/lib/chordpro';
+import { parse, normalize, plainToChordPro, hasTab } from '@/lib/chordpro';
 import { saveSong, type SongInput } from '@/app/actions/songs';
 import { countryLabel } from '@/lib/countries';
 import { DEFAULT_COUNTRY, DEFAULT_GENRE } from '@/lib/genres';
@@ -53,6 +53,9 @@ export default function SongEditor({
   const [pending, startTransition] = useTransition();
 
   const parsed = useMemo(() => parse(normalize(content)), [content]);
+  // simple retour d'information : la valeur qui compte est la colonne
+  // générée `songs.has_tab`, calculée par la base avec la même règle
+  const tab = useMemo(() => hasTab(content), [content]);
 
   const insert = (txt: string) => {
     const ta = textRef.current;
@@ -258,6 +261,10 @@ export default function SongEditor({
           <Sheet song={parsed} options={{ capo }} />
         </div>
       </div>
+
+      <p className="muted" style={{ marginTop: 6, fontSize: 13 }} role="status">
+        {tab ? `✓ ${t('editor.tabFound')}` : t('editor.tabNone')}
+      </p>
 
       <label className="check" hidden={visibility === 'private'}>
         <input type="checkbox" checked={rights} onChange={(e) => setRights(e.target.checked)} />

@@ -130,6 +130,46 @@ export function normalize(text: string): string {
 
 /* ------------------------------ analyse ------------------------------ */
 
+/**
+ * Nombre minimal d'accords entre crochets pour qu'un contenu compte comme
+ * une transcription.
+ *
+ * Le chiffre vient d'une mesure du catalogue, pas d'une intuition : le
+ * gabarit « Tablature & lyrics requested » qui remplissait les chansons non
+ * transcrites en apportait exactement **8** (`[G] [D] [Em] [C]` puis quatre
+ * accords dans les deux lignes d'exemple), et la plus courte transcription
+ * réelle en comptait **10**. Les coquilles vides en avaient 0 ou 4.
+ *
+ * Le seuil sépare donc une demande d'une vraie partition. Il est bas : une
+ * chanson réellement transcrite dépasse 10 accords sans effort, même avec
+ * trois accords différents répétés.
+ */
+export const CHORDPRO_MIN = 10;
+
+/**
+ * La chanson est-elle vraiment transcrite ?
+ *
+ * Deux formes acceptées :
+ *   · du ChordPro — au moins {@link CHORDPRO_MIN} accords entre crochets ;
+ *   · un bloc de tablature explicite, `{sot}` / `{start_of_tab}`.
+ *
+ * Compter plutôt que détecter est ce qui distingue une partition d'une
+ * demande : le gabarit posé sur une chanson vide contient lui aussi des
+ * accords d'exemple. Une simple présence de crochets aurait donc annoncé
+ * comme transcrites toutes les chansons que personne n'a encore écrites.
+ *
+ * Cette fonction sert à *montrer* l'état à l'auteur pendant la saisie. La
+ * valeur qui compte est la colonne générée `songs.has_tab`, calculée par la
+ * base avec la même règle (`0008_has_tab_chordpro.sql`). Les deux doivent
+ * rester identiques : les faire diverger ferait mentir le filtre du
+ * catalogue.
+ */
+export function hasTab(text: string): boolean {
+  const src = String(text ?? '');
+  if (/\{\s*(?:sot|start_of_tab)\s*\}/i.test(src)) return true;
+  return (src.match(/\[[A-G][^\]]{0,9}\]/g) ?? []).length >= CHORDPRO_MIN;
+}
+
 export function parse(text: string): ParsedSong {
   const meta: SongMeta = {};
   const items: Item[] = [];

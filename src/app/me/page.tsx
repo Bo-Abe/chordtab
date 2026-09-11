@@ -171,10 +171,18 @@ async function MyFavorites(supabase: SupabaseClient, userId: string, t: Translat
 
   if (!songs.length) return <p className="muted">{t('me.noFavorites')}</p>;
 
+  // les playlists du membre, pour le bouton « ＋ » de chaque favori
+  const { data: pl } = await supabase
+    .from('playlists')
+    .select('id, name')
+    .eq('owner_id', userId)
+    .order('updated_at', { ascending: false });
+  const playlists = pl ?? [];
+
   return (
     <>
       <div className="row" style={{ marginBottom: 16 }}>
-        <Link className="btn primary" href={songHref(songs[0].slug, 'favoris')}>
+        <Link className="btn primary" href={songHref(songs[0].slug, { param: 'favoris' })}>
           {t('me.playFavorites')}
         </Link>
       </div>
@@ -182,13 +190,13 @@ async function MyFavorites(supabase: SupabaseClient, userId: string, t: Translat
         <div className="rows">
           <SongRowsHead />
           {songs.map((s) => (
-            <SongRow key={s.id} song={s} />
+            <SongRow key={s.id} song={s} playlists={playlists} />
           ))}
         </div>
       ) : (
         <div className="grid">
           {songs.map((s) => (
-            <SongCard key={s.id} song={s} />
+            <SongCard key={s.id} song={s} playlists={playlists} />
           ))}
         </div>
       )}
