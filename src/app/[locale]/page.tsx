@@ -8,6 +8,7 @@ import SongCard from '@/components/SongCard';
 import SongRow, { SongRowsHead } from '@/components/SongRow';
 import SongCover from '@/components/SongCover';
 import ViewToggle from '@/components/ViewToggle';
+import HeroBanner from '@/components/HeroBanner';
 import type { SongWithAuthor } from '@/lib/types';
 
 // La langue et le thème viennent de cookies : le rendu est dynamique.
@@ -71,6 +72,10 @@ export default async function HomePage() {
             <Link className="btn" href="/nouveau">{t('home.add')}</Link>
           </div>
         </div>
+        {/* troisième enfant de la grille : il occupe les deux colonnes, et sur
+            mobile un `order` le remonte juste sous le titre — sinon il se
+            retrouvait après toute l'accroche, hors de l'écran */}
+        <HeroBanner />
       </section>
 
       {!featured ? (

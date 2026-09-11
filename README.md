@@ -919,6 +919,42 @@ Les accolades traversent la traduction intactes : `translator()` ne remplace que
 variables qu'on lui passe, il ne balaie pas la chaîne. C'est ce qui permet d'écrire
 `{sot}` et `{eot}` dans un message d'aide sans qu'ils soient pris pour des variables.
 
+## Bandeau de l'accueil
+
+Sous le titre, une photo par langue : `src/assets/hero-fr.jpg` et `hero-en.jpg`, le
+titre étant incrusté dans l'image. Rendu par `HeroBanner.tsx`.
+
+**Dans `src/assets`, pas dans `public`.** Importés, les fichiers passent par
+`next/image`, qui ré-encode et sert la bonne taille : l'original de 981 ko part en
+**164 ko** à définition égale (1408 × 768), et en 828 px sur un téléphone. Dans
+`public`, le fichier d'origine serait servi tel quel à tout le monde.
+
+Trois attributs qui ne sont pas décoratifs :
+
+- `priority` — le bandeau est la première chose visible ; sans lui l'image est
+  chargée paresseusement et arrive après le reste.
+- `placeholder="blur"` — une version floue de quelques octets, incrustée dans le
+  HTML, tient la place pendant le chargement : la page ne saute pas.
+- `sizes` — dit au navigateur la largeur réellement occupée. Sans cette indication
+  il suppose la pleine largeur de la fenêtre et télécharge trop grand.
+
+**L'alternative textuelle reprend le titre incrusté.** Un texte dessiné dans une image
+n'existe ni pour un moteur de recherche, ni pour une synthèse vocale : c'est le prix
+d'un titre dans la photo, et `home.bannerAlt` le paie.
+
+**Le bandeau vit dans la grille du bandeau-titre**, en troisième enfant occupant les
+deux colonnes. Il aurait été plus simple de le poser après la section, mais en colonne
+unique l'ordre du DOM le renvoyait alors derrière les quatre paragraphes de l'accroche
+et les boutons — hors de l'écran, sur un téléphone. Un `order` le remonte sous le
+titre.
+
+Deux limites connues :
+
+- **La source fait 1408 px de large.** Le bandeau en occupe jusqu'à 1100 : sur un
+  écran à deux pixels par point, il en faudrait ~2200 pour rester parfaitement net.
+- **Deux titres cohabitent** : le `h1` de la page et celui peint dans l'image. Seul
+  le premier compte pour un moteur de recherche, mais l'œil en voit deux.
+
 ## Thèmes
 
 Deux thèmes, sombre et clair — c'est tout ce que l'interface propose. Le choix vit
@@ -1145,6 +1181,8 @@ src/components/ViewToggle.tsx    bascule rangées / cartes
 src/components/SongRow.tsx       une chanson en rangée tabulaire
 src/components/NavLinks.tsx      liens de navigation avec état actif
 src/components/BrandMark.tsx     marque : manche dessiné + nom
+src/components/HeroBanner.tsx    bandeau de l'accueil, une photo par langue
+src/assets/              images importées, servies par next/image
 src/components/SiteFooter.tsx    pied de page
 src/components/Analytics.tsx     GA4 facultatif (NEXT_PUBLIC_GA_ID)
 src/components/Metronome.tsx     métronome Web Audio, tempo tapé, temps par mesure

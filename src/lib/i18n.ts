@@ -211,6 +211,8 @@ const fr = {
    * gabarit, là où il se voit.
    */
   'home.hook': 'Jouez. Chantez. Amusez-vous.',
+  'home.bannerAlt':
+    'Deux musiciens sur la scène d’un club, devant un public : une chanteuse joue de la guitare électrique et chante au micro, un guitariste l’accompagne. Sur l’image : « Une soirée inoubliable ».',
   'home.intro':
     "Tout ce qu’il vous faut pour jouer vos chansons préférées à la guitare, au même endroit : transposez les accords, utilisez un capo, affichez les diagrammes d’accords et laissez défiler la chanson automatiquement.",
   'home.intro2':
@@ -787,8 +789,10 @@ const en: Record<MessageKey, string> = {
   'meta.tagline': 'Lyrics, chords and tabs',
 
   /* ---- home ---- */
-  'home.title': 'I play the guitar',
+  'home.title': 'BORN TO RIFF',
   'home.hook': 'Play. Sing. Have fun.',
+  'home.bannerAlt':
+    'A singer plays an electric guitar and sings into a microphone on a club stage, facing the crowd. The image reads: “An unforgettable evening”.',
   'home.intro':
     'Everything you need to play your favourite songs on the guitar, all in one place: transpose the chords, use a capo, show the chord diagrams and let the song scroll on its own.',
   'home.intro2':

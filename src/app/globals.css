@@ -704,9 +704,10 @@ h2.eyebrow, h3.eyebrow { margin-top: 0; }
 /* ---- accueil ---- */
 .masthead {
   display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
-  /* aligné en haut : l'accroche fait quatre paragraphes, un alignement bas
-     laisserait le titre seul au fond d'une colonne bien plus courte */
-  gap: 56px; align-items: start;
+  /* aligné en bas : le titre se cale sur les boutons d'appel à l'action, et
+     le bandeau en pleine largeur porte désormais le poids visuel que
+     l'ancienne illustration mettait dans cette colonne */
+  column-gap: 56px; row-gap: 26px; align-items: end;
   padding: 16px 0 40px; border-bottom: 1px solid var(--line);
 }
 .masthead h1 { font-size: 56px; line-height: 1.02; letter-spacing: -0.015em; margin: 14px 0 0; text-wrap: balance; }
@@ -720,6 +721,11 @@ h2.eyebrow, h3.eyebrow { margin-top: 0; }
 @media (max-width: 860px) {
   .masthead { grid-template-columns: 1fr; gap: 26px; }
   .masthead h1 { font-size: 40px; }
+  /* en colonne unique, l'ordre du DOM mettrait le bandeau après les quatre
+     paragraphes et les boutons : hors de l'écran. On le remonte sous le titre */
+  .masthead > :first-child { order: 1; }
+  .masthead > .hero-banner { order: 2; }
+  .masthead > :nth-child(2) { order: 3; }
 }
 
 .home-body {
