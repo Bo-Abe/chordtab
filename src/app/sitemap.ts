@@ -33,6 +33,12 @@ function localised(
  * `status` / `is_public` écrits en clair sont une seconde barrière, et surtout
  * une déclaration d'intention lisible.
  *
+ * **Les pages membres n'y figurent pas.** Elles restent lisibles et indexables
+ * par un moteur qui les trouve en suivant un lien ; on ne va simplement pas
+ * lui livrer la liste des comptes. Un plan du site est un fichier public :
+ * l'y mettre revient à publier l'annuaire des membres, et ces pages n'ont
+ * aucune valeur de recherche propre.
+ *
  * Chaque page apparaît une fois par langue. C'est le fond de l'affaire : tant
  * que la langue vivait dans un cookie, il n'y avait qu'une URL par page et la
  * version anglaise n'existait pour personne.
@@ -46,7 +52,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const supabase = await createClient();
   const now = new Date();
 
-  const [{ data: songs }, { data: members }, { data: playlists }] = await Promise.all([
+  const [{ data: songs }, { data: playlists }] = await Promise.all([
     supabase
       .from('songs')
       .select('slug, updated_at')
@@ -54,7 +60,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .eq('visibility', 'public')
       .order('published_at', { ascending: false })
       .limit(5000),
-    supabase.from('profiles').select('username, created_at').limit(2000),
     // une playlist publique mais vide n'a rien à montrer : hors du plan
     supabase
       .from('playlists_listing')
@@ -86,13 +91,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         lastModified: new Date(p.updated_at),
         changeFrequency: 'weekly',
         priority: 0.4
-      })
-    ),
-    ...(members ?? []).flatMap((m) =>
-      localised(`/membres/${m.username}`, {
-        lastModified: new Date(m.created_at),
-        changeFrequency: 'monthly',
-        priority: 0.3
       })
     )
   ];

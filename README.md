@@ -257,11 +257,15 @@ Ce qui reste à faire pour une déclaration de conformité :
   sitemap déclaré. Les chansons non publiées ne sont **pas** listées en `Disallow` —
   leur `noindex` suffit, et les bloquer nommément révélerait leur existence.
 - **`sitemap.xml`** : accueil, catalogue, annuaire des playlists, mentions légales,
-  chansons publiées et publiques, playlists publiques non vides, pages membres.
-  Tout passe par le client Supabase du visiteur, donc par RLS : un brouillon ou une
-  playlist privée ne peut pas s'y glisser. Les filtres `status` / `is_public` écrits
-  en clair sont une seconde barrière, et une déclaration d'intention lisible. Une
-  playlist publique mais **vide** est exclue — elle n'a rien à montrer.
+  chansons publiées et publiques, playlists publiques non vides. Tout passe par le
+  client Supabase du visiteur, donc par RLS : un brouillon ou une playlist privée ne
+  peut pas s'y glisser. Les filtres `status` / `is_public` écrits en clair sont une
+  seconde barrière, et une déclaration d'intention lisible. Une playlist publique
+  mais **vide** est exclue — elle n'a rien à montrer.
+- **Les pages membres n'y sont pas.** Elles restent lisibles, et indexables par un
+  moteur qui les trouve en suivant un lien ; on ne lui livre simplement pas la liste
+  des comptes. Un plan du site est un fichier public : l'y mettre revient à publier
+  l'annuaire des membres, et ces pages n'ont pas de valeur de recherche propre.
 - **Open Graph et Twitter Card** partout, avec l'image de la chanson en 1200×630.
 - `lang` suit la langue choisie, un seul `h1` par page, lien d'évitement clavier.
 
