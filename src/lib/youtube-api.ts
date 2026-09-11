@@ -7,7 +7,7 @@
  * Server Component ou une Server Action.
  */
 
-import { parseYouTubePlaylistId } from './youtube';
+import { parseYouTubeId, parseYouTubePlaylistId } from './youtube';
 
 const API = 'https://www.googleapis.com/youtube/v3';
 
@@ -38,6 +38,8 @@ export interface YouTubePlaylist {
 export type YouTubeError =
   | 'notConfigured'
   | 'badPlaylist'
+  /** ni playlist ni vidéo reconnaissable dans ce qui a été collé */
+  | 'badLink'
   | 'notFound'
   | 'quota'
   | 'forbidden'
@@ -45,6 +47,26 @@ export type YouTubeError =
 
 export type YouTubeFetch =
   | { ok: true; playlist: YouTubePlaylist }
+  | { ok: false; reason: YouTubeError };
+
+export type YouTubeVideoFetch =
+  | { ok: true; video: YouTubeVideo }
+  | { ok: false; reason: YouTubeError };
+
+/**
+ * Ce qu'un lien collé a donné : une playlist entière, ou une seule vidéo.
+ * Les deux cas descendent dans le même écran de relecture, donc la même forme.
+ */
+export interface ImportSource {
+  kind: 'playlist' | 'video';
+  /** nom de la playlist ; chaîne vide pour une vidéo seule */
+  name: string;
+  videos: YouTubeVideo[];
+  truncated: boolean;
+}
+
+export type SourceFetch =
+  | { ok: true; source: ImportSource }
   | { ok: false; reason: YouTubeError };
 
 /** Clé d'API si elle est présente et plausible, sinon null. */
@@ -157,6 +179,85 @@ export async function fetchPlaylist(input: string): Promise<YouTubeFetch> {
     console.error('[youtube] échec réseau %o', reason);
     return { ok: false, reason: 'api' };
   }
+}
+
+/**
+ * Charge une seule vidéo. Un coût d'un point de quota, contre deux appels
+ * minimum pour une playlist : l'admin qui n'a qu'une chanson à ajouter n'a pas
+ * à fabriquer une playlist pour y arriver.
+ *
+ * Une vidéo privée ou supprimée est traitée comme introuvable : son snippet
+ * n'existe pas pour une simple clé d'API, et distinguer les deux cas
+ * n'apporterait rien à l'écran d'import.
+ */
+export async function fetchVideo(input: string): Promise<YouTubeVideoFetch> {
+  const key = youtubeApiKey();
+  if (!key) return { ok: false, reason: 'notConfigured' };
+
+  const id = parseYouTubeId(input);
+  if (!id) return { ok: false, reason: 'badLink' };
+
+  try {
+    const body = (await get('videos', { part: 'snippet,status', id, key, maxResults: '1' })) as {
+      items?: {
+        snippet?: { title?: string; channelTitle?: string };
+        status?: { privacyStatus?: string };
+      }[];
+    };
+    const item = body.items?.[0];
+    // l'API répond 200 avec `items: []` pour un identifiant inconnu
+    if (!item) return { ok: false, reason: 'notFound' };
+    if (item.status?.privacyStatus === 'private') return { ok: false, reason: 'notFound' };
+
+    return {
+      ok: true,
+      video: {
+        videoId: id,
+        rawTitle: item.snippet?.title ?? '',
+        // sur l'endpoint `videos` la chaîne s'appelle `channelTitle`, pas
+        // `videoOwnerChannelTitle` comme dans `playlistItems`
+        channel: item.snippet?.channelTitle ?? ''
+      }
+    };
+  } catch (reason) {
+    if (typeof reason === 'string') return { ok: false, reason: reason as YouTubeError };
+    console.error('[youtube] échec réseau %o', reason);
+    return { ok: false, reason: 'api' };
+  }
+}
+
+/**
+ * Résout un lien collé, playlist ou vidéo, sans que l'admin ait à le dire.
+ *
+ * Une page « watch » ouverte depuis une playlist porte les deux paramètres
+ * (`?v=…&list=…`) : la playlist gagne, c'est ce que l'admin avait sous les yeux
+ * quand il a copié l'adresse. Pour n'importer que la vidéo dans ce cas, il
+ * suffit de coller `https://youtu.be/<id>`, ou l'identifiant seul.
+ *
+ * Effet de bord utile : une adresse de radio automatique (`&list=RD…`) est
+ * refusée côté playlist, donc retombe sur la vidéo — qui, elle, s'importe.
+ */
+export async function fetchImportSource(input: string): Promise<SourceFetch> {
+  if (parseYouTubePlaylistId(input)) {
+    const res = await fetchPlaylist(input);
+    if (!res.ok) return res;
+    return {
+      ok: true,
+      source: {
+        kind: 'playlist',
+        name: res.playlist.name,
+        videos: res.playlist.videos,
+        truncated: res.playlist.truncated
+      }
+    };
+  }
+
+  const res = await fetchVideo(input);
+  if (!res.ok) return res;
+  return {
+    ok: true,
+    source: { kind: 'video', name: '', videos: [res.video], truncated: false }
+  };
 }
 
 // ------------------------------------------------------------ nettoyage titre

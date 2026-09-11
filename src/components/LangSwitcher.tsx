@@ -1,8 +1,9 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useTransition } from 'react';
 import { LOCALE_COOKIE, LOCALE_LABEL, type Locale } from '@/lib/i18n';
+import { switchLocalePath } from '@/lib/locale-path';
 import { useI18n } from './I18nProvider';
 
 const ONE_YEAR = 60 * 60 * 24 * 365;
@@ -39,14 +40,24 @@ function FlagGB() {
 const FLAG: Record<Locale, () => React.ReactElement> = { fr: FlagFR, en: FlagGB };
 
 /**
- * Bascule de langue, un drapeau par langue. Le choix vit dans un cookie lu
- * côté serveur, donc le rendu repart traduit après `router.refresh()`.
+ * Bascule de langue, un drapeau par langue.
+ *
+ * La langue vivant dans l'URL, changer de langue est une **navigation** : on
+ * va à la même page sous l'autre préfixe, requête et paramètres conservés.
+ * Rafraîchir sur place, comme avant, laisserait le visiteur sur une adresse
+ * qui annonce une langue et en affiche une autre — et c'est cette adresse
+ * qu'il partagerait.
+ *
+ * Le cookie est toujours posé : il sert aux arrivées sur une URL sans
+ * préfixe, où le middleware doit choisir une langue.
  *
  * Un drapeau désigne un pays, pas une langue : le nom accessible porte la
  * langue elle-même, et `lang` sur le bouton la fait prononcer correctement.
  */
 export default function LangSwitcher() {
   const router = useRouter();
+  const pathname = usePathname();
+  const search = useSearchParams();
   const { locale, t } = useI18n();
   const [pending, startTransition] = useTransition();
 
@@ -55,9 +66,11 @@ export default function LangSwitcher() {
     try {
       document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=${ONE_YEAR}; samesite=lax`;
     } catch {
-      /* cookies refusés : le rafraîchissement retombera sur la langue par défaut */
+      /* cookies refusés : la navigation suffit, l'URL porte déjà la langue */
     }
-    startTransition(() => router.refresh());
+    const query = search.toString();
+    const target = switchLocalePath(pathname, next) + (query ? `?${query}` : '');
+    startTransition(() => router.push(target));
   };
 
   return (

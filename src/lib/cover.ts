@@ -36,6 +36,7 @@ export function resolveCover(song: {
   if (yt) {
     return { kind: 'youtube', src: yt, thumb: youtubeThumb(song.video_url, 'mq')! };
   }
+  // route neutre, hors arbre linguistique : une image n'a pas de langue
   const generated = `/chansons/${encodeURIComponent(song.slug)}/cover`;
   return { kind: 'generated', src: generated, thumb: generated };
 }

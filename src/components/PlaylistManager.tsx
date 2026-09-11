@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import Link from 'next/link';
+import Link from '@/components/LocaleLink';
 import { useRouter } from 'next/navigation';
 import { createPlaylist, deletePlaylist, renamePlaylist } from '@/app/actions/playlists';
 import { plural } from '@/lib/i18n';

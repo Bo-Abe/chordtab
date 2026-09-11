@@ -10,7 +10,7 @@ import type { Country, Genre, Song, SongVisibility } from '@/lib/types';
 import Sheet from './Sheet';
 import ChordDiagram from './ChordDiagram';
 import ImageUploader from './ImageUploader';
-import { useI18n } from './I18nProvider';
+import { useI18n, useLocalePath } from './I18nProvider';
 
 const ROOTS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const TYPES = ['', 'm', '7', 'm7', 'maj7', 'sus2', 'sus4', '6', 'm6', '9', 'add9', 'dim', 'aug', 'm7b5'];
@@ -25,6 +25,7 @@ export default function SongEditor({
   genres?: Genre[];
 }) {
   const router = useRouter();
+  const lp = useLocalePath();
   const { locale, t } = useI18n();
   // une chanson déjà passée par la publication se re-soumet, elle ne se crée pas
   const isRevision = Boolean(song?.published_at);
@@ -94,10 +95,10 @@ export default function SongEditor({
         return;
       }
       if (asSubmission) {
-        router.push('/me?envoye=1');
+        router.push(lp('/me?envoye=1'));
       } else {
         setNotice(t('editor.draftSaved'));
-        if (!song && res.slug) router.replace(`/chansons/${res.slug}/modifier`);
+        if (!song && res.slug) router.replace(lp(`/chansons/${res.slug}/modifier`));
         router.refresh();
       }
     });

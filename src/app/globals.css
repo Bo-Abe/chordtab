@@ -704,11 +704,18 @@ h2.eyebrow, h3.eyebrow { margin-top: 0; }
 /* ---- accueil ---- */
 .masthead {
   display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
-  gap: 56px; align-items: end;
+  /* aligné en haut : l'accroche fait quatre paragraphes, un alignement bas
+     laisserait le titre seul au fond d'une colonne bien plus courte */
+  gap: 56px; align-items: start;
   padding: 16px 0 40px; border-bottom: 1px solid var(--line);
 }
 .masthead h1 { font-size: 56px; line-height: 1.02; letter-spacing: -0.015em; margin: 14px 0 0; text-wrap: balance; }
 .masthead .lede { margin: 0; font-size: 15.5px; color: var(--fg-dim); text-wrap: pretty; }
+/* l'accroche tient en plusieurs paragraphes : `.lede` reste à `margin: 0`,
+   c'est la pile qui les espace */
+.masthead .lede-stack { display: flex; flex-direction: column; gap: 11px; }
+.masthead .lede strong { color: var(--fg); font-weight: 600; }
+.masthead .lede.hook { font-size: 17px; color: var(--fg); }
 .masthead .cta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
 @media (max-width: 860px) {
   .masthead { grid-template-columns: 1fr; gap: 26px; }

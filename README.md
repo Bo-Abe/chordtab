@@ -29,6 +29,7 @@ Next.js 15 (App Router) + Supabase (auth, Postgres, RLS), déployable sur Vercel
    0006_playlist_order_and_listing.sql  ordre atomique et vue des playlists
    0007_has_tab.sql                     colonne générée « contient une tablature »
    0008_has_tab_chordpro.sql            has_tab = « vraiment transcrite »
+   0009_more_genres.sql                 neuf genres de plus
    ```
 
    Il n'y a pas de runner : les fichiers se collent à la main dans le SQL Editor.
@@ -73,8 +74,33 @@ update public.profiles set role = 'admin'
 where id = (select id from auth.users where email = 'vous@example.com');
 ```
 
+Cela marche parce que `auth.uid()` est `NULL` depuis le SQL Editor : le trigger
+`profiles_guard_role_trg` ne bloque que les **sessions** non administratrices. C'est
+le seul chemin pour le **premier** administrateur — il n'y a personne pour le nommer.
+
 La page `/admin` devient accessible : file d'attente, publication, refus avec motif,
 dépublication.
+
+### Nommer les suivants
+
+Une fois un administrateur en place, plus besoin de SQL : **/admin/membres** liste les
+membres et porte un bouton « Promouvoir administrateur » par ligne. La promotion
+demande confirmation — le rôle donne le droit de publier, refuser et supprimer les
+chansons de tout le monde, et d'en promouvoir d'autres.
+
+Trois choses à savoir :
+
+- **On ne se retire pas son propre rôle.** Le bouton est grisé sur sa propre ligne, et
+  `setUserRole()` refuse côté serveur — le bouton n'est que la politesse, une Server
+  Action s'appelle sans lui. Sinon un clic de trop fermerait la porte de l'intérieur,
+  et il faudrait repasser par le SQL Editor. Un autre administrateur, lui, peut vous
+  rétrograder : il reste alors quelqu'un pour revenir dessus.
+- **Aucune adresse e-mail n'est affichée.** Elles vivent dans `auth.users`, hors de
+  portée d'une session normale. On identifie un membre par son pseudo, d'où le champ
+  de recherche (pseudo ou nom affiché, 200 lignes au plus, administrateurs en tête).
+- **La garde n'est pas dans la page.** Sous l'action il y a le trigger
+  `profiles_guard_role_trg` et la policy `profiles_update_own` : un membre qui forge
+  la requête se fait refuser par la base, pas par l'interface.
 
 ## 4. Déployer sur Vercel
 
@@ -96,6 +122,7 @@ désactive proprement la fonction correspondante.
 | `NEXT_PUBLIC_SITE_URL` | oui | navigateur | `https://<votre-domaine>`, sans barre finale — URL canoniques et sitemap |
 | `YOUTUBE_API_KEY` | non | **serveur seul** | clé YouTube Data v3, pour `/admin/import` |
 | `NEXT_PUBLIC_GA_ID` | non | navigateur | `G-XXXXXXXXXX`, mesure d'audience |
+| `GOOGLE_SITE_VERIFICATION` | non | **serveur seul** | preuve de propriété Search Console |
 
 Cochez *Production*, *Preview* et *Development* pour les trois premières.
 `NEXT_PUBLIC_SITE_URL` est le cas particulier : sur les déploiements de prévisualisation
@@ -229,15 +256,135 @@ Ce qui reste à faire pour une déclaration de conformité :
 - **`robots.txt`** généré : espaces privés et routes d'authentification exclus,
   sitemap déclaré. Les chansons non publiées ne sont **pas** listées en `Disallow` —
   leur `noindex` suffit, et les bloquer nommément révélerait leur existence.
-- **`sitemap.xml`** : accueil, catalogue, mentions légales, chansons publiées et
-  publiques, pages membres.
+- **`sitemap.xml`** : accueil, catalogue, annuaire des playlists, mentions légales,
+  chansons publiées et publiques, playlists publiques non vides, pages membres.
+  Tout passe par le client Supabase du visiteur, donc par RLS : un brouillon ou une
+  playlist privée ne peut pas s'y glisser. Les filtres `status` / `is_public` écrits
+  en clair sont une seconde barrière, et une déclaration d'intention lisible. Une
+  playlist publique mais **vide** est exclue — elle n'a rien à montrer.
 - **Open Graph et Twitter Card** partout, avec l'image de la chanson en 1200×630.
 - `lang` suit la langue choisie, un seul `h1` par page, lien d'évitement clavier.
 
-**Limite assumée** : la langue vit dans un cookie, pas dans l'URL. Un moteur ne voit
-donc qu'une seule version de chaque page et il n'y a pas de `hreflang` à déclarer.
-Pour indexer les deux langues il faudrait des préfixes d'URL (`/fr/`, `/en/`), ce qui
-redonnerait aussi des pages statiques par langue. C'est un chantier à part.
+### Google Search Console
+
+Deux choses à faire, dans cet ordre.
+
+**1. Prouver la propriété du domaine.** Dans Search Console, choisir la méthode
+« Balise HTML » et reporter la valeur `content` proposée :
+
+```bash
+GOOGLE_SITE_VERIFICATION=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+```
+
+Redéployer, puis cliquer *Vérifier*. Sans la variable, **aucune balise n'est émise** —
+et c'est voulu : une balise vide vaut un échec de vérification, pas une absence. La
+clé n'est pas préfixée `NEXT_PUBLIC_` : la balise est publique dans le HTML, mais elle
+est lue au rendu côté serveur et n'a rien à faire dans le bundle du navigateur.
+
+La propriété *Domaine* (vérification par DNS chez OVH) couvre en une fois le site, ses
+sous-domaines et les deux protocoles ; la balise HTML ne couvre que le préfixe d'URL
+exact. Les deux méthodes coexistent, garder celle qui est déjà en place.
+
+**2. Déclarer le plan du site.** *Sitemaps* → `sitemap.xml`. `robots.txt` le déclare
+déjà, mais l'y ajouter à la main donne le rapport d'indexation détaillé : pages lues,
+pages exclues, et le motif de chaque exclusion.
+
+Utile ensuite : *Indexation → Pages* pour voir ce qui est refusé, et *Expérience →
+Signaux web essentiels* une fois qu'il y a du trafic.
+
+### Deux langues, deux arbres d'URL
+
+Chaque page existe sous deux adresses, **traduites** : `/fr/chansons` et `/en/songs`.
+C'est le vrai levier SEO du site. Tant que la langue vivait dans un cookie, il n'y
+avait qu'une URL par page : un moteur ne voyait qu'une version, et **l'anglais
+n'était indexé nulle part**. Et un `/en/chansons` aurait annoncé du français à un
+lecteur anglophone, en plus de gâcher les mots de l'URL, que les moteurs lisent.
+
+| canonique (le code, l'arborescence) | public FR | public EN |
+| --- | --- | --- |
+| `/chansons` | `/fr/chansons` | `/en/songs` |
+| `/chansons/:slug/modifier` | `/fr/chansons/…/modifier` | `/en/songs/…/edit` |
+| `/playlists/:id/recueil` | `/fr/playlists/…/recueil` | `/en/playlists/…/songbook` |
+| `/membres/:username` | `/fr/membres/…` | `/en/members/…` |
+| `/mentions-legales` | `/fr/mentions-legales` | `/en/legal` |
+| `/nouveau` | `/fr/nouveau` | `/en/new` |
+| `/connexion` | `/fr/connexion` | `/en/sign-in` |
+| `/me/profil` | `/fr/me/profil` | `/en/me/profile` |
+| `/admin/membres` | `/fr/admin/membres` | `/en/admin/members` |
+| `/admin/pays` | `/fr/admin/pays` | `/en/admin/countries` |
+
+`/me`, `/admin`, `/playlists`, `/admin/genres` et `/admin/import` s'écrivent pareil
+dans les deux langues : ils sont absents du tableau, et ce qui ne correspond à aucun
+motif traverse inchangé.
+
+**Deux formes de chemin, à ne pas confondre.** Le *canonique* est le français, tel
+qu'il est écrit dans le code et tel que `src/app/[locale]/` le nomme. Le *public* est
+ce que voit le visiteur. Les liens, canoniques, `hreflang` et le plan du site
+emploient la forme publique ; `revalidatePath` et la réécriture du middleware
+emploient l'arborescence, donc le français. `revalidateBoth('/chansons')` purge bien
+`/fr/chansons` **et `/en/chansons`**, pas `/en/songs` : Next ne connaît que ses
+fichiers, et purger un chemin inconnu ne provoque aucune erreur — juste rien.
+
+**Des motifs entiers, pas un dictionnaire de mots.** Traduire chaque segment
+isolément casserait sur les valeurs dynamiques : un membre nommé `edit` verrait
+`/en/members/edit` retraduit en `/fr/membres/modifier`, une page qui n'existe pas.
+`ROUTES` ne décrit donc que des routes complètes, `:x` marquant les emplacements
+dynamiques, dont le contenu n'est jamais touché. Les cas pièges — une chanson
+slugguée `edit` ou `songbook`, un membre nommé `new` — font l'aller-retour sans
+perte.
+
+**Une seule adresse par page et par langue.** `/en/chansons` existerait sinon en
+double avec `/en/songs` : le middleware le renvoie en **308** vers la forme traduite.
+Permanente, celle-là : cette forme est définitivement la mauvaise, contrairement au
+choix de langue qui dépend du visiteur.
+
+La traduction se fait par **réécriture** et non par une arborescence en double :
+`/en/songs/x` est servi par `src/app/[locale]/chansons/[slug]`. Une page à écrire,
+pas deux à garder synchronisées.
+
+Ce que ça produit, sur chaque page :
+
+- une **canonique** dans la langue affichée ;
+- des **`hreflang`** `fr`, `en` et `x-default` (qui pointe le français, langue de la
+  source) ;
+- un `og:url` préfixé et un `og:locale:alternate` ;
+- un **plan du site doublé** : chaque entrée est déclarée deux fois, et chacune porte
+  les alternatives de l'autre.
+
+Les données structurées suivent : `@id`, `url`, contributeur et fil d'Ariane sont tous
+préfixés. Un JSON-LD qui désignerait `/chansons/x` enverrait le moteur sur une
+redirection, et le `@id` ne correspondrait à aucune page réelle.
+
+**Comment ça tient.** Le middleware fait trois choses : il renvoie toute adresse sans
+préfixe vers la langue du visiteur (cookie, puis `Accept-Language`) ; il recopie le
+préfixe de l'URL dans le cookie, pour que l'URL fasse foi et pas l'inverse ; il
+transmet le chemin demandé dans un en-tête, faute de quoi le `layout` ne pourrait pas
+calculer la canonique — un composant serveur ne connaît que ses propres paramètres.
+
+Cette redirection est en **307** et non en 308 : la langue cible dépend du visiteur,
+et une redirection permanente serait mise en cache par le navigateur, figeant pour
+toujours le premier choix.
+
+**Les liens.** Tout passe par `@/components/LocaleLink`, un `<Link>` qui préfixe la
+langue courante. Préfixer à la main les cent cinquante `href` du code se serait
+dégradé au premier lien ajouté sans y penser : l'oubli ne produit aucune erreur
+visible, juste un visiteur renvoyé dans l'autre langue par la redirection. Pour les
+navigations impératives (`router.push`), le hook `useLocalePath()` joue le même rôle.
+`localePath()` est **idempotent** : un chemin déjà préfixé ne l'est pas deux fois.
+
+**Ce qui reste neutre**, volontairement : `/auth/callback` et `/auth/deconnexion`
+(Supabase les appelle sur une URL fixe), `/robots.txt`, `/sitemap.xml`, et la pochette
+générée `/chansons/<slug>/cover` — une image n'a pas de langue, et la préfixer
+imposerait une redirection par vignette.
+
+**Attention en ajoutant une page.** Elle va sous `src/app/[locale]/`, avec un nom de
+dossier **français** — c'est la forme canonique. Si son adresse anglaise doit
+différer, ajoutez la paire à `ROUTES` dans `src/lib/locale-path.ts`, le plus
+spécifique d'abord. Si elle est privée, son chemin canonique va dans les
+`privatePrefixes` du middleware **et** dans le `PRIVATE` de `robots.ts`, qui traduit
+et décline. Et dans une Server Action, `revalidateBoth()` remplace `revalidatePath()`
+: purger une seule langue laisse l'autre périmée, un bug qui ne serait visible que
+pour la moitié du public.
 
 ## Mesure d'audience
 
@@ -271,17 +418,41 @@ aucun quota. Les identifiants dédoublonnés sont plafonnés à 50 (`YT_QUEUE_MA
 Cela reste complémentaire de la file de lecture interne (`?file=playlist:<uuid>`), qui
 enchaîne les morceaux **avec la grille d'accords** ; le lien YouTube ne donne que le son.
 
-### Importer une playlist YouTube (administrateurs)
+### Importer depuis YouTube (administrateurs)
 
-`/admin/import` crée des chansons en lot depuis une playlist YouTube publique.
-Réservé au rôle `admin` — la garde est dans la Server Action elle-même
+`/admin/import` crée des chansons depuis YouTube : une playlist entière, ou une seule
+vidéo. Réservé au rôle `admin` — la garde est dans la Server Action elle-même
 (`src/lib/guard.ts`), pas seulement dans la page.
+
+**Playlist ou vidéo : le lien décide.** Rien à cocher. `fetchImportSource()` regarde
+d'abord s'il y a un identifiant de playlist exploitable, sinon un identifiant de
+vidéo :
+
+| Collé                                    | Résultat                        |
+| ---------------------------------------- | ------------------------------- |
+| `youtube.com/playlist?list=PL…`          | la playlist                     |
+| `PL…` (identifiant seul)                 | la playlist                     |
+| `youtube.com/watch?v=…`                  | la vidéo                        |
+| `youtu.be/…`, `/shorts/…`, `/live/…`     | la vidéo                        |
+| `dQw4w9WgXcQ` (identifiant seul)          | la vidéo                        |
+| `watch?v=…&list=PL…`                     | **la playlist**                 |
+| `watch?v=…&list=RD…` (radio auto)        | la vidéo — la radio est illisible |
+| `playlist?list=LL` / `WL` / `RD…`        | refus                           |
+
+Une page « watch » ouverte depuis une playlist porte les deux paramètres : la playlist
+gagne, c'est ce que vous aviez sous les yeux en copiant l'adresse. Pour n'en prendre
+que la vidéo, collez `youtu.be/<id>` ou l'identifiant seul.
+
+Pour une vidéo seule, l'écran se simplifie : pas de « tout cocher » pour une ligne, et
+pas de proposition de playlist — une playlist d'un morceau n'a pas d'intérêt.
 
 Fonctionnement :
 
-1. **Analyse** — `playlists.list` pour le nom, puis `playlistItems.list` paginé
-   (50 par page, 4 pages, soit 200 vidéos au plus). Coût : 1 unité de quota par appel.
-   Les vidéos supprimées ou devenues privées sont écartées.
+1. **Analyse** — pour une playlist, `playlists.list` pour le nom puis
+   `playlistItems.list` paginé (50 par page, 4 pages, soit 200 vidéos au plus) ; pour
+   une vidéo, un seul `videos.list`. Coût : 1 unité de quota par appel — l'admin qui
+   n'a qu'une chanson à ajouter n'a plus à fabriquer une playlist pour y arriver. Les
+   vidéos supprimées ou devenues privées sont écartées.
 2. **Découpage** — `splitTitle()` devine artiste et titre : les mentions de bruit
    (`(Official Video)`, `[HD]`, `- Remastered`, `4K`…) sont retirées, `Artiste - Titre`
    est supposé, et la chaîne propriétaire sert d'artiste de secours (`Artiste - Topic`
@@ -294,6 +465,20 @@ Fonctionnement :
    `visibility = 'private'`), donc hors catalogue et hors file de modération. Une
    chanson sans accords ne vaut rien : elle ne doit pas polluer la recherche. Une
    playlist privée du même nom peut être créée pour regrouper l'import.
+
+**Champs communs.** Genre, provenance, année et album se saisissent une fois et se
+posent sur toutes les chansons créées. Un import vient presque toujours d'un ensemble
+homogène — un album, une scène, une année — et rouvrir trente brouillons pour retaper
+la même chose n'a pas de sens. Chaque champ est facultatif : laissé vide, il est
+**absent de la ligne insérée**, et ce sont les valeurs par défaut de la table qui
+s'appliquent (genre « Other », provenance « Thaïlande »). Envoyer une chaîne vide
+aurait écrasé ces défauts par du `null`, ce qui n'est pas la même chose.
+
+La validation est côté serveur : codes conformes à la contrainte SQL, année sur quatre
+chiffres, album borné à 200 caractères. Un genre refusé renvoie un message — il ne
+retombe pas en silence sur « Other », ce qui ferait croire l'import réussi. Si la
+liste change entre l'ouverture de l'écran et l'import, la clé étrangère refuse
+(`23503`) et le message le dit.
 
 Le client ne choisit ni l'auteur, ni le statut, ni la visibilité : la Server Action
 revalide chaque identifiant vidéo, borne les longueurs et le nombre de lignes.
@@ -310,6 +495,11 @@ YOUTUBE_API_KEY=AIza...   # Google Cloud → API YouTube Data v3
 
 Seules des métadonnées sont importées — titre, artiste, lien vidéo. Ni accords, ni
 paroles : voir « Droits d'auteur » plus bas.
+
+Une nuance sur la chaîne, utile quand l'artiste de secours paraît faux : l'endpoint
+`playlistItems` donne `videoOwnerChannelTitle`, l'endpoint `videos` donne
+`channelTitle`. Même information, deux noms — d'où deux lectures dans
+`src/lib/youtube-api.ts`.
 
 ### Lire une playlist
 
@@ -591,7 +781,22 @@ Même mécanique que la provenance : `songs.genre` pointe une ligne de `genres`,
 éditable depuis **/admin/genres**. Un seul libellé, sans traduction — « Pop/Rock »,
 « Lamvong » ou « Chachacha » s'écrivent pareil dans les deux langues. La migration
 `0005` amorce la liste avec Pop/Rock, Lamvong, Chachacha, Dance, Slow, Lam, Other, et
-rattache tout le catalogue existant à « Other ».
+rattache tout le catalogue existant à « Other ». La migration `0009` en ajoute neuf :
+Blues, Soul, R&B, Country, Reggae, Metal, Electronic music, Classical music, World
+music.
+
+Deux détails de codes, qui ne se rattrapent pas après coup :
+
+- **Le code est technique, le libellé est lu.** Le code se retrouve dans les URL de
+  filtre (`/chansons?genre=classical`), donc il est court et sans le mot « music ».
+  Une fois posé il ne bouge plus — le renommer casserait les liens partagés — alors
+  qu'un libellé se corrige librement depuis /admin/genres.
+- **`country` est ici un genre musical.** Aucune collision avec `songs.country`, qui
+  pointe la table `countries` : deux colonnes, deux tables de référence.
+
+Les positions vont de 10 en 10 entre Lam (60) et Other (999), pour insérer plus tard
+sans renuméroter. `on conflict (code) do nothing` rend `0009` rejouable et respecte un
+genre que vous auriez déjà créé à la main sous le même code.
 
 ### Valeurs par défaut
 
@@ -844,18 +1049,25 @@ src/lib/youtube.ts       identifiants vidéo / playlist, lien « tout écouter �
 src/lib/youtube-api.ts   API YouTube Data v3 + nettoyage des titres (serveur seul)
 src/lib/guard.ts         requireAdmin() partagé par les Server Actions
 src/lib/supabase/        clients serveur / navigateur (@supabase/ssr)
-src/middleware.ts        rafraîchissement de session + pages protégées
+src/lib/locale-path.ts   préfixes /fr /en : découpe, hreflang, chemin de connexion
+src/lib/revalidate.ts    purge une page dans les deux langues
+src/middleware.ts        langue dans l'URL + session + pages protégées
 src/app/actions/         Server Actions : chansons, favoris, playlists, modération
-src/app/chansons/        liste, page de lecture, édition
-src/app/me/              mes chansons, favoris, playlists
-src/app/playlists/       playlists publiques, détail, recueil imprimable
-src/app/admin/           file de modération
-src/app/admin/import/    import en lot d'une playlist YouTube (admin)
-src/app/admin/pays/      liste des provenances (admin)
-src/app/admin/genres/    liste des genres (admin)
+src/app/[locale]/        tout le site, sous /fr et /en
+src/app/[locale]/chansons/   liste, page de lecture, édition
+src/app/[locale]/me/         mes chansons, favoris, playlists
+src/app/[locale]/playlists/  playlists publiques, détail, recueil imprimable
+src/app/[locale]/admin/      file de modération
+src/app/[locale]/admin/import/   import YouTube, playlist ou vidéo (admin)
+src/app/[locale]/admin/membres/  rôles des membres (admin)
+src/app/[locale]/admin/pays/     liste des provenances (admin)
+src/app/[locale]/admin/genres/   liste des genres (admin)
+src/app/auth/            retours OAuth et déconnexion — hors arbre linguistique
+src/app/chansons/[slug]/cover/  pochette générée — hors arbre linguistique
 src/components/          Sheet, SongViewer, YouTubePlayer, éditeur, diagrammes
 src/components/I18nProvider.tsx  contexte de langue pour les composants clients
-src/components/LangSwitcher.tsx  sélecteur FR / EN
+src/components/LangSwitcher.tsx  sélecteur FR / EN (navigue vers l'autre préfixe)
+src/components/LocaleLink.tsx    <Link> qui préfixe la langue courante
 src/components/ThemeSwitcher.tsx sélecteur sombre / clair / système
 src/components/ViewToggle.tsx    bascule rangées / cartes
 src/components/SongRow.tsx       une chanson en rangée tabulaire
@@ -868,12 +1080,14 @@ src/components/LikeButton.tsx    un « j'aime » par membre et par chanson
 src/components/Heart.tsx         cœur décoratif du « j'aime »
 src/components/CountryManager.tsx  édition des provenances
 src/components/GenreManager.tsx    édition des genres
-src/components/YouTubeImport.tsx analyse, relecture et import d'une playlist
+src/components/MemberManager.tsx   promotion / rétrogradation des membres
+src/components/YouTubeImport.tsx analyse, relecture et import (playlist ou vidéo)
 src/components/PlaylistItems.tsx  ordre, retrait, « lire ensuite »
 src/components/PlaylistActions.tsx partage, duplication, description
 src/components/QueueBar.tsx       file de lecture : aléatoire, répétition
 src/lib/seo.ts           URL absolues et données structurées JSON-LD
-src/app/robots.ts        robots.txt généré
+src/app/robots.ts        robots.txt généré (les deux langues)
+src/app/sitemap.ts       plan du site doublé, chaque entrée portant ses hreflang
 supabase/migrations/     schéma SQL + RLS
 ```
 

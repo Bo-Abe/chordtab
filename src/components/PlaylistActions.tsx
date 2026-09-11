@@ -3,7 +3,7 @@
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { duplicatePlaylist, renamePlaylist } from '@/app/actions/playlists';
-import { useT } from './I18nProvider';
+import { useLocalePath, useT } from './I18nProvider';
 
 interface Props {
   playlist: {
@@ -27,6 +27,7 @@ interface Props {
 export default function PlaylistActions({ playlist, isOwner, canCopy }: Props) {
   const t = useT();
   const router = useRouter();
+  const lp = useLocalePath();
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(playlist.name);
   const [description, setDescription] = useState(playlist.description ?? '');
@@ -65,7 +66,7 @@ export default function PlaylistActions({ playlist, isOwner, canCopy }: Props) {
         setError(res.error ?? t('common.error'));
         return;
       }
-      router.push(`/playlists/${res.id}`);
+      router.push(lp(`/playlists/${res.id}`));
     });
 
   return (

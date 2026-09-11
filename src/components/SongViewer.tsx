@@ -11,7 +11,7 @@ import QueueBar from './QueueBar';
 import type { QueueNav } from '@/lib/queue';
 import Metronome from './Metronome';
 import YouTubePlayer, { type PlayerHandle } from './YouTubePlayer';
-import { useT } from './I18nProvider';
+import { useLocalePath, useT } from './I18nProvider';
 
 interface Props {
   song: Song;
@@ -27,6 +27,7 @@ const LS_AUTONEXT = 'ap.queue.autonext';
 /** Page de lecture : barre d'outils, partition, vidéo, défilement auto. */
 export default function SongViewer({ song, queue = null, autoplay = false, children }: Props) {
   const router = useRouter();
+  const lp = useLocalePath();
   const t = useT();
   const parsed = useMemo(() => parse(normalize(song.content || '')), [song.content]);
 
@@ -89,9 +90,9 @@ export default function SongViewer({ song, queue = null, autoplay = false, child
   const advanceRef = useRef<() => void>(() => {});
   useEffect(() => {
     advanceRef.current = () => {
-      if (!videoId && autoNext && queue?.nextHref) router.push(queue.nextHref);
+      if (!videoId && autoNext && queue?.nextHref) router.push(lp(queue.nextHref));
     };
-  }, [videoId, autoNext, queue, router]);
+  }, [videoId, autoNext, queue, router, lp]);
 
   /* défilement automatique */
   useEffect(() => {
@@ -133,8 +134,8 @@ export default function SongViewer({ song, queue = null, autoplay = false, child
       else if (e.key === 'k') playerRef.current?.toggle();
       else if (e.key === 'ArrowLeft') playerRef.current?.seek(Math.max(0, playerRef.current.time() - 5));
       else if (e.key === 'ArrowRight') playerRef.current?.seek(playerRef.current.time() + 5);
-      else if (e.key === 'n' && queue?.nextHref) router.push(queue.nextHref);
-      else if (e.key === 'p' && queue?.prevHref) router.push(queue.prevHref);
+      else if (e.key === 'n' && queue?.nextHref) router.push(lp(queue.nextHref));
+      else if (e.key === 'p' && queue?.prevHref) router.push(lp(queue.prevHref));
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -235,7 +236,7 @@ export default function SongViewer({ song, queue = null, autoplay = false, child
               playerRef.current?.play();
               return;
             }
-            if (autoNext && queue?.nextHref) router.push(queue.nextHref);
+            if (autoNext && queue?.nextHref) router.push(lp(queue.nextHref));
           }}
         />
       )}

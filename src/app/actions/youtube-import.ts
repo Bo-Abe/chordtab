@@ -1,7 +1,10 @@
 'use server';
 
 /**
- * Import en lot d'une playlist YouTube — réservé aux administrateurs.
+ * Import YouTube — réservé aux administrateurs.
+ *
+ * Une playlist entière ou une seule vidéo : le lien collé décide, l'admin n'a
+ * rien à choisir. Voir `fetchImportSource`.
  *
  * Ce qui est importé n'est que des métadonnées : titre, artiste, lien vidéo.
  * Aucun accord, aucune parole — ils restent à saisir. Les chansons créées sont
@@ -9,10 +12,11 @@
  * la file de modération tant qu'un humain ne les a pas travaillées.
  */
 
-import { revalidatePath } from 'next/cache';
+import { revalidateBoth } from '@/lib/revalidate';
 import { requireAdmin } from '@/lib/guard';
+import { CODE_RE } from '@/lib/slug';
 import { parseYouTubeId, youtubeWatchUrl } from '@/lib/youtube';
-import { fetchPlaylist, splitTitle, IMPORT_MAX, type YouTubeError } from '@/lib/youtube-api';
+import { fetchImportSource, splitTitle, IMPORT_MAX, type YouTubeError } from '@/lib/youtube-api';
 import type { Translate } from '@/lib/i18n';
 
 export interface ImportCandidate {
@@ -28,6 +32,9 @@ export interface ImportCandidate {
 export interface PreviewResult {
   ok: boolean;
   error?: string;
+  /** ce que le lien a donné : une playlist, ou une vidéo seule */
+  kind?: 'playlist' | 'video';
+  /** nom de la playlist ; vide pour une vidéo seule */
   playlistName?: string;
   candidates?: ImportCandidate[];
   /** la playlist dépasse le plafond d'import */
@@ -38,6 +45,71 @@ export interface ImportItem {
   videoId: string;
   title: string;
   artist: string;
+}
+
+/**
+ * Champs communs posés sur toutes les chansons de l'import.
+ *
+ * Un import vient presque toujours d'une playlist homogène — un album, une
+ * scène, une année. Les saisir une fois vaut mieux que rouvrir trente
+ * brouillons pour taper la même chose. Chaque champ reste vide par défaut :
+ * rien n'est deviné, la base pose ses propres valeurs par défaut (genre
+ * « Other », provenance « Thaïlande ») si on ne dit rien.
+ */
+export interface ImportDefaults {
+  /** code d'une ligne de `genres` */
+  genre?: string | null;
+  /** code d'une ligne de `countries` */
+  country?: string | null;
+  /** année sur quatre chiffres, en texte comme dans l'éditeur */
+  year?: string | null;
+  album?: string | null;
+}
+
+/** Champs communs validés, prêts à être fusionnés dans chaque ligne. */
+interface SharedFields {
+  genre?: string;
+  country?: string;
+  year?: number;
+  album?: string;
+}
+
+/**
+ * Valide les champs communs. Renvoie un message plutôt que de corriger en
+ * silence : un genre refusé qui deviendrait « Other » sans le dire ferait
+ * croire l'import réussi.
+ *
+ * Les codes ne sont pas relus en base — la clé étrangère s'en charge, et son
+ * refus est traduit à l'insertion. Ici on ne filtre que la forme.
+ */
+function sharedFields(defaults: ImportDefaults | undefined, t: Translate):
+  | { ok: true; fields: SharedFields }
+  | { ok: false; error: string } {
+  const fields: SharedFields = {};
+  if (!defaults) return { ok: true, fields };
+
+  const genre = (defaults.genre ?? '').trim();
+  if (genre) {
+    if (!CODE_RE.test(genre)) return { ok: false, error: t('err.unknownRef') };
+    fields.genre = genre;
+  }
+
+  const country = (defaults.country ?? '').trim();
+  if (country) {
+    if (!CODE_RE.test(country)) return { ok: false, error: t('err.unknownRef') };
+    fields.country = country;
+  }
+
+  const year = (defaults.year ?? '').trim();
+  if (year) {
+    if (!/^\d{4}$/.test(year)) return { ok: false, error: t('err.badYear') };
+    fields.year = Number(year);
+  }
+
+  const album = (defaults.album ?? '').trim().slice(0, 200);
+  if (album) fields.album = album;
+
+  return { ok: true, fields };
 }
 
 export interface ImportResult {
@@ -55,6 +127,8 @@ function message(reason: YouTubeError, t: Translate): string {
       return t('err.ytNotConfigured');
     case 'badPlaylist':
       return t('err.badPlaylist');
+    case 'badLink':
+      return t('err.badLink');
     case 'notFound':
       return t('err.ytNotFound');
     case 'quota':
@@ -89,19 +163,23 @@ async function existingVideos(
   return index;
 }
 
-/** Analyse une playlist et propose des chansons à créer, sans rien écrire. */
-export async function previewYouTubePlaylist(url: string): Promise<PreviewResult> {
+/**
+ * Analyse un lien — playlist ou vidéo — et propose des chansons à créer, sans
+ * rien écrire. Le découpage artiste / titre est une heuristique, d'où cette
+ * étape de relecture avant toute écriture.
+ */
+export async function previewYouTubeImport(url: string): Promise<PreviewResult> {
   const { supabase, t, error: authError } = await requireAdmin();
   if (authError) return { ok: false, error: authError };
 
-  const fetched = await fetchPlaylist(url);
+  const fetched = await fetchImportSource(url);
   if (!fetched.ok) return { ok: false, error: message(fetched.reason, t) };
 
   const known = await existingVideos(supabase);
   const seen = new Set<string>();
   const candidates: ImportCandidate[] = [];
 
-  for (const video of fetched.playlist.videos) {
+  for (const video of fetched.source.videos) {
     if (seen.has(video.videoId)) continue;
     seen.add(video.videoId);
     const { title, artist } = splitTitle(video.rawTitle, video.channel);
@@ -118,9 +196,10 @@ export async function previewYouTubePlaylist(url: string): Promise<PreviewResult
 
   return {
     ok: true,
-    playlistName: fetched.playlist.name,
+    kind: fetched.source.kind,
+    playlistName: fetched.source.name,
     candidates,
-    truncated: fetched.playlist.truncated
+    truncated: fetched.source.truncated
   };
 }
 
@@ -131,7 +210,8 @@ export async function previewYouTubePlaylist(url: string): Promise<PreviewResult
  */
 export async function importYouTubeSongs(
   items: ImportItem[],
-  playlistName: string | null
+  playlistName: string | null,
+  defaults?: ImportDefaults
 ): Promise<ImportResult> {
   const { supabase, t, userId, error: authError } = await requireAdmin();
   if (authError || !userId) return { ok: false, error: authError ?? t('err.adminOnly') };
@@ -143,9 +223,12 @@ export async function importYouTubeSongs(
     return { ok: false, error: t('err.tooManyItems', { max: IMPORT_MAX }) };
   }
 
+  const shared = sharedFields(defaults, t);
+  if (!shared.ok) return { ok: false, error: shared.error };
+
   const known = await existingVideos(supabase);
   const seen = new Set<string>();
-  const rows: {
+  const rows: ({
     author_id: string;
     title: string;
     artist: string;
@@ -154,7 +237,7 @@ export async function importYouTubeSongs(
     visibility: 'private';
     status: 'draft';
     rights_ack: false;
-  }[] = [];
+  } & SharedFields)[] = [];
   let skipped = 0;
 
   for (const item of items) {
@@ -182,7 +265,10 @@ export async function importYouTubeSongs(
       // brouillon privé : hors catalogue et hors file de modération
       visibility: 'private',
       status: 'draft',
-      rights_ack: false
+      rights_ack: false,
+      // genre, provenance, année, album communs — absents si non renseignés,
+      // pour laisser jouer les valeurs par défaut de la table
+      ...shared.fields
     });
   }
 
@@ -192,7 +278,11 @@ export async function importYouTubeSongs(
     .from('songs')
     .insert(rows)
     .select('id, video_url');
-  if (error) return { ok: false, error: error.message };
+  // 23503 = clé étrangère : un genre ou une provenance disparu entre l'ouverture
+  // de l'écran et l'import
+  if (error) {
+    return { ok: false, error: error.code === '23503' ? t('err.unknownRef') : error.message };
+  }
 
   const result: ImportResult = { ok: true, created: created.length, skipped };
 
@@ -224,7 +314,7 @@ export async function importYouTubeSongs(
     }
   }
 
-  revalidatePath('/me');
-  revalidatePath('/admin/import');
+  revalidateBoth('/me');
+  revalidateBoth('/admin/import');
   return result;
 }

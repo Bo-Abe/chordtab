@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/components/LocaleLink';
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { approveSong, rejectSong, toggleFeatured, unpublishSong } from '@/app/actions/admin';

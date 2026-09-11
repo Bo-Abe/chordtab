@@ -1,6 +1,6 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { revalidateBoth } from '@/lib/revalidate';
 import { requireAdmin } from '@/lib/guard';
 import { CODE_RE, slugifyCode } from '@/lib/slug';
 
@@ -39,8 +39,8 @@ export async function createGenre(input: GenreInput): Promise<GenreResult> {
     return { ok: false, error: error.code === '23505' ? t('err.genreExists') : error.message };
   }
 
-  revalidatePath('/admin/genres');
-  revalidatePath('/chansons');
+  revalidateBoth('/admin/genres');
+  revalidateBoth('/chansons');
   return { ok: true };
 }
 
@@ -55,8 +55,8 @@ export async function updateGenre(code: string, input: GenreInput): Promise<Genr
   const { error } = await supabase.from('genres').update({ label, position }).eq('code', code);
   if (error) return { ok: false, error: error.message };
 
-  revalidatePath('/admin/genres');
-  revalidatePath('/chansons');
+  revalidateBoth('/admin/genres');
+  revalidateBoth('/chansons');
   return { ok: true };
 }
 
@@ -71,7 +71,7 @@ export async function deleteGenre(code: string): Promise<GenreResult> {
   const { error } = await supabase.from('genres').delete().eq('code', code);
   if (error) return { ok: false, error: error.message };
 
-  revalidatePath('/admin/genres');
-  revalidatePath('/chansons');
+  revalidateBoth('/admin/genres');
+  revalidateBoth('/chansons');
   return { ok: true };
 }

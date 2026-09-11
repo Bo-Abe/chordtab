@@ -1,6 +1,6 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { revalidateBoth } from '@/lib/revalidate';
 import { createClient } from '@/lib/supabase/server';
 import { getT } from '@/lib/i18n-server';
 
@@ -27,12 +27,12 @@ export async function toggleFavorite(songId: string): Promise<{ ok: boolean; fav
       .eq('user_id', user.id)
       .eq('song_id', songId);
     if (error) return { ok: false, error: error.message };
-    revalidatePath('/me');
+    revalidateBoth('/me');
     return { ok: true, favorited: false };
   }
 
   const { error } = await supabase.from('favorites').insert({ user_id: user.id, song_id: songId });
   if (error) return { ok: false, error: error.message };
-  revalidatePath('/me');
+  revalidateBoth('/me');
   return { ok: true, favorited: true };
 }

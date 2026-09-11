@@ -1,0 +1,151 @@
+import Link from '@/components/LocaleLink';
+import { redirect } from 'next/navigation';
+import { createClient, getSessionUser } from '@/lib/supabase/server';
+import { getT } from '@/lib/i18n-server';
+import { signInPath } from '@/lib/locale-path';
+import { getViewMode } from '@/lib/view-server';
+import { intlLocale, type MessageKey } from '@/lib/i18n';
+import ModerationRow from '@/components/ModerationRow';
+import SongCard from '@/components/SongCard';
+import SongCover from '@/components/SongCover';
+import ViewToggle from '@/components/ViewToggle';
+import type { SongStatus, SongWithAuthor } from '@/lib/types';
+
+export async function generateMetadata() {
+  const { t } = await getT();
+  return { title: t('admin.title') };
+}
+
+const TABS: { key: SongStatus; label: MessageKey }[] = [
+  { key: 'pending', label: 'admin.tab.pending' },
+  { key: 'published', label: 'admin.tab.published' },
+  { key: 'rejected', label: 'admin.tab.rejected' }
+];
+
+export default async function AdminPage({
+  searchParams
+}: {
+  searchParams: Promise<{ statut?: string }>;
+}) {
+  const { statut: statutParam } = await searchParams;
+  const { locale, t } = await getT();
+  const view = await getViewMode();
+  const statut: SongStatus = TABS.some((tab) => tab.key === statutParam)
+    ? (statutParam as SongStatus)
+    : 'pending';
+
+  const session = await getSessionUser();
+  if (!session) redirect(signInPath(locale, '/admin'));
+  if (session.profile?.role !== 'admin') {
+    return (
+      <main className="container">
+        <h1>{t('admin.title')}</h1>
+        <p className="error">{t('admin.forbidden')}</p>
+      </main>
+    );
+  }
+
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from('songs')
+    .select('*, author:profiles!songs_author_id_fkey(id, username, display_name)')
+    .eq('status', statut)
+    .order('updated_at', { ascending: false })
+    .limit(100);
+
+  const songs = (data ?? []) as SongWithAuthor[];
+
+  return (
+    <main className="container">
+      <div className="page-head">
+        <div>
+          <div className="eyebrow">{t('admin.queue')}</div>
+          <h1>{t('admin.title')}</h1>
+        </div>
+        <div className="stack" style={{ gap: 10, alignItems: 'flex-end' }}>
+          <div className="row" style={{ flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+            <Link className="btn" href="/admin/membres">{t('members.cta')}</Link>
+            <Link className="btn" href="/admin/genres">{t('genres.cta')}</Link>
+            <Link className="btn" href="/admin/pays">{t('countries.cta')}</Link>
+            <Link className="btn" href="/admin/import">{t('import.cta')}</Link>
+          </div>
+          <p className="muted" style={{ margin: 0, maxWidth: 300, fontSize: 13 }}>{t('admin.reasonHint')}</p>
+        </div>
+      </div>
+
+      <div className="row" style={{ justifyContent: 'space-between', alignItems: 'flex-end' }}>
+        <div className="tabs" style={{ marginBottom: 0, flex: 1 }}>
+          {TABS.map((tab) => (
+            <Link
+              key={tab.key}
+              href={`/admin?statut=${tab.key}`}
+              className={statut === tab.key ? 'active' : ''}
+            >
+              {t(tab.label)}
+            </Link>
+          ))}
+        </div>
+        <div style={{ paddingBottom: 8 }}>
+          <ViewToggle mode={view} />
+        </div>
+      </div>
+
+      {songs.length === 0 ? (
+        <p className="muted" style={{ marginTop: 22 }}>{t('admin.empty')}</p>
+      ) : view === 'cards' ? (
+        <div className="grid" style={{ marginTop: 22 }}>
+          {songs.map((s) => (
+            <div key={s.id} className="stack" style={{ gap: 10 }}>
+              <SongCard song={s} showStatus />
+              <div className="d muted" style={{ fontSize: 12.5 }}>
+                {/* deja publiee une fois : c'est une revision, pas une nouveaute */}
+                {s.published_at && <span className="badge pending">{t('admin.revision')}</span>}{' '}
+                {t('admin.submittedBy', { author: s.author?.display_name || s.author?.username || '—' })}
+                {' · '}
+                <span className={s.rights_ack ? 'success' : 'error'}>
+                  {s.rights_ack ? t('admin.rightsOk') : t('admin.rightsMissing')}
+                </span>
+              </div>
+              <ModerationRow id={s.id} status={s.status} slug={s.slug} featured={!!s.featured_at} />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="stack-rows" style={{ marginTop: 22 }}>
+          {songs.map((s) => (
+            <div key={s.id} className="stack-row top" style={{ gridTemplateColumns: '60px minmax(0, 1fr)' }}>
+              <SongCover song={s} size="thumb" />
+              <div className="stack" style={{ gap: 12 }}>
+                <div>
+                  <div className="row" style={{ gap: 10 }}>
+                    <Link className="t" href={`/chansons/${s.slug}`}>{s.title}</Link>
+                    {s.artist && <span className="d">{s.artist}</span>}
+                  </div>
+                  <div className="d" style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginTop: 4 }}>
+                    {s.published_at && (
+                      <span className="badge pending">{t('admin.revision')}</span>
+                    )}
+                    <span>
+                      {t('admin.submittedBy', { author: s.author?.display_name || s.author?.username || '—' })}
+                    </span>
+                    <span className="mono">{new Date(s.updated_at).toLocaleString(intlLocale(locale))}</span>
+                    <span className={s.rights_ack ? 'success' : 'error'}>
+                      {s.rights_ack ? t('admin.rightsOk') : t('admin.rightsMissing')}
+                    </span>
+                  </div>
+                  {s.review_note && (
+                    <div className="note-box">
+                      <span className="eyebrow k">{t('admin.currentNote')}</span>
+                      <span className="v">{s.review_note}</span>
+                    </div>
+                  )}
+                </div>
+                <ModerationRow id={s.id} status={s.status} slug={s.slug} featured={!!s.featured_at} />
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </main>
+  );
+}

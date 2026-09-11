@@ -1,6 +1,6 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { revalidateBoth } from '@/lib/revalidate';
 import { createClient } from '@/lib/supabase/server';
 import { getT } from '@/lib/i18n-server';
 
@@ -47,8 +47,8 @@ export async function updateProfile(input: ProfileInput): Promise<ProfileResult>
     return { ok: false, error: error.message };
   }
 
-  revalidatePath('/me');
-  revalidatePath('/me/profil');
-  revalidatePath('/');
+  revalidateBoth('/me');
+  revalidateBoth('/me/profil');
+  revalidateBoth('/');
   return { ok: true };
 }

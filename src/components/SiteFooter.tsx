@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/LocaleLink';
 import { getT } from '@/lib/i18n-server';
 import { getSessionUser } from '@/lib/supabase/server';
 import BrandMark from './BrandMark';

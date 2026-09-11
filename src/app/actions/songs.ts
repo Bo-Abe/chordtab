@@ -1,6 +1,6 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { revalidateBoth } from '@/lib/revalidate';
 import { createClient } from '@/lib/supabase/server';
 import { parseYouTubeId } from '@/lib/youtube';
 import { getT } from '@/lib/i18n-server';
@@ -91,8 +91,8 @@ export async function saveSong(input: SongInput): Promise<ActionResult> {
     if (error) {
       return { ok: false, error: error.code === '23503' ? t('err.unknownCountry') : error.message };
     }
-    revalidatePath('/me');
-    revalidatePath(`/chansons/${data.slug}`);
+    revalidateBoth('/me');
+    revalidateBoth(`/chansons/${data.slug}`);
     return { ok: true, slug: data.slug, id: data.id };
   }
 
@@ -105,7 +105,7 @@ export async function saveSong(input: SongInput): Promise<ActionResult> {
     return { ok: false, error: error.code === '23503' ? t('err.unknownCountry') : error.message };
   }
 
-  revalidatePath('/me');
+  revalidateBoth('/me');
   return { ok: true, slug: data.slug, id: data.id };
 }
 
@@ -132,7 +132,7 @@ export async function submitSong(id: string): Promise<ActionResult> {
 
   const { error } = await supabase.from('songs').update({ status: 'pending' }).eq('id', id);
   if (error) return { ok: false, error: error.message };
-  revalidatePath('/me');
+  revalidateBoth('/me');
   return { ok: true, slug: song.slug };
 }
 
@@ -140,7 +140,7 @@ export async function deleteSong(id: string): Promise<ActionResult> {
   const supabase = await createClient();
   const { error } = await supabase.from('songs').delete().eq('id', id);
   if (error) return { ok: false, error: error.message };
-  revalidatePath('/me');
-  revalidatePath('/chansons');
+  revalidateBoth('/me');
+  revalidateBoth('/chansons');
   return { ok: true };
 }

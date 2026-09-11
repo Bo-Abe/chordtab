@@ -1,29 +1,50 @@
 'use client';
 
 import { useMemo, useState, useTransition } from 'react';
-import Link from 'next/link';
+import Link from '@/components/LocaleLink';
 import {
-  previewYouTubePlaylist,
+  previewYouTubeImport,
   importYouTubeSongs,
   type ImportCandidate
 } from '@/app/actions/youtube-import';
 import { plural } from '@/lib/i18n';
-import { useT } from './I18nProvider';
+import { countryLabel } from '@/lib/countries';
+import { useI18n } from './I18nProvider';
+import type { Country, Genre } from '@/lib/types';
 
 type Row = ImportCandidate & { selected: boolean };
 
 /**
- * Import d'une playlist YouTube : analyse, correction ligne à ligne, création.
+ * Import YouTube : analyse, correction ligne à ligne, création.
+ *
+ * Un lien de playlist donne plusieurs lignes, un lien de vidéo une seule — le
+ * même écran sert les deux, seul l'habillage change (pas de playlist à créer
+ * pour une vidéo seule, pas de boutons « tout cocher » pour une ligne).
+ *
  * Le découpage artiste / titre est une heuristique — d'où l'étape de relecture
  * obligatoire avant écriture.
  */
-export default function YouTubeImport({ configured }: { configured: boolean }) {
-  const t = useT();
+export default function YouTubeImport({
+  configured,
+  genres,
+  countries
+}: {
+  configured: boolean;
+  genres: Genre[];
+  countries: Country[];
+}) {
+  const { locale, t } = useI18n();
   const [url, setUrl] = useState('');
   const [rows, setRows] = useState<Row[] | null>(null);
+  const [kind, setKind] = useState<'playlist' | 'video'>('playlist');
   const [playlistName, setPlaylistName] = useState('');
   const [withPlaylist, setWithPlaylist] = useState(true);
   const [truncated, setTruncated] = useState(false);
+  // champs communs à toutes les chansons créées ; vides = la base décide
+  const [genre, setGenre] = useState('');
+  const [country, setCountry] = useState('');
+  const [year, setYear] = useState('');
+  const [album, setAlbum] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [doneHref, setDoneHref] = useState<string | null>(null);
@@ -37,16 +58,22 @@ export default function YouTubeImport({ configured }: { configured: boolean }) {
       setStatus(null);
       setDoneHref(null);
       setRows(null);
-      const res = await previewYouTubePlaylist(url);
+      const res = await previewYouTubeImport(url);
       if (!res.ok) {
         setError(res.error ?? t('common.error'));
         return;
       }
       const list = (res.candidates ?? []).map((c) => ({ ...c, selected: !c.exists }));
+      const source = res.kind ?? 'playlist';
       setRows(list);
+      setKind(source);
       setPlaylistName(res.playlistName ?? '');
       setTruncated(Boolean(res.truncated));
-      setStatus(t('import.found', { count: list.length, name: res.playlistName ?? '' }));
+      setStatus(
+        source === 'video'
+          ? t('import.foundVideo', { name: list[0]?.rawTitle ?? '' })
+          : t('import.found', { count: list.length, name: res.playlistName ?? '' })
+      );
     });
 
   const patch = (videoId: string, change: Partial<Row>) =>
@@ -61,7 +88,9 @@ export default function YouTubeImport({ configured }: { configured: boolean }) {
       setStatus(null);
       const res = await importYouTubeSongs(
         selected.map(({ videoId, title, artist }) => ({ videoId, title, artist })),
-        withPlaylist ? playlistName : null
+        // une vidéo seule ne mérite pas une playlist d'un morceau
+        kind === 'playlist' && withPlaylist ? playlistName : null,
+        { genre, country, year, album }
       );
       if (!res.ok) {
         setError(res.error ?? t('common.error'));
@@ -131,19 +160,21 @@ export default function YouTubeImport({ configured }: { configured: boolean }) {
 
       {rows && rows.length > 0 && (
         <>
-          <div className="row" style={{ justifyContent: 'space-between' }}>
-            <div className="row">
-              <button className="btn sm" onClick={() => setAll(true)} disabled={pending}>
-                {t('import.selectAll')}
-              </button>
-              <button className="btn sm" onClick={() => setAll(false)} disabled={pending}>
-                {t('import.selectNone')}
-              </button>
+          {rows.length > 1 && (
+            <div className="row" style={{ justifyContent: 'space-between' }}>
+              <div className="row">
+                <button className="btn sm" onClick={() => setAll(true)} disabled={pending}>
+                  {t('import.selectAll')}
+                </button>
+                <button className="btn sm" onClick={() => setAll(false)} disabled={pending}>
+                  {t('import.selectNone')}
+                </button>
+              </div>
+              <span className="muted" style={{ fontSize: 13 }}>
+                {plural(t, selected.length, 'import.selectedOne', 'import.selectedMany')}
+              </span>
             </div>
-            <span className="muted" style={{ fontSize: 13 }}>
-              {plural(t, selected.length, 'import.selectedOne', 'import.selectedMany')}
-            </span>
-          </div>
+          )}
 
           <ul className="list">
             {rows.map((row) => (
@@ -198,15 +229,86 @@ export default function YouTubeImport({ configured }: { configured: boolean }) {
             ))}
           </ul>
 
-          <label className="check">
-            <input
-              type="checkbox"
-              checked={withPlaylist}
-              disabled={pending}
-              onChange={(e) => setWithPlaylist(e.target.checked)}
-            />
-            <span>{t('import.createPlaylist', { name: playlistName })}</span>
-          </label>
+          <div className="card stack" style={{ gap: 12 }}>
+            <div className="eyebrow">{t('import.commonTitle')}</div>
+            <div className="row" style={{ flexWrap: 'wrap', alignItems: 'flex-end' }}>
+              <span className="field" style={{ flex: '1 1 170px' }}>
+                <label htmlFor="yt-genre">{t('editor.field.genre')}</label>
+                <select
+                  id="yt-genre"
+                  className="input"
+                  value={genre}
+                  disabled={pending}
+                  onChange={(e) => setGenre(e.target.value)}
+                >
+                  <option value="">{t('import.keepDefault')}</option>
+                  {genres.map((g) => (
+                    <option key={g.code} value={g.code}>
+                      {g.label}
+                    </option>
+                  ))}
+                </select>
+              </span>
+
+              <span className="field" style={{ flex: '1 1 170px' }}>
+                <label htmlFor="yt-country">{t('editor.field.country')}</label>
+                <select
+                  id="yt-country"
+                  className="input"
+                  value={country}
+                  disabled={pending}
+                  onChange={(e) => setCountry(e.target.value)}
+                >
+                  <option value="">{t('import.keepDefault')}</option>
+                  {countries.map((c) => (
+                    <option key={c.code} value={c.code}>
+                      {countryLabel(c, locale)}
+                    </option>
+                  ))}
+                </select>
+              </span>
+
+              <span className="field" style={{ flex: '0 0 110px' }}>
+                <label htmlFor="yt-year">{t('editor.field.year')}</label>
+                <input
+                  id="yt-year"
+                  className="input"
+                  inputMode="numeric"
+                  maxLength={4}
+                  placeholder="1998"
+                  value={year}
+                  disabled={pending}
+                  onChange={(e) => setYear(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                />
+              </span>
+
+              <span className="field" style={{ flex: '1 1 200px' }}>
+                <label htmlFor="yt-album">{t('editor.field.album')}</label>
+                <input
+                  id="yt-album"
+                  className="input"
+                  value={album}
+                  disabled={pending}
+                  onChange={(e) => setAlbum(e.target.value)}
+                />
+              </span>
+            </div>
+            <span className="muted" style={{ fontSize: 12.5 }}>
+              {t('import.commonHint')}
+            </span>
+          </div>
+
+          {kind === 'playlist' && (
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={withPlaylist}
+                disabled={pending}
+                onChange={(e) => setWithPlaylist(e.target.checked)}
+              />
+              <span>{t('import.createPlaylist', { name: playlistName })}</span>
+            </label>
+          )}
 
           <p className="muted" style={{ margin: 0, maxWidth: 620, fontSize: 13 }}>
             {t('import.draftNotice')}

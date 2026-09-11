@@ -1,6 +1,6 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { revalidateBoth } from '@/lib/revalidate';
 import { createClient } from '@/lib/supabase/server';
 import { getT } from '@/lib/i18n-server';
 
@@ -27,7 +27,7 @@ export async function createPlaylist(name: string, isPublic = false): Promise<Pl
     .single();
   if (error) return { ok: false, error: error.message };
 
-  revalidatePath('/me');
+  revalidateBoth('/me');
   return { ok: true, id: data.id };
 }
 
@@ -49,9 +49,9 @@ export async function renamePlaylist(
     })
     .eq('id', id);
   if (error) return { ok: false, error: error.message };
-  revalidatePath('/me');
-  revalidatePath('/playlists');
-  revalidatePath(`/playlists/${id}`);
+  revalidateBoth('/me');
+  revalidateBoth('/playlists');
+  revalidateBoth(`/playlists/${id}`);
   return { ok: true, id };
 }
 
@@ -59,8 +59,8 @@ export async function deletePlaylist(id: string): Promise<PlaylistResult> {
   const supabase = await createClient();
   const { error } = await supabase.from('playlists').delete().eq('id', id);
   if (error) return { ok: false, error: error.message };
-  revalidatePath('/me');
-  revalidatePath('/playlists');
+  revalidateBoth('/me');
+  revalidateBoth('/playlists');
   return { ok: true };
 }
 
@@ -84,7 +84,7 @@ export async function addToPlaylist(playlistId: string, songId: string): Promise
     );
   if (error) return { ok: false, error: error.message };
 
-  revalidatePath(`/playlists/${playlistId}`);
+  revalidateBoth(`/playlists/${playlistId}`);
   return { ok: true, id: playlistId };
 }
 
@@ -96,7 +96,7 @@ export async function removeFromPlaylist(playlistId: string, songId: string): Pr
     .eq('playlist_id', playlistId)
     .eq('song_id', songId);
   if (error) return { ok: false, error: error.message };
-  revalidatePath(`/playlists/${playlistId}`);
+  revalidateBoth(`/playlists/${playlistId}`);
   return { ok: true, id: playlistId };
 }
 
@@ -117,7 +117,7 @@ export async function reorderPlaylist(playlistId: string, songIds: string[]): Pr
     p_song_ids: songIds
   });
   if (error) return { ok: false, error: error.message };
-  revalidatePath(`/playlists/${playlistId}`);
+  revalidateBoth(`/playlists/${playlistId}`);
   return { ok: true, id: playlistId };
 }
 
@@ -235,6 +235,6 @@ export async function duplicatePlaylist(id: string): Promise<PlaylistResult> {
     if (fillError) return { ok: false, error: fillError.message };
   }
 
-  revalidatePath('/me');
+  revalidateBoth('/me');
   return { ok: true, id: copy.id };
 }

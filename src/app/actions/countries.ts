@@ -1,6 +1,6 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { revalidateBoth } from '@/lib/revalidate';
 import { requireAdmin } from '@/lib/guard';
 import { CODE_RE, slugifyCode } from '@/lib/countries';
 
@@ -43,8 +43,8 @@ export async function createCountry(input: CountryInput): Promise<CountryResult>
     return { ok: false, error: error.code === '23505' ? t('err.countryExists') : error.message };
   }
 
-  revalidatePath('/admin/pays');
-  revalidatePath('/chansons');
+  revalidateBoth('/admin/pays');
+  revalidateBoth('/chansons');
   return { ok: true };
 }
 
@@ -62,8 +62,8 @@ export async function updateCountry(code: string, input: CountryInput): Promise<
     .eq('code', code);
   if (error) return { ok: false, error: error.message };
 
-  revalidatePath('/admin/pays');
-  revalidatePath('/chansons');
+  revalidateBoth('/admin/pays');
+  revalidateBoth('/chansons');
   return { ok: true };
 }
 
@@ -79,7 +79,7 @@ export async function deleteCountry(code: string): Promise<CountryResult> {
   const { error } = await supabase.from('countries').delete().eq('code', code);
   if (error) return { ok: false, error: error.message };
 
-  revalidatePath('/admin/pays');
-  revalidatePath('/chansons');
+  revalidateBoth('/admin/pays');
+  revalidateBoth('/chansons');
   return { ok: true };
 }

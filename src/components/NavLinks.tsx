@@ -1,7 +1,8 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/components/LocaleLink';
 import { usePathname } from 'next/navigation';
+import { splitLocale, toCanonical } from '@/lib/locale-path';
 import { useT } from './I18nProvider';
 
 interface Item {
@@ -14,11 +15,15 @@ interface Item {
  * d'où ce composant : le reste de la barre reste rendu sur le serveur.
  */
 export default function NavLinks({ items }: { items: Item[] }) {
-  const pathname = usePathname();
+  // le chemin est public (`/en/songs`), les `href` sont canoniques
+  // (`/chansons`) : on ramène le premier à la forme du second, sinon aucun lien
+  // ne serait jamais actif en anglais
+  const { locale: urlLocale, rest: publicRest } = splitLocale(usePathname());
+  const rest = toCanonical(publicRest, urlLocale ?? 'fr');
   const t = useT();
 
   const isActive = (href: string) =>
-    href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
+    href === '/' ? rest === '/' : rest === href || rest.startsWith(`${href}/`);
 
   return (
     <div className="links">

@@ -41,8 +41,8 @@ export function localeFromAcceptLanguage(header: string | null | undefined): Loc
 const fr = {
   /* ---- navigation ---- */
   'nav.brand': 'ChordGuiTab',
-  'nav.songs': 'Chansons',
-  'nav.playlists': 'Playlists',
+  'nav.songs': 'Chanson',
+  'nav.playlists': 'Playlist',
   'nav.add': 'Nouveau',
   'nav.mySpace': 'Mon espace',
   'nav.moderation': 'Modération',
@@ -89,6 +89,7 @@ const fr = {
     'Pas encore de transcription : il faut au moins dix accords entre crochets, comme dans « pa[G]role », ou une tablature entre {sot} et {eot}.',
 
   'filter.apply': 'Filtrer',
+  'filter.reset': 'Tout afficher',
   'filter.withTab': 'Avec tablature',
   'filter.allGenres': 'Tous les genres',
   'filter.allCountries': 'Toutes les provenances',
@@ -202,9 +203,20 @@ const fr = {
   'meta.tagline': 'Paroles, accords et tablatures',
 
   /* ---- accueil ---- */
-  'home.title': 'Paroles, accords et tablatures',
+  'home.title': 'Je joue de la guitare',
+  /**
+   * L'accroche est découpée en cinq clés plutôt qu'en un bloc de Markdown :
+   * pas d'analyseur à embarquer, pas de `dangerouslySetInnerHTML`, et chaque
+   * phrase reste traduisible indépendamment. Le `<strong>` est porté par le
+   * gabarit, là où il se voit.
+   */
+  'home.hook': 'Jouez. Chantez. Amusez-vous.',
   'home.intro':
-    "Transposition, capo, diagrammes d'accords, défilement automatique et vidéo YouTube synchronisée avec les sections de la chanson. Créez vos playlists, gardez vos favoris.",
+    "Tout ce qu’il vous faut pour jouer vos chansons préférées à la guitare, au même endroit : transposez les accords, utilisez un capo, affichez les diagrammes d’accords et laissez défiler la chanson automatiquement.",
+  'home.intro2':
+    'Et pour jouer encore plus facilement, profitez de vidéos YouTube synchronisées avec les différentes sections de chaque chanson.',
+  'home.outro': 'Créez vos playlists, sauvegardez vos favoris et lancez-vous :',
+  'home.outroStrong': 'votre prochaine session guitare commence ici !',
   'home.browse': 'Parcourir les chansons',
   'home.add': 'Ajouter une chanson',
   'home.latest': 'Dernières publications',
@@ -327,19 +339,20 @@ const fr = {
   'playlist.privateSuffix': ' · privée',
 
   // ------------------------------------------------ import YouTube (admin)
-  'import.title': 'Importer une playlist YouTube',
+  'import.title': 'Importer depuis YouTube',
   'import.cta': 'Importer depuis YouTube',
   'import.backToQueue': '← File de modération',
   'import.intro':
-    'Collez l’adresse d’une playlist YouTube publique pour créer les chansons en lot. Seules les métadonnées sont reprises : titre, artiste et lien vidéo. Les accords restent à saisir.',
+    'Collez l’adresse d’une playlist YouTube publique pour créer les chansons en lot, ou celle d’une seule vidéo pour n’en créer qu’une. Seules les métadonnées sont reprises : titre, artiste et lien vidéo. Les accords restent à saisir.',
   'import.notConfiguredTitle': 'Import désactivé',
   'import.notConfigured':
     'Renseignez YOUTUBE_API_KEY côté serveur (API YouTube Data v3) puis redémarrez pour activer l’import.',
-  'import.urlLabel': 'Adresse de la playlist YouTube',
-  'import.urlPlaceholder': 'https://www.youtube.com/playlist?list=…',
+  'import.urlLabel': 'Adresse d’une playlist ou d’une vidéo YouTube',
+  'import.urlPlaceholder': 'https://www.youtube.com/playlist?list=… ou https://youtu.be/…',
   'import.analyse': 'Analyser',
   'import.analysing': 'Analyse…',
   'import.found': '{count} vidéos trouvées dans « {name} ».',
+  'import.foundVideo': 'Une vidéo trouvée : « {name} ».',
   'import.truncated':
     'Playlist tronquée : seules les 200 premières vidéos sont proposées.',
   'import.empty': 'Aucune vidéo exploitable dans cette playlist.',
@@ -353,6 +366,10 @@ const fr = {
   'import.rowTitle': 'Titre de « {title} »',
   'import.rowArtist': 'Artiste de « {title} »',
   'import.existing': 'déjà en base',
+  'import.commonTitle': 'Communs à toutes les chansons importées',
+  'import.keepDefault': '— laisser la valeur par défaut —',
+  'import.commonHint':
+    'Posés sur chaque chanson créée, et modifiables ensuite une par une. Laissés vides, le genre passe à « Other » et la provenance à « Thaïlande », valeurs par défaut de la base.',
   'import.createPlaylist': 'Créer aussi la playlist « {name} » (privée)',
   'import.draftNotice':
     'Les chansons sont créées en brouillon privé : hors catalogue et hors file de modération jusqu’à ce que vous saisissiez les accords et les rendiez publiques.',
@@ -418,6 +435,20 @@ const fr = {
   'login.resend': 'Renvoyer',
 
   /* ---- modération ---- */
+  'members.title': 'Membres',
+  'members.cta': 'Gérer les membres',
+  'members.intro':
+    'Un administrateur modère les chansons, tient les listes de référence et peut promouvoir d’autres administrateurs. Les adresses e-mail ne sont pas visibles ici : identifiez un membre par son pseudo.',
+  'members.search': 'Chercher un pseudo ou un nom',
+  'members.count': '{count} membres affichés, dont {admins} administrateurs.',
+  'members.empty': 'Aucun membre ne correspond.',
+  'members.admin': 'administrateur',
+  'members.you': 'vous',
+  'members.promote': 'Promouvoir administrateur',
+  'members.demote': 'Retirer le rôle',
+  'members.selfHint': 'On ne retire pas son propre rôle.',
+  'members.confirmPromote':
+    'Donner le rôle d’administrateur à {name} ? Cette personne pourra publier, refuser et supprimer les chansons de tous, et promouvoir d’autres administrateurs.',
   'admin.title': 'Modération',
   'admin.queue': 'File d’attente',
   'admin.reasonHint': 'Un refus exige un motif : il est renvoyé à l’auteur tel quel.',
@@ -543,9 +574,14 @@ const fr = {
   'err.countryCode': 'Code invalide : minuscules, chiffres, tiret ou souligné.',
   'err.countryExists': 'Ce code de provenance existe déjà.',
   'err.unknownCountry': 'Provenance inconnue : elle a peut-être été supprimée.',
+  'err.unknownRef': 'Genre ou provenance inconnu : la liste a peut-être changé depuis l’ouverture de cet écran.',
   'err.featuredFull': 'Cinq chansons sont déjà en avant : retirez-en une d’abord.',
   'err.badPlaylist':
     'Lien de playlist YouTube non reconnu. Les favoris, « à regarder plus tard » et les radios automatiques ne sont pas lisibles.',
+  'err.badLink':
+    'Ce lien n’est ni une playlist ni une vidéo YouTube. Les favoris, « à regarder plus tard » et les radios automatiques ne sont pas lisibles.',
+  'err.noSelfDemote':
+    'Vous ne pouvez pas retirer votre propre rôle d’administrateur : demandez-le à un autre administrateur.',
   'err.ytNotConfigured': 'Import indisponible : la clé d’API YouTube n’est pas configurée.',
   'err.ytNotFound': 'Playlist introuvable. Elle est peut-être privée.',
   'err.ytQuota': 'Quota YouTube épuisé pour aujourd’hui. Réessayez demain.',
@@ -561,8 +597,8 @@ export type MessageKey = keyof typeof fr;
 const en: Record<MessageKey, string> = {
   /* ---- navigation ---- */
   'nav.brand': 'ChordGuiTab',
-  'nav.songs': 'Songs',
-  'nav.playlists': 'Playlists',
+  'nav.songs': 'Song',
+  'nav.playlists': 'Playlist',
   'nav.add': 'New',
   'nav.mySpace': 'My space',
   'nav.moderation': 'Moderation',
@@ -609,6 +645,7 @@ const en: Record<MessageKey, string> = {
     'Not transcribed yet: it takes at least ten bracketed chords, as in “ly[G]rics”, or a tablature between {sot} and {eot}.',
 
   'filter.apply': 'Filter',
+  'filter.reset': 'Show all',
   'filter.withTab': 'With tablature',
   'filter.allGenres': 'All genres',
   'filter.allCountries': 'All origins',
@@ -722,9 +759,14 @@ const en: Record<MessageKey, string> = {
   'meta.tagline': 'Lyrics, chords and tabs',
 
   /* ---- home ---- */
-  'home.title': 'Lyrics, chords and tabs',
+  'home.title': 'I play the guitar',
+  'home.hook': 'Play. Sing. Have fun.',
   'home.intro':
-    'Transposition, capo, chord diagrams, auto-scroll and a YouTube video synced to the song sections. Build playlists, keep your favourites.',
+    'Everything you need to play your favourite songs on the guitar, all in one place: transpose the chords, use a capo, show the chord diagrams and let the song scroll on its own.',
+  'home.intro2':
+    'And to make it easier still, enjoy YouTube videos synced to each section of every song.',
+  'home.outro': 'Build your playlists, save your favourites and dive in:',
+  'home.outroStrong': 'your next guitar session starts here!',
   'home.browse': 'Browse songs',
   'home.add': 'Add a song',
   'home.latest': 'Latest additions',
@@ -847,19 +889,20 @@ const en: Record<MessageKey, string> = {
   'playlist.privateSuffix': ' · private',
 
   // ------------------------------------------------ YouTube import (admin)
-  'import.title': 'Import a YouTube playlist',
+  'import.title': 'Import from YouTube',
   'import.cta': 'Import from YouTube',
   'import.backToQueue': '← Moderation queue',
   'import.intro':
-    'Paste the address of a public YouTube playlist to create songs in bulk. Only metadata is taken: title, artist and video link. Chords still have to be typed.',
+    'Paste the address of a public YouTube playlist to create songs in bulk, or the address of a single video to create just one. Only metadata is taken: title, artist and video link. Chords still have to be typed.',
   'import.notConfiguredTitle': 'Import disabled',
   'import.notConfigured':
     'Set YOUTUBE_API_KEY on the server (YouTube Data API v3), then restart to enable the import.',
-  'import.urlLabel': 'YouTube playlist address',
-  'import.urlPlaceholder': 'https://www.youtube.com/playlist?list=…',
+  'import.urlLabel': 'YouTube playlist or video address',
+  'import.urlPlaceholder': 'https://www.youtube.com/playlist?list=… or https://youtu.be/…',
   'import.analyse': 'Analyse',
   'import.analysing': 'Analysing…',
   'import.found': '{count} videos found in “{name}”.',
+  'import.foundVideo': 'One video found: “{name}”.',
   'import.truncated': 'Playlist truncated: only the first 200 videos are offered.',
   'import.empty': 'No usable video in this playlist.',
   'import.selectAll': 'Select all',
@@ -872,6 +915,10 @@ const en: Record<MessageKey, string> = {
   'import.rowTitle': 'Title of “{title}”',
   'import.rowArtist': 'Artist of “{title}”',
   'import.existing': 'already stored',
+  'import.commonTitle': 'Shared by every imported song',
+  'import.keepDefault': '— keep the default —',
+  'import.commonHint':
+    'Applied to each created song, and editable afterwards one by one. Left empty, the genre falls back to “Other” and the origin to “Thailand”, the database defaults.',
   'import.createPlaylist': 'Also create the playlist “{name}” (private)',
   'import.draftNotice':
     'Songs are created as private drafts: out of the catalogue and out of the moderation queue until you type the chords and make them public.',
@@ -936,6 +983,20 @@ const en: Record<MessageKey, string> = {
   'login.resend': 'Send again',
 
   /* ---- moderation ---- */
+  'members.title': 'Members',
+  'members.cta': 'Manage members',
+  'members.intro':
+    'An administrator moderates songs, maintains the reference lists and can promote other administrators. E-mail addresses are not visible here: identify a member by their username.',
+  'members.search': 'Search a username or a name',
+  'members.count': '{count} members shown, {admins} of them administrators.',
+  'members.empty': 'No member matches.',
+  'members.admin': 'administrator',
+  'members.you': 'you',
+  'members.promote': 'Make administrator',
+  'members.demote': 'Remove the role',
+  'members.selfHint': 'You cannot remove your own role.',
+  'members.confirmPromote':
+    'Give the administrator role to {name}? They will be able to publish, reject and delete anyone’s songs, and to promote other administrators.',
   'admin.title': 'Moderation',
   'admin.queue': 'Queue',
   'admin.reasonHint': 'A rejection needs a reason: it is sent to the author as written.',
@@ -1061,9 +1122,14 @@ const en: Record<MessageKey, string> = {
   'err.countryCode': 'Invalid code: lower case, digits, hyphen or underscore.',
   'err.countryExists': 'That origin code already exists.',
   'err.unknownCountry': 'Unknown origin: it may have been deleted.',
+  'err.unknownRef': 'Unknown genre or origin: the list may have changed since this screen was opened.',
   'err.featuredFull': 'Five songs are already featured: remove one first.',
   'err.badPlaylist':
     'YouTube playlist link not recognised. Liked videos, watch later and auto-generated radios cannot be read.',
+  'err.badLink':
+    'This link is neither a YouTube playlist nor a video. Liked videos, watch later and auto-generated radios cannot be read.',
+  'err.noSelfDemote':
+    'You cannot remove your own admin role: ask another administrator to do it.',
   'err.ytNotConfigured': 'Import unavailable: the YouTube API key is not configured.',
   'err.ytNotFound': 'Playlist not found. It may be private.',
   'err.ytQuota': 'YouTube quota exhausted for today. Try again tomorrow.',

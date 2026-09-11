@@ -1,6 +1,6 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { revalidateBoth } from '@/lib/revalidate';
 import { createClient } from '@/lib/supabase/server';
 import { getT } from '@/lib/i18n-server';
 
@@ -52,6 +52,6 @@ export async function toggleLike(songId: string): Promise<LikeResult> {
     .select('*', { count: 'exact', head: true })
     .eq('song_id', songId);
 
-  revalidatePath('/chansons');
+  revalidateBoth('/chansons');
   return { ok: true, liked: !existing, count: count ?? 0 };
 }

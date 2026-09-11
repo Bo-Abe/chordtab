@@ -1,11 +1,11 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/components/LocaleLink';
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { removeFromPlaylist } from '@/app/actions/playlists';
 import type { QueueNav } from '@/lib/queue';
-import { useT } from './I18nProvider';
+import { useLocalePath, useT } from './I18nProvider';
 
 export type { QueueNav };
 
@@ -29,6 +29,7 @@ const LOOP_ICON = { off: '↻', all: '↻', one: '↻¹' } as const;
 export default function QueueBar({ queue, autoNext, onAutoNextChange }: Props) {
   const t = useT();
   const router = useRouter();
+  const lp = useLocalePath();
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -43,7 +44,7 @@ export default function QueueBar({ queue, autoNext, onAutoNextChange }: Props) {
         setError(res.error ?? t('common.error'));
         return;
       }
-      router.push(queue.nextHref ?? queue.listHref);
+      router.push(lp(queue.nextHref ?? queue.listHref));
     });
   };
 

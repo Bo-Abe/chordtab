@@ -1,7 +1,8 @@
 'use client';
 
-import { createContext, useContext, useMemo } from 'react';
+import { createContext, useCallback, useContext, useMemo } from 'react';
 import { DEFAULT_LOCALE, translator, type Locale, type Translate } from '@/lib/i18n';
+import { localePath } from '@/lib/locale-path';
 
 interface I18n {
   locale: Locale;
@@ -29,4 +30,15 @@ export function useI18n(): I18n {
 /** Raccourci : `const t = useT()`. */
 export function useT(): Translate {
   return useContext(Ctx).t;
+}
+
+/**
+ * Préfixe un chemin interne de la langue courante, côté client.
+ *
+ * `<Link>` s'en charge tout seul ; ce hook sert aux navigations impératives,
+ * où il n'y a pas de composant pour le faire — `router.push`, `router.replace`.
+ */
+export function useLocalePath(): (path: string) => string {
+  const { locale } = useI18n();
+  return useCallback((path: string) => localePath(locale, path), [locale]);
 }

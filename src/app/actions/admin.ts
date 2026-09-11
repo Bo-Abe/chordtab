@@ -1,6 +1,6 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { revalidateBoth } from '@/lib/revalidate';
 import { requireAdmin } from '@/lib/guard';
 
 export interface ModerationResult {
@@ -19,9 +19,9 @@ export async function approveSong(id: string, note?: string): Promise<Moderation
     .eq('id', id);
   if (error) return { ok: false, error: error.message };
 
-  revalidatePath('/admin');
-  revalidatePath('/chansons');
-  revalidatePath('/');
+  revalidateBoth('/admin');
+  revalidateBoth('/chansons');
+  revalidateBoth('/');
   return { ok: true };
 }
 
@@ -37,7 +37,7 @@ export async function rejectSong(id: string, note: string): Promise<ModerationRe
     .eq('id', id);
   if (error) return { ok: false, error: error.message };
 
-  revalidatePath('/admin');
+  revalidateBoth('/admin');
   return { ok: true };
 }
 
@@ -52,20 +52,38 @@ export async function unpublishSong(id: string, note: string): Promise<Moderatio
     .eq('id', id);
   if (error) return { ok: false, error: error.message };
 
-  revalidatePath('/admin');
-  revalidatePath('/chansons');
+  revalidateBoth('/admin');
+  revalidateBoth('/chansons');
   return { ok: true };
 }
 
-/** Donne ou retire le rôle administrateur. */
+/**
+ * Donne ou retire le rôle administrateur.
+ *
+ * On refuse de se retirer son propre rôle : l'administrateur qui clique par
+ * mégarde perdrait l'accès à l'écran qui permet de le rendre, et il faudrait
+ * repasser par le SQL Editor. Un autre administrateur peut toujours le
+ * rétrograder — c'est le chemin voulu, il reste quelqu'un pour revenir dessus.
+ *
+ * Le contrôle vit ici, dans l'action, et pas seulement dans le bouton
+ * désactivé : le client peut appeler la Server Action directement.
+ * En dessous, le trigger `profiles_guard_role_trg` et la policy
+ * `profiles_update_own` refusent déjà tout changement de rôle par un
+ * non-administrateur.
+ */
 export async function setUserRole(userId: string, role: 'user' | 'admin'): Promise<ModerationResult> {
-  const { supabase, error: authError } = await requireAdmin();
+  const { supabase, t, userId: adminId, error: authError } = await requireAdmin();
   if (authError) return { ok: false, error: authError };
+
+  if (userId === adminId && role !== 'admin') {
+    return { ok: false, error: t('err.noSelfDemote') };
+  }
 
   const { error } = await supabase.from('profiles').update({ role }).eq('id', userId);
   if (error) return { ok: false, error: error.message };
 
-  revalidatePath('/admin/membres');
+  revalidateBoth('/admin/membres');
+  revalidateBoth('/admin');
   return { ok: true };
 }
 
@@ -88,8 +106,8 @@ export async function toggleFeatured(id: string, featured: boolean): Promise<Mod
     return { ok: false, error: error.code === 'P0001' ? t('err.featuredFull') : error.message };
   }
 
-  revalidatePath('/admin');
-  revalidatePath('/chansons');
-  revalidatePath('/');
+  revalidateBoth('/admin');
+  revalidateBoth('/chansons');
+  revalidateBoth('/');
   return { ok: true };
 }
