@@ -693,6 +693,74 @@ Trois conséquences techniques :
 Un clic ailleurs, ou la touche Échap, referme le menu : sinon vingt-quatre menus
 s'empileraient les uns sur les autres.
 
+## Sélection multiple
+
+En **mode liste**, « Mon espace » et la file de modération laissent cocher plusieurs
+chansons et agir sur toute la sélection. Le mode cartes ne l'offre pas : une grille
+de vignettes ne se parcourt pas ligne à ligne, et y coller des cases produirait un
+damier illisible.
+
+### Mon espace : éditer en lot
+
+Visibilité, déclaration de droits, provenance, genre, album, année. Un champ laissé vide vaut
+« ne pas changer » et **n'entre pas dans la requête** — sans cette règle, appliquer
+« genre = Blues » à trente chansons effacerait au passage trente albums et trente
+années.
+
+Conséquence assumée : cet écran ne sait pas *vider* un album ou une année. Un champ
+vide veut dire « laisse tranquille », et les deux sens ne tiennent pas dans une même
+case. L'éditeur d'une chanson, lui, sait le faire.
+
+Deux points qui ne se devinent pas :
+
+- **La déclaration de droits se pose et se retire en lot.** C'est une affirmation
+  juridique, alors rien ne la coche à la place du membre : le champ vaut
+  « ne pas changer » par défaut, et choisir de déclarer affiche le **texte intégral**
+  de ce qu'on affirme, avec le nombre de chansons concernées. Un libellé abrégé dans
+  une liste déroulante ne suffit pas pour trente morceaux d'un seul clic. La retirer
+  est possible — on peut s'être trompé — mais cela ne dépublie pas : la file de
+  modération affiche « droits non déclarés », et un administrateur tranche.
+- **Aucun filtre sur l'auteur côté code.** La policy `songs_update` impose déjà
+  `author_id = auth.uid() or is_admin()` : une ligne qui n'est pas à vous n'est pas
+  touchée. Réécrire la condition en TypeScript donnerait deux règles à tenir
+  d'accord, dont une seule fait foi. En revanche l'action renvoie le **nombre de
+  lignes réellement modifiées** : sans ça, une sélection partiellement refusée
+  passerait pour un succès complet.
+- **Passer une chanson en privée la sort de la file de modération** : si elle était
+  `pending`, elle redevient un brouillon. C'est la règle que `submitSong()` applique
+  déjà en refusant d'envoyer un morceau privé à la validation ; sans ce retour en
+  arrière, passer trente chansons en privé laisserait trente lignes invisibles à
+  traiter dans `/admin`.
+
+### Modération : publier ou dépublier en lot
+
+Rien d'autre. Le motif est **obligatoire pour dépublier** — il part chez l'auteur,
+qui doit savoir ce qu'on lui reproche — et facultatif pour publier. Le même motif
+va sur toute la sélection : pour un motif par chanson, les boutons de chaque ligne
+restent là. Dépublier demande confirmation ; publier, non — c'est l'issue attendue
+de la file, et une dépublication groupée se rattrape péniblement, une ligne à la
+fois.
+
+La file affiche désormais la pastille « privée ». En lot on publie sans ouvrir les
+chansons : sans cette pastille on publierait un morceau qui resterait caché, sa
+visibilité appartenant à son auteur.
+
+### Frontière serveur / client
+
+`BulkRows` porte la sélection et reçoit la barre d'actions sous forme de fonction.
+Une fonction **ne traverse pas** la frontière serveur / client : une page serveur ne
+peut donc pas la lui passer directement. D'où `BulkSongList` et `BulkModerationList`,
+deux relais entièrement clients où la fonction reste locale.
+
+Le piège mérite d'être connu : ce défaut **compile sans broncher** et ne lève qu'au
+rendu, sur un écran qui exige une session. Il peut donc traverser un `tsc`, un
+`next build` et une visite anonyme sans se montrer.
+
+Les cellules d'une ligne, elles, traversent sans problème : ce sont des `ReactNode`
+déjà rendus côté serveur. Le composant client ne fabrique que la ligne et sa case —
+sinon il aurait fallu rouvrir la ligne pour y glisser la case, ou empiler un
+conteneur de plus qui aurait cassé la grille.
+
 ## Provenance, mise en avant, voix et tri
 
 ### Provenance (« pays »)
@@ -1085,6 +1153,9 @@ src/components/Heart.tsx         cœur décoratif du « j'aime »
 src/components/CountryManager.tsx  édition des provenances
 src/components/GenreManager.tsx    édition des genres
 src/components/MemberManager.tsx   promotion / rétrogradation des membres
+src/components/BulkRows.tsx        sélection multiple : cases et barre d'actions
+src/components/BulkSongEdit.tsx    édition groupée : visibilité, genre, album…
+src/components/BulkModeration.tsx  publication / dépublication groupée
 src/components/YouTubeImport.tsx analyse, relecture et import (playlist ou vidéo)
 src/components/PlaylistItems.tsx  ordre, retrait, « lire ensuite »
 src/components/PlaylistActions.tsx partage, duplication, description

@@ -1036,3 +1036,38 @@ textarea:focus-visible,
   .cd-dot, .cd-name { fill: #000; }
   .cd-line { stroke: #666; }
 }
+
+/* ---------- selection multiple (mon espace, moderation) ---------- */
+.bulk-head {
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  padding: 0 8px 10px;
+}
+/* la barre suit le defilement : une liste longue mettrait sinon les actions
+   hors de vue au moment ou l'on finit de cocher */
+.bulk-bar {
+  position: sticky; top: 8px; z-index: 2;
+  margin-bottom: 12px; padding: 14px 16px;
+  background: var(--bg-2); border: 1px solid var(--line); border-radius: 8px;
+}
+.bulk-list .stack-row { grid-template-columns: 26px 60px minmax(0, 1fr) auto; }
+/* la moderation n'a pas de colonne d'actions : elles vivent sous le titre */
+.bulk-list .stack-row.admin-row { grid-template-columns: 26px 60px minmax(0, 1fr); }
+.bulk-list .stack-row.picked { background: var(--bg-3); }
+.bulk-pick { align-self: center; accent-color: var(--accent); width: 16px; height: 16px; }
+.bulk-list .stack-row.top .bulk-pick { align-self: start; margin-top: 3px; }
+@media (max-width: 720px) {
+  .bulk-list .stack-row,
+  .bulk-list .stack-row.admin-row { grid-template-columns: 26px 60px minmax(0, 1fr); }
+  .bulk-list .stack-row .acts { grid-column: 1 / -1; }
+}
+
+/* ---------- bandeau de l'accueil ---------- */
+.hero-banner {
+  /* il vit dans la grille du bandeau-titre et occupe les deux colonnes ;
+     l'espacement vient du `row-gap`, pas d'une marge */
+  grid-column: 1 / -1; margin: 0; overflow: hidden;
+  border: 1px solid var(--line); border-radius: var(--radius);
+}
+/* l'image porte ses dimensions natives : `height: auto` garde ses
+   proportions quand la largeur est contrainte, sinon elle s'ecrase */
+.hero-banner img { display: block; width: 100%; height: auto; }

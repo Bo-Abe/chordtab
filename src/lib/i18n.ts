@@ -435,6 +435,33 @@ const fr = {
   'login.resend': 'Renvoyer',
 
   /* ---- modération ---- */
+  /* ---- sélection multiple ---- */
+  'bulk.selectAll': 'Tout sélectionner',
+  'bulk.selectedOne': '{count} sélectionnée',
+  'bulk.selectedMany': '{count} sélectionnées',
+  'bulk.pick': 'Sélectionner « {title} »',
+  'bulk.apply': 'Appliquer à {count}',
+  'bulk.applying': 'Application…',
+  'bulk.doneOne': '{count} chanson modifiée.',
+  'bulk.doneMany': '{count} chansons modifiées.',
+  'bulk.keep': '— ne pas changer —',
+  'bulk.visibility': 'Visibilité',
+  'bulk.rights': 'Déclaration de droits',
+  'bulk.rightsYes': 'Je déclare avoir le droit de publier',
+  'bulk.rightsNo': 'Retirer la déclaration',
+  'bulk.rightsOne': 'Pour {count} chanson sélectionnée.',
+  'bulk.rightsMany': 'Pour les {count} chansons sélectionnées.',
+  'bulk.public': 'Publique',
+  'bulk.private': 'Privée',
+  'bulk.hint':
+    'Un champ laissé vide n’est pas touché. Pour vider un album ou une année, passez par l’éditeur de la chanson. Une chanson passée en privée sort de la file de modération et redevient un brouillon. Retirer la déclaration de droits ne dépublie pas : la file de modération le signale, et un administrateur tranche.',
+  'bulk.publish': 'Publier {count}',
+  'bulk.unpublish': 'Dépublier {count}',
+  'bulk.confirmUnpublish':
+    'Dépublier {count} chansons ? Elles repassent en refusées et leurs auteurs reçoivent le motif.',
+  'bulk.moderationHint':
+    'Le motif est obligatoire pour dépublier — il est renvoyé tel quel aux auteurs — et facultatif pour publier. Le même motif part sur toute la sélection.',
+
   'members.title': 'Membres',
   'members.cta': 'Gérer les membres',
   'members.intro':
@@ -575,6 +602,7 @@ const fr = {
   'err.countryExists': 'Ce code de provenance existe déjà.',
   'err.unknownCountry': 'Provenance inconnue : elle a peut-être été supprimée.',
   'err.unknownRef': 'Genre ou provenance inconnu : la liste a peut-être changé depuis l’ouverture de cet écran.',
+  'err.nothingToChange': 'Aucun champ à modifier : choisissez au moins une valeur.',
   'err.featuredFull': 'Cinq chansons sont déjà en avant : retirez-en une d’abord.',
   'err.badPlaylist':
     'Lien de playlist YouTube non reconnu. Les favoris, « à regarder plus tard » et les radios automatiques ne sont pas lisibles.',
@@ -983,6 +1011,33 @@ const en: Record<MessageKey, string> = {
   'login.resend': 'Send again',
 
   /* ---- moderation ---- */
+  /* ---- multiple selection ---- */
+  'bulk.selectAll': 'Select all',
+  'bulk.selectedOne': '{count} selected',
+  'bulk.selectedMany': '{count} selected',
+  'bulk.pick': 'Select “{title}”',
+  'bulk.apply': 'Apply to {count}',
+  'bulk.applying': 'Applying…',
+  'bulk.doneOne': '{count} song changed.',
+  'bulk.doneMany': '{count} songs changed.',
+  'bulk.keep': '— leave unchanged —',
+  'bulk.visibility': 'Visibility',
+  'bulk.rights': 'Rights declaration',
+  'bulk.rightsYes': 'I declare I have the right to publish',
+  'bulk.rightsNo': 'Withdraw the declaration',
+  'bulk.rightsOne': 'For {count} selected song.',
+  'bulk.rightsMany': 'For the {count} selected songs.',
+  'bulk.public': 'Public',
+  'bulk.private': 'Private',
+  'bulk.hint':
+    'A field left empty is not touched. To clear an album or a year, use the song editor. A song turned private leaves the moderation queue and goes back to draft. Withdrawing the rights declaration does not unpublish: the moderation queue flags it, and an administrator decides.',
+  'bulk.publish': 'Publish {count}',
+  'bulk.unpublish': 'Unpublish {count}',
+  'bulk.confirmUnpublish':
+    'Unpublish {count} songs? They go back to rejected and their authors receive the reason.',
+  'bulk.moderationHint':
+    'A reason is required to unpublish — it is sent to the authors as written — and optional to publish. The same reason goes to the whole selection.',
+
   'members.title': 'Members',
   'members.cta': 'Manage members',
   'members.intro':
@@ -1123,6 +1178,7 @@ const en: Record<MessageKey, string> = {
   'err.countryExists': 'That origin code already exists.',
   'err.unknownCountry': 'Unknown origin: it may have been deleted.',
   'err.unknownRef': 'Unknown genre or origin: the list may have changed since this screen was opened.',
+  'err.nothingToChange': 'Nothing to change: pick at least one value.',
   'err.featuredFull': 'Five songs are already featured: remove one first.',
   'err.badPlaylist':
     'YouTube playlist link not recognised. Liked videos, watch later and auto-generated radios cannot be read.',

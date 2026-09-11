@@ -10,6 +10,9 @@ import SongCover from '@/components/SongCover';
 import SongRowActions from '@/components/SongRowActions';
 import PlaylistManager from '@/components/PlaylistManager';
 import ViewToggle from '@/components/ViewToggle';
+import BulkSongList from '@/components/BulkSongList';
+import { listCountries } from '@/lib/countries-server';
+import { listGenres } from '@/lib/genres-server';
 import { songHref } from '@/lib/queue';
 import type { MessageKey, Translate } from '@/lib/i18n';
 import type { ViewMode } from '@/lib/view';
@@ -104,6 +107,11 @@ async function MySongs(supabase: SupabaseClient, userId: string, t: Translate, v
   const songs = (data ?? []) as SongWithAuthor[];
   if (!songs.length) return <p className="muted">{t('me.noSongs')}</p>;
 
+  // listes de référence de la barre groupée ; inutiles en cartes, où la
+  // sélection multiple n'existe pas
+  const [countries, genres] =
+    view === 'list' ? await Promise.all([listCountries(), listGenres()]) : [[], []];
+
   // en cartes, le statut passe dans la carte et les actions sous la grille
   if (view === 'cards') {
     return (
@@ -122,40 +130,47 @@ async function MySongs(supabase: SupabaseClient, userId: string, t: Translate, v
   }
 
   return (
-    <div className="stack-rows">
-      {songs.map((s) => (
-        <div key={s.id} className={`stack-row${s.review_note ? ' top' : ''}`}>
-          <SongCover song={s} size="thumb" />
-          <div>
-            <div className="row" style={{ gap: 10 }}>
-              <Link className="t" href={`/chansons/${s.slug}`}>{s.title}</Link>
-              {s.visibility === 'private' ? (
-                <span className="badge private">{t('badge.private')}</span>
-              ) : (
-                <span className={`badge ${s.status}`}>{t(STATUS_KEY[s.status])}</span>
+    <BulkSongList
+      countries={countries}
+      genres={genres}
+      rows={songs.map((s) => ({
+        id: s.id,
+        title: s.title,
+        className: s.review_note ? 'top' : undefined,
+        cells: (
+          <>
+            <SongCover song={s} size="thumb" />
+            <div>
+              <div className="row" style={{ gap: 10 }}>
+                <Link className="t" href={`/chansons/${s.slug}`}>{s.title}</Link>
+                {s.visibility === 'private' ? (
+                  <span className="badge private">{t('badge.private')}</span>
+                ) : (
+                  <span className={`badge ${s.status}`}>{t(STATUS_KEY[s.status])}</span>
+                )}
+              </div>
+              <div className="d">
+                {s.artist || '—'}
+                {s.song_key && <> · <span className="mono">{s.song_key}</span></>}
+                {s.capo > 0 && <> · {t('rows.capo').toLowerCase()} <span className="mono">{s.capo}</span></>}
+              </div>
+              {s.review_note && (
+                <div className={`note-box${s.status === 'rejected' ? ' bad' : ''}`}>
+                  <span className="eyebrow k" style={s.status === 'rejected' ? { color: 'var(--danger)' } : undefined}>
+                    {t('common.note')}
+                  </span>
+                  <span className="v">{s.review_note}</span>
+                </div>
               )}
             </div>
-            <div className="d">
-              {s.artist || '—'}
-              {s.song_key && <> · <span className="mono">{s.song_key}</span></>}
-              {s.capo > 0 && <> · {t('rows.capo').toLowerCase()} <span className="mono">{s.capo}</span></>}
+            <div className="acts">
+              <Link className="btn sm" href={`/chansons/${s.slug}/modifier`}>{t('common.edit')}</Link>
+              <SongRowActions id={s.id} status={s.status} visibility={s.visibility} revision={!!s.published_at} />
             </div>
-            {s.review_note && (
-              <div className={`note-box${s.status === 'rejected' ? ' bad' : ''}`}>
-                <span className="eyebrow k" style={s.status === 'rejected' ? { color: 'var(--danger)' } : undefined}>
-                  {t('common.note')}
-                </span>
-                <span className="v">{s.review_note}</span>
-              </div>
-            )}
-          </div>
-          <div className="acts">
-            <Link className="btn sm" href={`/chansons/${s.slug}/modifier`}>{t('common.edit')}</Link>
-            <SongRowActions id={s.id} status={s.status} visibility={s.visibility} revision={!!s.published_at} />
-          </div>
-        </div>
-      ))}
-    </div>
+          </>
+        )
+      }))}
+    />
   );
 }
 

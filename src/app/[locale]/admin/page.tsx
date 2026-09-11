@@ -9,6 +9,7 @@ import ModerationRow from '@/components/ModerationRow';
 import SongCard from '@/components/SongCard';
 import SongCover from '@/components/SongCover';
 import ViewToggle from '@/components/ViewToggle';
+import BulkModerationList from '@/components/BulkModerationList';
 import type { SongStatus, SongWithAuthor } from '@/lib/types';
 
 export async function generateMetadata() {
@@ -111,39 +112,51 @@ export default async function AdminPage({
           ))}
         </div>
       ) : (
-        <div className="stack-rows" style={{ marginTop: 22 }}>
-          {songs.map((s) => (
-            <div key={s.id} className="stack-row top" style={{ gridTemplateColumns: '60px minmax(0, 1fr)' }}>
-              <SongCover song={s} size="thumb" />
-              <div className="stack" style={{ gap: 12 }}>
-                <div>
-                  <div className="row" style={{ gap: 10 }}>
-                    <Link className="t" href={`/chansons/${s.slug}`}>{s.title}</Link>
-                    {s.artist && <span className="d">{s.artist}</span>}
-                  </div>
-                  <div className="d" style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginTop: 4 }}>
-                    {s.published_at && (
-                      <span className="badge pending">{t('admin.revision')}</span>
-                    )}
-                    <span>
-                      {t('admin.submittedBy', { author: s.author?.display_name || s.author?.username || '—' })}
-                    </span>
-                    <span className="mono">{new Date(s.updated_at).toLocaleString(intlLocale(locale))}</span>
-                    <span className={s.rights_ack ? 'success' : 'error'}>
-                      {s.rights_ack ? t('admin.rightsOk') : t('admin.rightsMissing')}
-                    </span>
-                  </div>
-                  {s.review_note && (
-                    <div className="note-box">
-                      <span className="eyebrow k">{t('admin.currentNote')}</span>
-                      <span className="v">{s.review_note}</span>
+        <div style={{ marginTop: 22 }}>
+          <BulkModerationList
+            rows={songs.map((s) => ({
+              id: s.id,
+              title: s.title,
+              className: 'top admin-row',
+              cells: (
+                <>
+                  <SongCover song={s} size="thumb" />
+                  <div className="stack" style={{ gap: 12 }}>
+                    <div>
+                      <div className="row" style={{ gap: 10 }}>
+                        <Link className="t" href={`/chansons/${s.slug}`}>{s.title}</Link>
+                        {s.artist && <span className="d">{s.artist}</span>}
+                        {/* en lot on publie sans ouvrir : la visibilité doit se
+                            voir, sinon on publie une chanson qui restera cachée */}
+                        {s.visibility === 'private' && (
+                          <span className="badge private">{t('badge.private')}</span>
+                        )}
+                      </div>
+                      <div className="d" style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginTop: 4 }}>
+                        {s.published_at && (
+                          <span className="badge pending">{t('admin.revision')}</span>
+                        )}
+                        <span>
+                          {t('admin.submittedBy', { author: s.author?.display_name || s.author?.username || '—' })}
+                        </span>
+                        <span className="mono">{new Date(s.updated_at).toLocaleString(intlLocale(locale))}</span>
+                        <span className={s.rights_ack ? 'success' : 'error'}>
+                          {s.rights_ack ? t('admin.rightsOk') : t('admin.rightsMissing')}
+                        </span>
+                      </div>
+                      {s.review_note && (
+                        <div className="note-box">
+                          <span className="eyebrow k">{t('admin.currentNote')}</span>
+                          <span className="v">{s.review_note}</span>
+                        </div>
+                      )}
                     </div>
-                  )}
-                </div>
-                <ModerationRow id={s.id} status={s.status} slug={s.slug} featured={!!s.featured_at} />
-              </div>
-            </div>
-          ))}
+                    <ModerationRow id={s.id} status={s.status} slug={s.slug} featured={!!s.featured_at} />
+                  </div>
+                </>
+              )
+            }))}
+          />
         </div>
       )}
     </main>

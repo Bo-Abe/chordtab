@@ -5,7 +5,8 @@ import { createClient } from '@/lib/supabase/server';
 import { parseYouTubeId } from '@/lib/youtube';
 import { getT } from '@/lib/i18n-server';
 import type { Translate } from '@/lib/i18n';
-import type { SongVisibility } from '@/lib/types';
+import { BULK_MAX } from '@/lib/bulk';
+import type { Song, SongVisibility } from '@/lib/types';
 
 export interface SongInput {
   id?: string;
@@ -143,4 +144,120 @@ export async function deleteSong(id: string): Promise<ActionResult> {
   revalidateBoth('/me');
   revalidateBoth('/chansons');
   return { ok: true };
+}
+
+
+/**
+ * Champs modifiables en lot. Une clé **absente** n'est pas touchée — ce n'est
+ * pas la même chose qu'une chaîne vide, qui viderait le champ. D'où le choix de
+ * ne recopier que les clés présentes plutôt que de construire une ligne
+ * complète : une ligne complète écraserait l'album de trente chansons avec du
+ * vide parce que l'écran ne l'a pas demandé.
+ */
+export interface BulkPatch {
+  visibility?: SongVisibility;
+  /**
+   * Déclaration de droits. Booléen, donc `undefined` — et non `false` — veut
+   * dire « ne pas y toucher » : une valeur à deux états a besoin d'un
+   * troisième pour exprimer l'abstention.
+   */
+  rights_ack?: boolean;
+  /** code d'une ligne de `countries` */
+  country?: string;
+  /** code d'une ligne de `genres` */
+  genre?: string;
+  album?: string;
+  /** année sur quatre chiffres, en texte comme dans l'éditeur */
+  year?: string;
+}
+
+export interface BulkResult {
+  ok: boolean;
+  error?: string;
+  /** lignes réellement modifiées — peut être inférieur à la sélection */
+  updated?: number;
+}
+
+/**
+ * Modifie plusieurs chansons d'un coup : visibilité, provenance, genre, album,
+ * année.
+ *
+ * **Aucun filtre sur l'auteur ici, et c'est voulu.** La policy `songs_update`
+ * impose déjà `author_id = auth.uid() or is_admin()` : une ligne qui n'est pas
+ * à vous n'est simplement pas touchée. Réécrire la condition en TypeScript
+ * donnerait deux règles à tenir d'accord, dont une seule fait foi.
+ *
+ * En revanche on renvoie le **nombre de lignes réellement modifiées** : sans
+ * ça, une sélection partiellement refusée passerait pour un succès complet.
+ */
+export async function bulkUpdateSongs(ids: string[], patch: BulkPatch): Promise<BulkResult> {
+  const { t } = await getT();
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { ok: false, error: t('err.signInRequired') };
+
+  if (!Array.isArray(ids) || ids.length === 0) return { ok: false, error: t('err.nothingSelected') };
+  if (ids.length > BULK_MAX) return { ok: false, error: t('err.tooManyItems', { max: BULK_MAX }) };
+
+  /**
+   * Ligne partielle typée, et non un sac de clés : c'est ce qui fait qu'une
+   * faute de frappe sur un nom de colonne échoue à la compilation plutôt qu'au
+   * milieu d'une modification de deux cents chansons.
+   */
+  const row: Partial<
+    Pick<Song, 'visibility' | 'country' | 'genre' | 'album' | 'year' | 'rights_ack'>
+  > = {};
+  if (patch.visibility === 'public' || patch.visibility === 'private') {
+    row.visibility = patch.visibility;
+  }
+  /**
+   * La déclaration de droits est une affirmation juridique, faite ici sur
+   * plusieurs chansons à la fois. Rien ne la coche à la place du membre : elle
+   * n'entre dans la requête que si elle a été choisie explicitement, et
+   * l'écran affiche le texte complet de ce qui est déclaré avant d'appliquer.
+   *
+   * La retirer est possible — on peut s'être trompé. Cela ne dépublie pas
+   * pour autant : la file de modération montre « droits non déclarés », et
+   * c'est à un administrateur de trancher.
+   */
+  if (typeof patch.rights_ack === 'boolean') row.rights_ack = patch.rights_ack;
+  if (patch.country != null) row.country = patch.country.trim() || null;
+  if (patch.genre != null) row.genre = patch.genre.trim() || null;
+  if (patch.album != null) row.album = patch.album.trim().slice(0, 200) || null;
+  if (patch.year != null) {
+    const year = patch.year.trim();
+    if (year && !/^\d{4}$/.test(year)) return { ok: false, error: t('err.badYear') };
+    row.year = year ? Number(year) : null;
+  }
+
+  if (Object.keys(row).length === 0) return { ok: false, error: t('err.nothingToChange') };
+
+  const { data, error } = await supabase.from('songs').update(row).in('id', ids).select('id');
+  // 23503 = clé étrangère : un genre ou une provenance supprimé entre-temps
+  if (error) {
+    return { ok: false, error: error.code === '23503' ? t('err.unknownRef') : error.message };
+  }
+
+  const touched = (data ?? []).map((s) => s.id);
+
+  /**
+   * Une chanson privée n'a rien à faire dans la file de modération : c'est la
+   * règle que `submitSong()` applique déjà en refusant d'y envoyer un morceau
+   * privé. Sans ce retour en brouillon, passer trente chansons en privé
+   * laisserait trente lignes invisibles à traiter dans /admin.
+   */
+  if (row.visibility === 'private' && touched.length) {
+    const { error: statusError } = await supabase
+      .from('songs')
+      .update({ status: 'draft' })
+      .in('id', touched)
+      .eq('status', 'pending');
+    if (statusError) return { ok: false, error: statusError.message };
+  }
+
+  revalidateBoth('/me');
+  revalidateBoth('/chansons');
+  revalidateBoth('/admin');
+  revalidateBoth('/');
+  return { ok: true, updated: touched.length };
 }
