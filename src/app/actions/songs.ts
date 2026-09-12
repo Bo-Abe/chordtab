@@ -47,7 +47,16 @@ function validate(input: SongInput, t: Translate): string | null {
   if (input.year && !/^\d{4}$/.test(input.year)) return t('err.badYear');
   const wantsReview = input.submit && input.visibility !== 'private';
   if (wantsReview && !input.rights_ack) return t('err.rightsRequired');
-  if (wantsReview && !input.content.trim()) return t('err.emptySong');
+  /*
+   * Une chanson doit apporter quelque chose : des paroles et des accords, ou
+   * une vidéo. Exiger du texte seul fermait la porte à l'import YouTube, qui
+   * crée des morceaux à `content` vide avec leur seule vidéo — un karaoké ou
+   * un tuto n'a pas toujours de grille d'accords à saisir. Les deux vides
+   * restent refusés : c'est alors une page sans contenu.
+   */
+  if (wantsReview && !input.content.trim() && !input.video_url?.trim()) {
+    return t('err.emptySong');
+  }
   return null;
 }
 
@@ -121,14 +130,17 @@ export async function submitSong(id: string): Promise<ActionResult> {
   const supabase = await createClient();
   const { data: song, error: readErr } = await supabase
     .from('songs')
-    .select('content, rights_ack, slug, visibility')
+    .select('content, video_url, rights_ack, slug, visibility')
     .eq('id', id)
     .single();
   if (readErr) return { ok: false, error: readErr.message };
   if (song.visibility === 'private') {
     return { ok: false, error: t('err.privateBeforeSubmit') };
   }
-  if (!song.content.trim()) return { ok: false, error: t('err.emptySong') };
+  // même règle que `validate()` : du texte, ou une vidéo
+  if (!song.content.trim() && !(song.video_url ?? '').trim()) {
+    return { ok: false, error: t('err.emptySong') };
+  }
   if (!song.rights_ack) return { ok: false, error: t('err.rightsMissing') };
 
   const { error } = await supabase.from('songs').update({ status: 'pending' }).eq('id', id);

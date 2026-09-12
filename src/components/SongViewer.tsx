@@ -249,16 +249,29 @@ export default function SongViewer({ song, queue = null, autoplay = false, child
         </div>
       )}
 
-      <Sheet
-        song={parsed}
-        options={{ transpose, capo, flat, french, columns, hideChords }}
-        activeIndex={activeIndex}
-        onSeek={(sec) => {
-          setShowVideo(true);
-          playerRef.current?.seek(sec);
-          playerRef.current?.play();
-        }}
-      />
+      {/*
+        Une chanson peut n'être qu'une vidéo — un karaoké, un tuto. Sans ce mot,
+        la page montrerait un blanc entre la barre d'outils et le défilement
+        automatique, qu'on prendrait pour un chargement raté.
+
+        Le test porte sur `song.content`, pas sur `parsed.items` : un contenu
+        vide donne quand même un item — une ligne blanche — et la partition
+        paraîtrait remplie.
+      */}
+      {!song.content?.trim() ? (
+        <p className="muted" style={{ margin: '26px 0' }}>{t('viewer.noSheet')}</p>
+      ) : (
+        <Sheet
+          song={parsed}
+          options={{ transpose, capo, flat, french, columns, hideChords }}
+          activeIndex={activeIndex}
+          onSeek={(sec) => {
+            setShowVideo(true);
+            playerRef.current?.seek(sec);
+            playerRef.current?.play();
+          }}
+        />
+      )}
 
       <div className="end-pad" />
 

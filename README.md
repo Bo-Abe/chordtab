@@ -466,9 +466,10 @@ Fonctionnement :
    base sont détectées par identifiant (peu importe la forme de l'URL stockée),
    affichées « déjà en base » et non importables.
 4. **Création** — les chansons sont créées en **brouillon privé** (`status = 'draft'`,
-   `visibility = 'private'`), donc hors catalogue et hors file de modération. Une
-   chanson sans accords ne vaut rien : elle ne doit pas polluer la recherche. Une
-   playlist privée du même nom peut être créée pour regrouper l'import.
+   `visibility = 'private'`), donc hors catalogue et hors file de modération : trente
+   lignes devinées par une heuristique n'entrent pas dans la recherche sans qu'on les
+   ait regardées. Une playlist privée du même nom peut être créée pour regrouper
+   l'import.
 
 **Champs communs.** Genre, provenance, année et album se saisissent une fois et se
 posent sur toutes les chansons créées. Un import vient presque toujours d'un ensemble
@@ -504,6 +505,29 @@ Une nuance sur la chaîne, utile quand l'artiste de secours paraît faux : l'end
 `playlistItems` donne `videoOwnerChannelTitle`, l'endpoint `videos` donne
 `channelTitle`. Même information, deux noms — d'où deux lectures dans
 `src/lib/youtube-api.ts`.
+
+### Ce qu'il faut pour publier
+
+Trois conditions, vérifiées au même endroit à l'enregistrement (`validate()`) et à
+l'envoi en modération (`submitSong()`), dans `src/app/actions/songs.ts` :
+
+1. la chanson n'est pas **privée** — une chanson cachée n'a rien à faire dans la file ;
+2. la **déclaration de droits** est posée ;
+3. il y a **quelque chose à montrer** : des paroles et des accords, **ou** une vidéo.
+
+La troisième a longtemps exigé du texte, et uniquement du texte. C'était une impasse
+pour l'import YouTube, qui crée les morceaux avec `content` vide : l'envoi à la
+publication répondait « la chanson est vide » sur des chansons que l'écran venait de
+créer, sans jamais dire qu'il fallait taper la grille à la main. Un karaoké, un tuto,
+une reprise filmée n'ont pas toujours d'accords à saisir — d'où les genres
+`karaoke`, `guitare` et `tutorial`. **Les deux vides restent refusés** : sans texte ni
+vidéo, la page n'a rien à montrer.
+
+Conséquence dans le lecteur : une chanson peut n'être qu'une vidéo. `SongViewer`
+affiche alors « pas encore de paroles ni d'accords » plutôt qu'un blanc entre la
+barre d'outils et le défilement. Le test porte sur `song.content`, **pas** sur
+`parsed.items` : un contenu vide donne quand même un item — une ligne blanche — et
+la partition paraîtrait remplie.
 
 ### Lire une playlist
 
