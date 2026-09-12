@@ -756,6 +756,32 @@ Deux points qui ne se devinent pas :
   arrière, passer trente chansons en privé laisserait trente lignes invisibles à
   traiter dans `/admin`.
 
+### Mon espace : envoyer en lot à la publication
+
+Un second bloc sous l'édition groupée, séparé par un trait. **Pas un champ de plus
+dans le même formulaire** : les deux barres n'ont ni le même verbe ni le même risque.
+« Appliquer » touche des métadonnées et se corrige d'un second passage ; « envoyer »
+fait sortir la chanson de chez son auteur pour la mettre sous les yeux d'un
+modérateur. Mélangées, on enverrait trente chansons en voulant changer un genre.
+
+Il fallait bien le placer ici et non dans la modération : les brouillons n'apparaissent
+pas dans `/admin`, qui ne montre que le `pending`. La publication groupée côté
+modération ne pouvait donc pas les rattraper, et un import de trente vidéos demandait
+trente clics.
+
+`bulkSubmitSongs()` applique les **trois mêmes conditions que `submitSong()`**, chanson
+par chanson. Une sélection où une seule pèche n'est pas refusée en bloc : on envoie
+celles qui passent, et on dit **par motif** ce qui bloque les autres — tant de privées,
+tant sans déclaration de droits, tant sans rien à montrer. Un simple « 12 sur 30 »
+obligerait à rouvrir dix-huit chansons pour deviner laquelle manque de quoi.
+
+Deux détails de comportement :
+
+- **Les chansons déjà en attente sont ignorées** — ni succès à compter, ni blocage à
+  signaler. Une chanson déjà publiée, elle, repart en révision, comme à l'unité.
+- **La sélection n'est vidée que si tout est parti.** S'il reste des refusées, les
+  lignes restent cochées : c'est sur elles qu'il faut agir.
+
 ### Modération : publier ou dépublier en lot
 
 Publier, dépublier, et poser la déclaration de droits. Le motif est **obligatoire
@@ -1238,6 +1264,7 @@ src/components/MemberManager.tsx   promotion / rétrogradation des membres
 src/components/BulkRows.tsx        sélection multiple : cases et barre d'actions
 src/components/BulkSongEdit.tsx    édition groupée : visibilité, genre, album…
 src/components/BulkModeration.tsx  publication / dépublication groupée
+src/components/BulkSongSubmit.tsx  envoi groupé à la publication
 src/components/YouTubeImport.tsx analyse, relecture et import (playlist ou vidéo)
 src/components/PlaylistItems.tsx  ordre, retrait, « lire ensuite »
 src/components/PlaylistActions.tsx partage, duplication, description

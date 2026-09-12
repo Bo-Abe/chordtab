@@ -273,3 +273,90 @@ export async function bulkUpdateSongs(ids: string[], patch: BulkPatch): Promise<
   revalidateBoth('/');
   return { ok: true, updated: touched.length };
 }
+
+
+export interface BulkSubmitResult {
+  ok: boolean;
+  error?: string;
+  /** chansons réellement passées en file de modération */
+  submitted?: number;
+  /** refusées parce que privées */
+  blockedPrivate?: number;
+  /** refusées faute de déclaration de droits */
+  blockedRights?: number;
+  /** refusées faute de contenu et de vidéo */
+  blockedEmpty?: number;
+}
+
+/**
+ * Envoie plusieurs chansons en file de modération d'un coup.
+ *
+ * Après un import YouTube de trente vidéos, l'envoi ligne à ligne faisait
+ * trente clics. Les brouillons n'apparaissent pas dans `/admin` — la file ne
+ * montre que le `pending` — donc la publication groupée côté modération ne
+ * pouvait pas les rattraper : il fallait bien un envoi groupé ici.
+ *
+ * **Les mêmes trois conditions que `submitSong()`**, chanson par chanson : pas
+ * privée, droits déclarés, quelque chose à montrer. Une sélection où une seule
+ * chanson pèche n'est pas refusée en bloc — on envoie celles qui passent et on
+ * dit, **par motif**, ce qui bloque les autres. Un simple « 12 sur 30 »
+ * obligerait à rouvrir dix-huit chansons pour deviner laquelle manque de quoi.
+ *
+ * Aucun filtre sur l'auteur, comme dans `bulkUpdateSongs()` : `songs_update`
+ * impose déjà `author_id = auth.uid() or is_admin()`, et le déclencheur
+ * `songs_guard_status` interdit à un membre tout statut autre que `draft` ou
+ * `pending`. La lecture qui suit ne sert qu'à expliquer, pas à autoriser.
+ */
+export async function bulkSubmitSongs(ids: string[]): Promise<BulkSubmitResult> {
+  const { t } = await getT();
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { ok: false, error: t('err.signInRequired') };
+
+  if (!Array.isArray(ids) || ids.length === 0) return { ok: false, error: t('err.nothingSelected') };
+  if (ids.length > BULK_MAX) return { ok: false, error: t('err.tooManyItems', { max: BULK_MAX }) };
+
+  const { data, error } = await supabase
+    .from('songs')
+    .select('id, content, video_url, rights_ack, visibility, status')
+    .in('id', ids);
+  if (error) return { ok: false, error: error.message };
+
+  const ready: string[] = [];
+  let blockedPrivate = 0;
+  let blockedRights = 0;
+  let blockedEmpty = 0;
+
+  for (const song of data ?? []) {
+    // déjà dans la file : ni un succès à compter, ni un blocage à signaler
+    if (song.status === 'pending') continue;
+    if (song.visibility === 'private') {
+      blockedPrivate += 1;
+      continue;
+    }
+    if (!song.rights_ack) {
+      blockedRights += 1;
+      continue;
+    }
+    if (!song.content.trim() && !(song.video_url ?? '').trim()) {
+      blockedEmpty += 1;
+      continue;
+    }
+    ready.push(song.id);
+  }
+
+  let submitted = 0;
+  if (ready.length) {
+    const { data: done, error: upError } = await supabase
+      .from('songs')
+      .update({ status: 'pending' })
+      .in('id', ready)
+      .select('id');
+    if (upError) return { ok: false, error: upError.message };
+    submitted = (done ?? []).length;
+  }
+
+  revalidateBoth('/me');
+  revalidateBoth('/admin');
+  return { ok: true, submitted, blockedPrivate, blockedRights, blockedEmpty };
+}

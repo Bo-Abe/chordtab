@@ -1050,6 +1050,8 @@ textarea:focus-visible,
 }
 /* la barre suit le defilement : une liste longue mettrait sinon les actions
    hors de vue au moment ou l'on finit de cocher */
+/* sépare les deux barres groupées : éditer au-dessus, envoyer en dessous */
+.bulk-sep { border: 0; border-top: 1px solid var(--line); margin: 0; }
 .bulk-bar {
   position: sticky; top: 8px; z-index: 2;
   margin-bottom: 12px; padding: 14px 16px;

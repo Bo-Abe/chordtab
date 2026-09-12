@@ -2,6 +2,7 @@
 
 import BulkRows, { type BulkRow } from './BulkRows';
 import BulkSongEdit from './BulkSongEdit';
+import BulkSongSubmit from './BulkSongSubmit';
 import type { Country, Genre } from '@/lib/types';
 
 /**
@@ -28,7 +29,13 @@ export default function BulkSongList({
   return (
     <BulkRows rows={rows}>
       {(selected, clear) => (
-        <BulkSongEdit ids={selected} countries={countries} genres={genres} onDone={clear} />
+        <div className="stack" style={{ gap: 14 }}>
+          <BulkSongEdit ids={selected} countries={countries} genres={genres} onDone={clear} />
+          {/* séparé par un trait : éditer et envoyer à la publication n'ont ni le
+              même verbe ni le même risque, et un seul bloc les ferait confondre */}
+          <hr className="bulk-sep" />
+          <BulkSongSubmit ids={selected} onDone={clear} />
+        </div>
       )}
     </BulkRows>
   );
