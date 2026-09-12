@@ -734,12 +734,32 @@ Deux points qui ne se devinent pas :
 
 ### Modération : publier ou dépublier en lot
 
-Rien d'autre. Le motif est **obligatoire pour dépublier** — il part chez l'auteur,
-qui doit savoir ce qu'on lui reproche — et facultatif pour publier. Le même motif
+Publier, dépublier, et poser la déclaration de droits. Le motif est **obligatoire
+pour dépublier** — il part chez l'auteur, qui doit savoir ce qu'on lui reproche —
+et facultatif pour publier. Le même motif
 va sur toute la sélection : pour un motif par chanson, les boutons de chaque ligne
 restent là. Dépublier demande confirmation ; publier, non — c'est l'issue attendue
 de la file, et une dépublication groupée se rattrape péniblement, une ligne à la
 fois.
+
+**La déclaration de droits n'apparaît que si la sélection contient des chansons qui
+n'en ont pas.** L'import YouTube crée les morceaux avec `rights_ack = false` : sans
+cette case il fallait ouvrir chaque chanson pour cocher la sienne. Proposer de
+déclarer ce qui est déjà déclaré n'aurait ajouté qu'une case à ignorer, alors elle
+se montre exactement quand elle sert — et dit combien de chansons sont concernées.
+
+Trois limites volontaires :
+
+- **Elle pose, elle ne retire jamais.** Retirer une déclaration est une correction,
+  pas une étape de publication : ça se fait dans « mon espace », où le champ a bien
+  les deux sens.
+- **Elle ne bloque pas la publication.** Un administrateur peut avoir la preuve
+  ailleurs. L'absence est écrite en toutes lettres au lieu d'être devinée dans une
+  pastille rouge en bas de ligne, et c'est lui qui tranche.
+- **C'est l'administrateur qui déclare, pas l'auteur.** Sur un site où il importe
+  lui-même la majorité des morceaux, c'est le cas courant ; sur les chansons d'un
+  tiers, il engage sa propre appréciation. Le texte intégral est affiché pour que
+  ce ne soit pas un clic distrait.
 
 La file affiche désormais la pastille « privée ». En lot on publie sans ouvrir les
 chansons : sans cette pastille on publierait un morceau qui resterait caché, sa

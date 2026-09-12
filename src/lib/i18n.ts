@@ -453,6 +453,8 @@ const fr = {
   'bulk.rightsNo': 'Retirer la déclaration',
   'bulk.rightsOne': 'Pour {count} chanson sélectionnée.',
   'bulk.rightsMany': 'Pour les {count} chansons sélectionnées.',
+  'bulk.rightsMissingOne': '{count} chanson sélectionnée n’a pas cette déclaration.',
+  'bulk.rightsMissingMany': '{count} chansons sélectionnées n’ont pas cette déclaration.',
   'bulk.public': 'Publique',
   'bulk.private': 'Privée',
   'bulk.hint':
@@ -462,7 +464,7 @@ const fr = {
   'bulk.confirmUnpublish':
     'Dépublier {count} chansons ? Elles repassent en refusées et leurs auteurs reçoivent le motif.',
   'bulk.moderationHint':
-    'Le motif est obligatoire pour dépublier — il est renvoyé tel quel aux auteurs — et facultatif pour publier. Le même motif part sur toute la sélection.',
+    'Le motif est obligatoire pour dépublier — il est renvoyé tel quel aux auteurs — et facultatif pour publier. Le même motif part sur toute la sélection. La déclaration de droits n’apparaît que si la sélection contient des chansons qui n’en ont pas : la cocher la pose au moment de publier, elle ne la retire jamais.',
 
   'members.title': 'Membres',
   'members.cta': 'Gérer les membres',
@@ -1031,6 +1033,8 @@ const en: Record<MessageKey, string> = {
   'bulk.rightsNo': 'Withdraw the declaration',
   'bulk.rightsOne': 'For {count} selected song.',
   'bulk.rightsMany': 'For the {count} selected songs.',
+  'bulk.rightsMissingOne': '{count} selected song does not carry this declaration.',
+  'bulk.rightsMissingMany': '{count} selected songs do not carry this declaration.',
   'bulk.public': 'Public',
   'bulk.private': 'Private',
   'bulk.hint':
@@ -1040,7 +1044,7 @@ const en: Record<MessageKey, string> = {
   'bulk.confirmUnpublish':
     'Unpublish {count} songs? They go back to rejected and their authors receive the reason.',
   'bulk.moderationHint':
-    'A reason is required to unpublish — it is sent to the authors as written — and optional to publish. The same reason goes to the whole selection.',
+    'A reason is required to unpublish — it is sent to the authors as written — and optional to publish. The same reason goes to the whole selection. The rights declaration only appears when the selection holds songs without one: ticking it sets the declaration when publishing, and never removes one.',
 
   'members.title': 'Members',
   'members.cta': 'Manage members',

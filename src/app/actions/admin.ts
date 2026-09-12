@@ -137,7 +137,18 @@ export interface BulkModerationResult extends ModerationResult {
 export async function bulkModerate(
   ids: string[],
   action: 'publish' | 'unpublish',
-  note: string
+  note: string,
+  /**
+   * Pose la déclaration de droits sur la sélection, au moment de publier.
+   *
+   * Pourquoi ici : l'import YouTube crée les chansons avec `rights_ack = false`,
+   * et la file de modération les signale « droits non déclarés ». Sans ce
+   * champ, il fallait ouvrir chaque chanson pour cocher une case.
+   *
+   * Elle ne fait qu'ajouter — jamais retirer. Retirer une déclaration est une
+   * correction, pas une étape de publication : ça se fait dans « mon espace ».
+   */
+  rightsAck = false
 ): Promise<BulkModerationResult> {
   const { supabase, t, error: authError } = await requireAdmin();
   if (authError) return { ok: false, error: authError };
@@ -150,7 +161,12 @@ export async function bulkModerate(
 
   const row =
     action === 'publish'
-      ? { status: 'published' as const, review_note: reason || null }
+      ? {
+          status: 'published' as const,
+          review_note: reason || null,
+          // uniquement à la publication, et uniquement pour la poser
+          ...(rightsAck ? { rights_ack: true } : {})
+        }
       : { status: 'rejected' as const, review_note: reason };
 
   const { data, error } = await supabase.from('songs').update(row).in('id', ids).select('id');

@@ -114,6 +114,7 @@ export default async function AdminPage({
       ) : (
         <div style={{ marginTop: 22 }}>
           <BulkModerationList
+            rightsMissing={songs.filter((s) => !s.rights_ack).map((s) => s.id)}
             rows={songs.map((s) => ({
               id: s.id,
               title: s.title,
