@@ -7,15 +7,17 @@
  * rien à choisir. Voir `fetchImportSource`.
  *
  * Ce qui est importé n'est que des métadonnées : titre, artiste, lien vidéo.
- * Aucun accord, aucune parole — ils restent à saisir. Les chansons créées sont
- * donc des brouillons **privés** : elles n'entrent ni dans le catalogue ni dans
- * la file de modération tant qu'un humain ne les a pas travaillées.
+ * Aucun accord, aucune parole — ils restent à saisir, et `IMPORTED_SONG_CONTENT`
+ * le dit sur la page plutôt que de la laisser muette. Les chansons créées sont
+ * des brouillons **privés** : elles n'entrent ni dans le catalogue ni dans la
+ * file de modération tant qu'un humain ne les a pas travaillées.
  */
 
 import { revalidateBoth } from '@/lib/revalidate';
 import { requireAdmin } from '@/lib/guard';
 import { CODE_RE } from '@/lib/slug';
 import { parseYouTubeId, youtubeWatchUrl } from '@/lib/youtube';
+import { IMPORTED_SONG_CONTENT } from '@/lib/song-content';
 import { fetchImportSource, splitTitle, IMPORT_MAX, type YouTubeError } from '@/lib/youtube-api';
 import type { Translate } from '@/lib/i18n';
 
@@ -260,7 +262,9 @@ export async function importYouTubeSongs(
       author_id: userId,
       title,
       artist: (item.artist ?? '').trim().slice(0, 200),
-      content: '',
+      // appel à contribution plutôt qu'une page muette : l'import n'apporte
+      // que des métadonnées, la grille reste à écrire et ça doit se lire
+      content: IMPORTED_SONG_CONTENT,
       video_url: youtubeWatchUrl(videoId),
       // brouillon privé : hors catalogue et hors file de modération
       visibility: 'private',

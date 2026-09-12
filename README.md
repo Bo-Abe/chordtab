@@ -471,6 +471,17 @@ Fonctionnement :
    ait regardées. Une playlist privée du même nom peut être créée pour regrouper
    l'import.
 
+   Le contenu n'est pas laissé vide : `IMPORTED_SONG_CONTENT`
+   (`src/lib/song-content.ts`) pose un appel à contribution, à la manière du gabarit
+   d'une nouvelle chanson. Une page muette ne disait ni que la grille restait à
+   écrire, ni que n'importe qui pouvait s'en charger.
+
+   Il est **en anglais et non traduit** : `songs.content` est une colonne unique, lue
+   par les visiteurs des deux langues. Le traduire selon la langue de l'administrateur
+   au moment de l'import donnerait un catalogue moitié français moitié anglais, au
+   hasard de qui a cliqué. Il ne contient **aucun accord entre crochets**, sans quoi
+   `has_tab` annoncerait « transcrite » une chanson que personne n'a écrite.
+
 **Champs communs.** Genre, provenance, année et album se saisissent une fois et se
 posent sur toutes les chansons créées. Un import vient presque toujours d'un ensemble
 homogène — un album, une scène, une année — et rouvrir trente brouillons pour retaper
@@ -1265,6 +1276,7 @@ src/components/BulkRows.tsx        sélection multiple : cases et barre d'action
 src/components/BulkSongEdit.tsx    édition groupée : visibilité, genre, album…
 src/components/BulkModeration.tsx  publication / dépublication groupée
 src/components/BulkSongSubmit.tsx  envoi groupé à la publication
+src/lib/song-content.ts            contenu posé sur une chanson importée
 src/components/YouTubeImport.tsx analyse, relecture et import (playlist ou vidéo)
 src/components/PlaylistItems.tsx  ordre, retrait, « lire ensuite »
 src/components/PlaylistActions.tsx partage, duplication, description
