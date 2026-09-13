@@ -531,7 +531,7 @@ pour l'import YouTube, qui crée les morceaux avec `content` vide : l'envoi à l
 publication répondait « la chanson est vide » sur des chansons que l'écran venait de
 créer, sans jamais dire qu'il fallait taper la grille à la main. Un karaoké, un tuto,
 une reprise filmée n'ont pas toujours d'accords à saisir — d'où les genres
-`karaoke`, `guitare` et `tutorial`. **Les deux vides restent refusés** : sans texte ni
+`karaoke`, `guitar` et `tutorial`. **Les deux vides restent refusés** : sans texte ni
 vidéo, la page n'a rien à montrer.
 
 Conséquence dans le lecteur : une chanson peut n'être qu'une vidéo. `SongViewer`
@@ -934,9 +934,11 @@ Même mécanique que la provenance : `songs.genre` pointe une ligne de `genres`,
 éditable depuis **/admin/genres**. Un seul libellé, sans traduction — « Pop/Rock »,
 « Lamvong » ou « Chachacha » s'écrivent pareil dans les deux langues. La migration
 `0005` amorce la liste avec Pop/Rock, Lamvong, Chachacha, Dance, Slow, Lam, Other, et
-rattache tout le catalogue existant à « Other ». La migration `0009` en ajoute neuf :
+rattache tout le catalogue existant à « Other ». La migration `0009` en ajoute douze :
 Blues, Soul, R&B, Country, Reggae, Metal, Electronic music, Classical music, World
-music.
+music, puis Karaoke, Guitar et Tutorial. Les trois derniers ne sont pas des genres au
+sens strict — ce sont des formes — mais ils occupent la même case dans l'esprit de
+qui cherche, et le catalogue n'a qu'un seul axe de classement.
 
 Deux détails de codes, qui ne se rattrapent pas après coup :
 
@@ -944,6 +946,12 @@ Deux détails de codes, qui ne se rattrapent pas après coup :
   filtre (`/chansons?genre=classical`), donc il est court et sans le mot « music ».
   Une fois posé il ne bouge plus — le renommer casserait les liens partagés — alors
   qu'un libellé se corrige librement depuis /admin/genres.
+
+  L'exception qui confirme la règle : `0010` renomme `guitare` en `guitar`, seul code
+  français de la table. Possible parce que rien n'avait encore circulé, quelques
+  heures après l'application de `0009`. Les chansons suivent par la cascade de `0005`
+  (`on update cascade`), sans rien à écrire de plus. Passé ce délai, la réponse
+  aurait été non.
 - **`country` est ici un genre musical.** Aucune collision avec `songs.country`, qui
   pointe la table `countries` : deux colonnes, deux tables de référence.
 
