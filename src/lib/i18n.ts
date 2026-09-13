@@ -41,7 +41,7 @@ export function localeFromAcceptLanguage(header: string | null | undefined): Loc
 const fr = {
   /* ---- navigation ---- */
   'nav.brand': 'ChordGuiTab',
-  'nav.songs': 'Chanson',
+  'nav.songs': 'Catalogue',
   'nav.playlists': 'Playlist',
   'nav.add': 'Nouveau',
   'nav.mySpace': 'Mon espace',
@@ -646,7 +646,7 @@ export type MessageKey = keyof typeof fr;
 const en: Record<MessageKey, string> = {
   /* ---- navigation ---- */
   'nav.brand': 'ChordGuiTab',
-  'nav.songs': 'Song',
+  'nav.songs': 'Catalog',
   'nav.playlists': 'Playlist',
   'nav.add': 'New',
   'nav.mySpace': 'My space',
