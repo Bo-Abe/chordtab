@@ -825,7 +825,7 @@ const en: Record<MessageKey, string> = {
 
   /* ---- song list ---- */
   'songs.title': 'Songs',
-  'songs.catalogue': 'Catalogue',
+  'songs.catalogue': 'Catalog',
   'songs.searchPlaceholder': 'Title, artist, album…',
 
   /* ---- song page ---- */
