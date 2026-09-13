@@ -2,6 +2,10 @@ import Link from '@/components/LocaleLink';
 import { redirect } from 'next/navigation';
 import { createClient, getSessionUser } from '@/lib/supabase/server';
 import { getT } from '@/lib/i18n-server';
+import { applyFilters, readFilters, type FilterQuery, type Filters } from '@/lib/song-filters';
+import { listingToSong } from '@/lib/song-listing';
+import { listAuthors } from '@/lib/authors-server';
+import SongFilterBar from '@/components/SongFilterBar';
 import { signInPath } from '@/lib/locale-path';
 import { getViewMode } from '@/lib/view-server';
 import SongCard from '@/components/SongCard';
@@ -16,7 +20,7 @@ import { listGenres } from '@/lib/genres-server';
 import { songHref } from '@/lib/queue';
 import type { MessageKey, Translate } from '@/lib/i18n';
 import type { ViewMode } from '@/lib/view';
-import type { Playlist, Song, SongWithAuthor } from '@/lib/types';
+import type { Playlist, Song, SongListing } from '@/lib/types';
 
 export async function generateMetadata() {
   const { t } = await getT();
@@ -39,9 +43,17 @@ const STATUS_KEY: Record<string, MessageKey> = {
 export default async function MePage({
   searchParams
 }: {
-  searchParams: Promise<{ vue?: string; envoye?: string }>;
+  searchParams: Promise<FilterQuery & { vue?: string; envoye?: string }>;
 }) {
-  const { vue = 'chansons', envoye } = await searchParams;
+  const params = await searchParams;
+  const { vue = 'chansons', envoye } = params;
+  /*
+   * Le déposant n'a aucun sens sur « mes chansons » : elles sont toutes à vous.
+   * On l'écrase plutôt que de l'ignorer — une URL forgée à la main porterait
+   * sinon un filtre invisible à l'écran, et la liste paraîtrait vide sans
+   * raison.
+   */
+  const filters: Filters = { ...readFilters(params), ...(vue === 'chansons' ? { auteur: '' } : {}) };
   const { locale, t } = await getT();
   const session = await getSessionUser();
   if (!session) redirect(signInPath(locale, '/me'));
@@ -87,8 +99,8 @@ export default async function MePage({
       </div>
 
       <div style={{ marginTop: 22 }}>
-        {vue === 'chansons' && (await MySongs(supabase, session.user.id, t, view))}
-        {vue === 'favoris' && (await MyFavorites(supabase, session.user.id, t, view))}
+        {vue === 'chansons' && (await MySongs(supabase, session.user.id, t, view, filters))}
+        {vue === 'favoris' && (await MyFavorites(supabase, session.user.id, t, view, filters))}
         {vue === 'playlists' && (await MyPlaylists(supabase, session.user.id))}
       </div>
     </main>
@@ -97,95 +109,189 @@ export default async function MePage({
 
 type SupabaseClient = Awaited<ReturnType<typeof createClient>>;
 
-async function MySongs(supabase: SupabaseClient, userId: string, t: Translate, view: ViewMode) {
-  const { data } = await supabase
-    .from('songs')
-    .select('*, author:profiles!songs_author_id_fkey(id, username, display_name)')
-    .eq('author_id', userId)
-    .order('updated_at', { ascending: false });
+/** Un filtre est-il posé ? (le tri ne compte pas : il ne cache rien) */
+const isFiltered = (f: Filters) =>
+  Boolean(f.q || f.genre || f.pays || f.tab || f.auteur || f.statut);
 
-  const songs = (data ?? []) as SongWithAuthor[];
-  if (!songs.length) return <p className="muted">{t('me.noSongs')}</p>;
+async function MySongs(
+  supabase: SupabaseClient,
+  userId: string,
+  t: Translate,
+  view: ViewMode,
+  f: Filters
+) {
+  /*
+   * `songs_listing` plutôt que `songs` : c'est la vue que lit le catalogue, et
+   * les trois écrans filtrent donc les mêmes colonnes. Elle est en
+   * `security_invoker`, donc la policy `songs_select` s'applique avec votre
+   * identité — brouillons compris, puisqu'ils sont à vous. Le `eq` sur
+   * `author_id` n'est pas la barrière, seulement le cadrage de l'écran.
+   */
+  const [countries, genres] = await Promise.all([listCountries(), listGenres()]);
 
-  // listes de référence de la barre groupée ; inutiles en cartes, où la
-  // sélection multiple n'existe pas
-  const [countries, genres] =
-    view === 'list' ? await Promise.all([listCountries(), listGenres()]) : [[], []];
+  let query = supabase
+    .from('songs_listing')
+    .select('*', { count: 'exact' })
+    .eq('author_id', userId);
+  query = applyFilters(query, f);
+  const { data, count } = await query.order('updated_at', { ascending: false });
+
+  const songs = (data ?? []) as SongListing[];
+  const total = count ?? 0;
+
+  const bar = (
+    <SongFilterBar
+      base="/me"
+      filters={f}
+      countries={countries}
+      genres={genres}
+      show={{ statut: true, tab: true }}
+      hidden={{ vue: 'chansons' }}
+      total={total}
+      view={view}
+    />
+  );
+
+  if (!songs.length) {
+    return (
+      <>
+        {bar}
+        {/* « aucun résultat » et « aucune chanson » ne veulent pas dire la même
+            chose : le premier se corrige en effaçant les filtres, le second en
+            déposant un morceau */}
+        <p className="muted">{isFiltered(f) ? t('common.noResult') : t('me.noSongs')}</p>
+      </>
+    );
+  }
 
   // en cartes, le statut passe dans la carte et les actions sous la grille
   if (view === 'cards') {
     return (
-      <div className="grid">
-        {songs.map((s) => (
-          <div key={s.id} className="stack" style={{ gap: 8 }}>
-            <SongCard song={s} showStatus />
-            <div className="row" style={{ gap: 7 }}>
-              <Link className="btn sm" href={`/chansons/${s.slug}/modifier`}>{t('common.edit')}</Link>
-              <SongRowActions id={s.id} status={s.status} visibility={s.visibility} revision={!!s.published_at} />
+      <>
+        {bar}
+        <div className="grid">
+          {songs.map((s) => (
+            <div key={s.id} className="stack" style={{ gap: 8 }}>
+              <SongCard song={listingToSong(s)} showStatus />
+              <div className="row" style={{ gap: 7 }}>
+                <Link className="btn sm" href={`/chansons/${s.slug}/modifier`}>{t('common.edit')}</Link>
+                <SongRowActions id={s.id} status={s.status} visibility={s.visibility} revision={!!s.published_at} />
+              </div>
             </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      </>
     );
   }
 
   return (
-    <BulkSongList
-      countries={countries}
-      genres={genres}
-      rows={songs.map((s) => ({
-        id: s.id,
-        title: s.title,
-        className: s.review_note ? 'top' : undefined,
-        cells: (
-          <>
-            <SongCover song={s} size="thumb" />
-            <div>
-              <div className="row" style={{ gap: 10 }}>
-                <Link className="t" href={`/chansons/${s.slug}`}>{s.title}</Link>
-                {s.visibility === 'private' ? (
-                  <span className="badge private">{t('badge.private')}</span>
-                ) : (
-                  <span className={`badge ${s.status}`}>{t(STATUS_KEY[s.status])}</span>
+    <>
+      {bar}
+      <BulkSongList
+        countries={countries}
+        genres={genres}
+        rows={songs.map((s) => ({
+          id: s.id,
+          title: s.title,
+          className: s.review_note ? 'top' : undefined,
+          cells: (
+            <>
+              <SongCover song={s} size="thumb" />
+              <div>
+                <div className="row" style={{ gap: 10 }}>
+                  <Link className="t" href={`/chansons/${s.slug}`}>{s.title}</Link>
+                  {s.visibility === 'private' ? (
+                    <span className="badge private">{t('badge.private')}</span>
+                  ) : (
+                    <span className={`badge ${s.status}`}>{t(STATUS_KEY[s.status])}</span>
+                  )}
+                </div>
+                <div className="d">
+                  {s.artist || '—'}
+                  {s.song_key && <> · <span className="mono">{s.song_key}</span></>}
+                  {s.capo > 0 && <> · {t('rows.capo').toLowerCase()} <span className="mono">{s.capo}</span></>}
+                </div>
+                {s.review_note && (
+                  <div className={`note-box${s.status === 'rejected' ? ' bad' : ''}`}>
+                    <span className="eyebrow k" style={s.status === 'rejected' ? { color: 'var(--danger)' } : undefined}>
+                      {t('common.note')}
+                    </span>
+                    <span className="v">{s.review_note}</span>
+                  </div>
                 )}
               </div>
-              <div className="d">
-                {s.artist || '—'}
-                {s.song_key && <> · <span className="mono">{s.song_key}</span></>}
-                {s.capo > 0 && <> · {t('rows.capo').toLowerCase()} <span className="mono">{s.capo}</span></>}
+              <div className="acts">
+                <Link className="btn sm" href={`/chansons/${s.slug}/modifier`}>{t('common.edit')}</Link>
+                <SongRowActions id={s.id} status={s.status} visibility={s.visibility} revision={!!s.published_at} />
               </div>
-              {s.review_note && (
-                <div className={`note-box${s.status === 'rejected' ? ' bad' : ''}`}>
-                  <span className="eyebrow k" style={s.status === 'rejected' ? { color: 'var(--danger)' } : undefined}>
-                    {t('common.note')}
-                  </span>
-                  <span className="v">{s.review_note}</span>
-                </div>
-              )}
-            </div>
-            <div className="acts">
-              <Link className="btn sm" href={`/chansons/${s.slug}/modifier`}>{t('common.edit')}</Link>
-              <SongRowActions id={s.id} status={s.status} visibility={s.visibility} revision={!!s.published_at} />
-            </div>
-          </>
-        )
-      }))}
-    />
+            </>
+          )
+        }))}
+      />
+    </>
   );
 }
 
-async function MyFavorites(supabase: SupabaseClient, userId: string, t: Translate, view: ViewMode) {
-  const { data } = await supabase
+async function MyFavorites(
+  supabase: SupabaseClient,
+  userId: string,
+  t: Translate,
+  view: ViewMode,
+  f: Filters
+) {
+  const [countries, genres, authors] = await Promise.all([
+    listCountries(),
+    listGenres(),
+    listAuthors(supabase)
+  ]);
+
+  /*
+   * Deux requêtes plutôt qu'une jointure filtrée : la table `favorites` porte
+   * l'ordre (le plus récent d'abord) mais aucune des colonnes qu'on filtre.
+   * On prend donc les identifiants ici, les chansons dans la vue — et on
+   * rétablit l'ordre des favoris, que le `in` ne garantit pas.
+   */
+  const { data: fav } = await supabase
     .from('favorites')
-    .select('song:songs(*, author:profiles!songs_author_id_fkey(id, username, display_name))')
+    .select('song_id')
     .eq('user_id', userId)
     .order('created_at', { ascending: false });
 
-  const songs = (data ?? [])
-    .map((row) => (row as unknown as { song: SongWithAuthor | null }).song)
-    .filter((s): s is SongWithAuthor => Boolean(s));
+  const ids = (fav ?? []).map((row) => row.song_id);
+  const rank = new Map(ids.map((id, i) => [id, i]));
 
-  if (!songs.length) return <p className="muted">{t('me.noFavorites')}</p>;
+  let songs: SongListing[] = [];
+  if (ids.length) {
+    let query = supabase.from('songs_listing').select('*').in('id', ids);
+    query = applyFilters(query, f);
+    const { data } = await query;
+    songs = ((data ?? []) as SongListing[]).sort(
+      (a, b) => (rank.get(a.id) ?? 0) - (rank.get(b.id) ?? 0)
+    );
+  }
+
+  const bar = (
+    <SongFilterBar
+      base="/me"
+      filters={f}
+      countries={countries}
+      genres={genres}
+      authors={authors}
+      show={{ auteur: true, tab: true }}
+      hidden={{ vue: 'favoris' }}
+      total={songs.length}
+      view={view}
+    />
+  );
+
+  if (!songs.length) {
+    return (
+      <>
+        {bar}
+        <p className="muted">{isFiltered(f) ? t('common.noResult') : t('me.noFavorites')}</p>
+      </>
+    );
+  }
 
   // les playlists du membre, pour le bouton « ＋ » de chaque favori
   const { data: pl } = await supabase
@@ -197,6 +303,7 @@ async function MyFavorites(supabase: SupabaseClient, userId: string, t: Translat
 
   return (
     <>
+      {bar}
       <div className="row" style={{ marginBottom: 16 }}>
         <Link className="btn primary" href={songHref(songs[0].slug, { param: 'favoris' })}>
           {t('me.playFavorites')}
@@ -206,13 +313,13 @@ async function MyFavorites(supabase: SupabaseClient, userId: string, t: Translat
         <div className="rows">
           <SongRowsHead />
           {songs.map((s) => (
-            <SongRow key={s.id} song={s} playlists={playlists} />
+            <SongRow key={s.id} song={listingToSong(s)} playlists={playlists} />
           ))}
         </div>
       ) : (
         <div className="grid">
           {songs.map((s) => (
-            <SongCard key={s.id} song={s} playlists={playlists} />
+            <SongCard key={s.id} song={listingToSong(s)} playlists={playlists} />
           ))}
         </div>
       )}

@@ -94,6 +94,8 @@ const fr = {
   'filter.allGenres': 'Tous les genres',
   'filter.allCountries': 'Toutes les provenances',
   'filter.allAuthors': 'Tous les déposants',
+  'filter.status': 'État',
+  'filter.allStatuses': 'Tous les états',
   'filter.byGenre': 'Filtrer sur le genre {value}',
   'filter.byCountry': 'Filtrer sur la provenance {value}',
 
@@ -700,6 +702,8 @@ const en: Record<MessageKey, string> = {
   'filter.allGenres': 'All genres',
   'filter.allCountries': 'All origins',
   'filter.allAuthors': 'All contributors',
+  'filter.status': 'State',
+  'filter.allStatuses': 'All states',
   'filter.byGenre': 'Filter on the {value} genre',
   'filter.byCountry': 'Filter on the {value} origin',
 

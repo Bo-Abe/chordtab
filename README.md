@@ -974,10 +974,47 @@ compris « non renseigné », qu'il ne faut pas écraser en silence.
 
 ### Filtrer
 
-`?genre=<code>`, `?pays=<code>`, `?auteur=<username>` et `?tab=1` se combinent à la
-recherche et au tri. Les deux
-listes sont dans le même formulaire GET que la recherche, à côté de la barre : tout
-part ensemble, sans JavaScript.
+`?genre=<code>`, `?pays=<code>`, `?auteur=<username>`, `?statut=<état>` et `?tab=1` se
+combinent à la recherche et au tri. Les listes sont dans le même formulaire GET que la
+recherche : tout part ensemble, sans JavaScript.
+
+**Les mêmes filtres sur les trois écrans** — catalogue, mon espace, modération. Un seul
+module les lit (`src/lib/song-filters.ts`), une seule barre les affiche
+(`SongFilterBar`). Écrits trois fois, ils auraient divergé au premier ajustement, et un
+filtre qui ne se comporte pas pareil d'un écran à l'autre est pire qu'un filtre absent :
+on croit avoir cherché.
+
+Les trois n'affichent pas les mêmes contrôles pour autant, et c'est chaque page qui le
+dit plutôt qu'une barre qui devine :
+
+| Écran                  | Recherche | Genre | Provenance | Déposant | État | Tablature |
+| ---------------------- | :-------: | :---: | :--------: | :------: | :--: | :-------: |
+| Catalogue              | ✓ | ✓ | ✓ | ✓ | — | ✓ |
+| Mon espace — chansons  | ✓ | ✓ | ✓ | — | ✓ | ✓ |
+| Mon espace — favoris   | ✓ | ✓ | ✓ | ✓ | — | ✓ |
+| Modération              | ✓ | ✓ | ✓ | ✓ | onglets | ✓ |
+
+Le déposant n'a aucun sens sur « mes chansons », elles sont toutes à vous ; l'état n'en
+a aucun dans le catalogue, qui ne montre que du publié. Dans la modération l'état est
+déjà la rangée d'onglets : le remettre en liste l'aurait posé deux fois sur la requête.
+Sur « mes chansons » le déposant est **écrasé**, pas seulement masqué — sinon une URL
+forgée à la main porterait un filtre invisible à l'écran et la liste paraîtrait vide
+sans raison.
+
+**Les trois lisent `songs_listing`**, la vue en `security_invoker` : mon espace et la
+modération interrogeaient `songs` avec une jointure, ce qui leur interdisait de filtrer
+sur `author_username`. Passer à la vue leur donne les mêmes colonnes qu'au catalogue —
+et rien de plus à lire, la policy `songs_select` tranchant toujours ce que chacun voit.
+En contrepartie les lignes sont plates, d'où `listingToSong()` pour les composants qui
+attendent un auteur imbriqué.
+
+**Les champs cachés ne sont pas de la plomberie.** Un formulaire GET remplace toute la
+chaîne de requête au lieu de la compléter : sans eux, filtrer depuis l'onglet
+« favoris » ou l'onglet « publiées » renverrait à l'onglet par défaut. « Effacer » les
+conserve pour la même raison.
+
+« Aucun résultat » et « aucune chanson » sont deux messages distincts : le premier se
+corrige en effaçant les filtres, le second en déposant un morceau.
 
 Sur les **cartes**, provenance et genre sont des étiquettes cliquables qui filtrent le
 catalogue. En mode **rangées** elles restent de simples badges : la rangée entière est
@@ -985,7 +1022,10 @@ un `<a>` et un lien ne s'imbrique pas dans un lien — c'est la même contrainte
 imposé de casser la carte-lien pour le bouton « j'aime ».
 
 Les codes venus de l'URL sont validés contre `^[a-z][a-z0-9_-]{1,31}$` avant d'atteindre
-la requête.
+la requête, le déposant contre le format d'un `username`, l'état contre la liste des
+quatre. Une valeur refusée vaut « pas de filtre ». Dans la recherche, `%` et `,` sont
+remplacés par des espaces : ce sont la syntaxe même du filtre PostgREST, et une
+recherche sur « 50%, live » deviendrait sinon plusieurs conditions.
 
 ### Gabarit d'une nouvelle chanson
 
@@ -1297,6 +1337,7 @@ src/components/ViewToggle.tsx    bascule rangées / cartes
 src/components/SongRow.tsx       une chanson en rangée tabulaire
 src/components/NavLinks.tsx      liens de navigation avec état actif
 src/components/NavSearch.tsx     recherche rapide de la barre du haut
+src/components/SongFilterBar.tsx barre de recherche et filtres, partagée par 3 écrans
 src/components/BrandMark.tsx     marque : manche dessiné + nom
 src/components/HeroBanner.tsx    bandeau de l'accueil, une photo par langue
 src/assets/              images importées, servies par next/image
