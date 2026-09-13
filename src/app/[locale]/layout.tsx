@@ -12,6 +12,7 @@ import I18nProvider from '@/components/I18nProvider';
 import LangSwitcher from '@/components/LangSwitcher';
 import ThemeSwitcher from '@/components/ThemeSwitcher';
 import NavLinks from '@/components/NavLinks';
+import NavSearch from '@/components/NavSearch';
 import BrandMark from '@/components/BrandMark';
 import SiteFooter from '@/components/SiteFooter';
 import Analytics from '@/components/Analytics';
@@ -123,6 +124,8 @@ async function Nav({ theme }: { theme: Theme | null }) {
       </Link>
 
       <NavLinks items={items} />
+
+      <NavSearch />
 
       <span className="spacer" />
 

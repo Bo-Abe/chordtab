@@ -152,7 +152,8 @@ const fr = {
   'home.rightsText':
     'Créations personnelles, domaine public, ou autorisation écrite de l’ayant droit. Chaque dépôt passe par une déclaration de droits.',
   'home.legalLink': 'Mentions légales',
-  'songs.count': '{count} résultats',
+  'songs.count': '{count} résultat',
+  'songs.countMany': '{count} résultats',
 
   /* ---- vocabulaire commun ---- */
   'common.save': 'Enregistrer',
@@ -757,7 +758,8 @@ const en: Record<MessageKey, string> = {
   'home.rightsText':
     'Your own creations, public-domain works, or written authorisation from the rights holder. Every submission carries a rights declaration.',
   'home.legalLink': 'Legal notice',
-  'songs.count': '{count} results',
+  'songs.count': '{count} result',
+  'songs.countMany': '{count} results',
 
   /* ---- common ---- */
   'common.save': 'Save',

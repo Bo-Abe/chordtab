@@ -210,6 +210,32 @@ h2 { font-size: 19px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01e
 }
 .nav .spacer { flex: 1; }
 
+/* ---- recherche rapide : la loupe est le bouton d'envoi ---- */
+.nav-search { position: relative; display: flex; align-items: center; }
+.nav-search .nav-search-go {
+  position: absolute; left: 1px; top: 1px; bottom: 1px;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; padding: 0;
+  background: transparent; border: 0; border-radius: var(--radius-sm);
+  color: var(--fg-mute); cursor: pointer;
+  transition: color .12s;
+}
+.nav-search .nav-search-go:hover { color: var(--fg); }
+.nav-search .input { width: 168px; padding-left: 34px; font-size: 13.5px; }
+
+/* Sous 980px la barre devient trop serree : le champ disparaît, la loupe
+   reste et redevient un bouton ordinaire. Elle envoie alors un « q » vide,
+   donc le catalogue complet, où la recherche a toute la largeur. */
+@media (max-width: 980px) {
+  .nav-search .input { display: none; }
+  .nav-search .nav-search-go {
+    position: static; width: auto;
+    padding: 7px 10px;
+    background: var(--bg-2); border: 1px solid var(--line);
+  }
+  .nav-search .nav-search-go:hover { border-color: var(--hover-rule); }
+}
+
 .nav-chrome { display: flex; align-items: center; gap: 8px; }
 .nav-user { display: flex; align-items: center; gap: 10px; }
 .nav-user .who { display: inline-flex; align-items: center; gap: 8px; }

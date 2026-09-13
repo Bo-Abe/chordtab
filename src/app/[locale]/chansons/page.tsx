@@ -1,6 +1,7 @@
 import Link from '@/components/LocaleLink';
 import { createClient, getSessionUser } from '@/lib/supabase/server';
 import { alternatesFor, getT } from '@/lib/i18n-server';
+import { plural } from '@/lib/i18n';
 import { getViewMode } from '@/lib/view-server';
 import { countryLabel, listingCountryLabel } from '@/lib/countries';
 import { listCountries } from '@/lib/countries-server';
@@ -278,7 +279,11 @@ export default async function SongsPage({ searchParams }: { searchParams: Promis
           <Link className="btn sm" href="/chansons">{t('common.clear')}</Link>
         )}
         <span className="spacer" style={{ flex: 1 }} />
-        <span className="count">{t('songs.count', { count: total })}</span>
+        {/* « 1 résultats » se lisait sur toute recherche précise, et la loupe
+            de la barre du haut y mène désormais bien plus souvent */}
+        <span className="count">
+          {plural(t, total, 'songs.count', 'songs.countMany')}
+        </span>
         <ViewToggle mode={view} />
       </div>
 

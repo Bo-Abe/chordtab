@@ -1097,6 +1097,33 @@ petit texte.
 À l'impression, les tokens repassent en noir sur blanc quel que soit le thème actif :
 inutile de couvrir un fond sombre.
 
+## Recherche rapide (barre du haut)
+
+Une loupe et un champ, dans la barre de navigation, qui mènent au catalogue.
+`NavSearch.tsx` — un formulaire GET ordinaire, sans JavaScript.
+
+**Le champ s'appelle `q`, comme celui de `/chansons`.** Les deux écrans partagent
+donc la route et l'analyseur de paramètres : `/fr/chansons?q=…` ou `/en/songs?q=…`
+selon la langue, l'adresse étant construite par `localePath()`. Ouvrir une seconde
+syntaxe de recherche aurait donné deux chemins à tenir d'accord, dont un seul est
+réellement exercé.
+
+**La loupe est le bouton d'envoi, pas une icône posée dans le champ.** C'est ce qui
+permet de la garder seule sous 980 px, où la barre devient trop serrée pour un champ
+texte : elle envoie alors un `q` vide, c'est-à-dire le catalogue complet, où la
+recherche s'affiche en pleine largeur avec ses filtres. Un lien vers `/chansons`
+aurait donné le même résultat, mais aurait cessé de marcher le jour où le champ
+redeviendrait visible — ici les deux états sont le même formulaire.
+
+**Le champ ne se repréremplit pas** avec le terme cherché. Ce n'est pas un oubli :
+un layout ne reçoit pas les paramètres d'URL dans l'App Router, et aller les chercher
+côté client pour ce seul confort transformerait un formulaire statique en composant
+interactif chargé sur toutes les pages. C'est le champ de `/chansons`, lui rempli, qui
+porte le terme une fois sur la page de résultats.
+
+Au passage : le compteur affichait « 1 résultats » sur toute recherche précise. Il
+passe par `plural()`, comme le reste.
+
 ## Affichage des listes
 
 Deux modes, **rangées** ou **cartes**, sur le catalogue, l'accueil, mon espace
@@ -1269,6 +1296,7 @@ src/components/ThemeSwitcher.tsx sélecteur sombre / clair / système
 src/components/ViewToggle.tsx    bascule rangées / cartes
 src/components/SongRow.tsx       une chanson en rangée tabulaire
 src/components/NavLinks.tsx      liens de navigation avec état actif
+src/components/NavSearch.tsx     recherche rapide de la barre du haut
 src/components/BrandMark.tsx     marque : manche dessiné + nom
 src/components/HeroBanner.tsx    bandeau de l'accueil, une photo par langue
 src/assets/              images importées, servies par next/image
